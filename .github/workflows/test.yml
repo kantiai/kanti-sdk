@@ -17,3 +17,5 @@ jobs:
       - run: python -m pip install ./python
       - run: python python/test/proof.py
       - run: node npm/test/proof.mjs
+      - run: make -C languages/c test
+      - run: make -C languages/server test

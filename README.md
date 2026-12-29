@@ -1,4 +1,4 @@
-# Kanti Tiny for the web and Python
+# Kanti Tiny for the web, Python and C
 
 Text to speech in 254 KB, voice included. [Hear it at kantiai.com](https://kantiai.com) · [Chip builds](https://github.com/kantiai/kanti-tts)
 
@@ -8,6 +8,8 @@ Kanti Tiny turns English text into 24 kHz mono speech on your device. The JavaSc
 |---|---|---|
 | [JavaScript](npm/) | `npm install kanti-tts` | `npx kanti-tts "Hello there." out.wav` |
 | [Python](python/) | `python -m pip install kanti-tts` | `python -m kanti_tts "Hello there." out.wav` |
+| [C library](languages/c/) | `make -C languages/c install` | `kanti_wav_to_file("Hello there.", 0, "out.wav")` |
+| [Speech server](languages/server/) | `make -C languages/server` | `./languages/server/kanti-server --port 18080` |
 
 ## Put speech on a page
 
@@ -17,6 +19,8 @@ Kanti Tiny turns English text into 24 kHz mono speech on your device. The JavaSc
 ```
 
 Call `speak` from a click, tap or key handler. Use `say` to get signed 16-bit samples or `stream` to receive blocks as they are made. The default seed is `0x5EED1234`.
+
+The speech server answers the same request as the OpenAI speech endpoint, so programs such as [Open WebUI](languages/server/README.md#use-it-with-open-webui) can use Kanti without any change.
 
 ## Examples
 

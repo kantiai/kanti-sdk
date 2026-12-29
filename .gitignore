@@ -11,3 +11,8 @@ build/
 .astro/
 node_modules
 target/
+languages/server/kanti-server
+languages/c/kanti_test
+languages/c/*.a
+languages/c/*.o
+build-cmake/
