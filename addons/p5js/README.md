@@ -4,13 +4,11 @@ This add-on gives a p5.js sketch a voice in WebAssembly. `getLevel()` returns th
 
 ## Install
 
-Clone the repository and copy the three files into your sketch folder:
-
 ```sh
-git clone https://github.com/kantiai/kanti-sdk
-cd kanti-sdk/addons
-cp p5js/p5.kanti.js p5js/kanti-wasm.mjs p5js/wasm/kanti.wasm /path/to/sketch/
+npm install kanti-tts-p5
 ```
+
+Without a build step, copy `p5.kanti.js`, `kanti-wasm.mjs` and `wasm/kanti.wasm` from the package into your sketch folder.
 
 ## Example
 

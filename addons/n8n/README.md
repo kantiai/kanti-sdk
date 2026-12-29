@@ -4,17 +4,17 @@ This n8n community node turns any text item into a 24 kHz mono WAV attachment. T
 
 ## Install
 
-Pack the node from a clone and install it into your n8n folder:
+In n8n, open **Settings > Community nodes > Install** and enter `n8n-nodes-kanti-tts`.
+
+You can also install it in your n8n folder and restart n8n:
 
 ```sh
-git clone https://github.com/kantiai/kanti-sdk
 mkdir -p ~/.n8n/nodes
-npm pack ./kanti-sdk/addons/n8n --pack-destination ~/.n8n/nodes
 cd ~/.n8n/nodes
-npm install ./n8n-nodes-kanti-tts-1.0.0.tgz
+npm install n8n-nodes-kanti-tts
 ```
 
-Restart n8n, and **Kanti Tiny TTS** appears in the node list.
+**Kanti Tiny TTS** then appears in the node list.
 
 ## Example
 

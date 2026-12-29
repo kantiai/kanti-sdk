@@ -4,21 +4,17 @@ These hooks speak when Claude Code, Codex CLI, Cursor or another coding assistan
 
 ## Install
 
-Install the hook command from a clone, and keep the clone where it is:
-
 ```sh
-git clone https://github.com/kantiai/kanti-sdk
-cd kanti-sdk/addons
-npm install -g ./coding-assistants
+npm install -g kanti-tts-hooks
 ```
 
-Then copy the hook entry from `coding-assistants/configs/claude-code-settings.json` into `~/.claude/settings.json`, or from `coding-assistants/configs/codex-config.toml` into `~/.codex/config.toml`.
+For Claude Code, copy the `hooks` entry from [`configs/claude-code-settings.json`](configs/claude-code-settings.json) into `~/.claude/settings.json`. For Codex, copy the line from [`configs/codex-config.toml`](configs/codex-config.toml) into `~/.codex/config.toml`.
 
 ## Example
 
 ```sh
 echo '{"hook_event_name":"Notification","notification_type":"permission_prompt","message":"Run npm test?"}' \
-  | node coding-assistants/kanti-agent-hook.mjs --tool Claude
+  | kanti-agent-hook --tool Claude
 ```
 
 ## Build from source

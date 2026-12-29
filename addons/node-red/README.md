@@ -4,13 +4,9 @@ This Node-RED node turns `msg.payload` text into a 24 kHz mono WAV `Buffer` or `
 
 ## Install
 
-Pack the node from a clone and install it into your Node-RED folder:
-
 ```sh
-git clone https://github.com/kantiai/kanti-sdk
-npm pack ./kanti-sdk/addons/node-red --pack-destination ~/.node-red
 cd ~/.node-red
-npm install ./node-red-contrib-kanti-tts-1.0.0.tgz
+npm install node-red-contrib-kanti-tts
 ```
 
 Restart Node-RED, and **kanti-tts** appears in the palette.
