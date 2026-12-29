@@ -1,0 +1,15 @@
+{
+  "name": "kanti-tts-p5",
+  "version": "1.0.0",
+  "description": "English text to speech in 254 KB, engine included. Offline WebAssembly voice add-on for p5.js with amplitude getLevel().",
+  "type": "module",
+  "main": "./p5.kanti.js",
+  "license": "Apache-2.0",
+  "homepage": "https://kantiai.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kantiai/kanti-sdk"
+  },
+  "keywords": ["p5js", "tts", "voice", "offline", "wasm", "kanti"],
+  "files": ["p5.kanti.js", "kanti-wasm.mjs", "wasm/kanti.wasm", "LICENSE", "NOTICE", "CMUDICT-LICENSE"]
+}

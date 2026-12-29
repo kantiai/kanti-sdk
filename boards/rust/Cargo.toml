@@ -1,0 +1,3 @@
+[workspace]
+members = ["kanti-tts-embedded-sys", "kanti-tts-embedded"]
+resolver = "2"

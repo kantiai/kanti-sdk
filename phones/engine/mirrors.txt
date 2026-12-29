@@ -1,0 +1,6 @@
+swift/Sources/CKanti/engine
+android/kanti-tts/src/main/cpp/engine
+react-native/cpp/engine
+flutter/src/engine
+capacitor/ios/Sources/CKantiCap/engine
+kmp/native/engine

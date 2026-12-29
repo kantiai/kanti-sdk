@@ -1,0 +1,3 @@
+headers = kanti_kmp.h
+package = com.kantiai.kmp.cinterop
+compilerOpts = -DKT_WEIGHTS="kt_weights.h" -ffp-contract=off

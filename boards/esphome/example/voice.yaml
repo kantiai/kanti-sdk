@@ -1,0 +1,28 @@
+esphome:
+  name: kanti
+esp32:
+  board: esp32-s3-devkitc-1
+  framework:
+    type: esp-idf
+psram:
+  mode: octal
+  speed: 80MHz
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+logger:
+external_components:
+  - source:
+      type: local
+      path: ../components
+kanti_tts:
+  id: voice
+api:
+  actions:
+    - action: speak
+      variables:
+        text: string
+      then:
+        - lambda: |-
+            auto status = id(voice).speak(text);
+            if (status != KANTI_OK) ESP_LOGW("kanti", "Request rejected (%d)", status);

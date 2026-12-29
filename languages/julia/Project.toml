@@ -1,0 +1,10 @@
+name = "KantiTts"
+uuid = "7a4e6b10-5c21-4c9a-9f88-1d3f4a7c2b01"
+authors = ["Kanti AI <desk@kantiai.com>"]
+version = "1.0.0"
+
+[deps]
+Libdl = "8f399da3-3557-5675-b5ff-fb832c97cbdb"
+
+[compat]
+julia = "1.10"

@@ -1,0 +1,10 @@
+#ifndef CKANTI_CAP_H
+#define CKANTI_CAP_H
+
+#include <stdint.h>
+
+typedef void (*kt_sink)(const int16_t *pcm, int n, void *user);
+void kt_init(void);
+int kt_say(const char *text, uint32_t seed, kt_sink out, void *user);
+
+#endif

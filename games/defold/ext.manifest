@@ -1,0 +1,5 @@
+name: "Kanti"
+platforms:
+    common:
+        context:
+            flags: ["-ffp-contract=off", "-fno-fast-math"]

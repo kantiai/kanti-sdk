@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kanti-tts-jupyter"
+version = "1.0.0"
+description = "Kanti Tiny offline English text to speech magics (%%say and long-cell notifications) for Jupyter and IPython."
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.9"
+authors = [{name = "Kanti AI", email = "desk@kantiai.com"}]
+keywords = ["tts", "jupyter", "ipython", "offline", "kanti"]
+
+[project.urls]
+Homepage = "https://kantiai.com"
+Repository = "https://github.com/kantiai/kanti-sdk"
+
+[tool.setuptools.packages.find]
+include = ["kanti_jupyter*"]
+
+[tool.setuptools.package-data]
+kanti_jupyter = ["native/*/*.dylib", "native/*/*.so", "native/*/*.dll"]

@@ -1,0 +1,11 @@
+{
+  "name": "KantiTTS",
+  "details": "https://github.com/kantiai/kanti-sdk",
+  "labels": ["tts", "voice", "audio", "offline"],
+  "releases": [
+    {
+      "sublime_text": ">=4000",
+      "tags": true
+    }
+  ]
+}

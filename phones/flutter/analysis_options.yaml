@@ -1,0 +1,8 @@
+linter:
+  rules:
+    - avoid_empty_else
+    - cancel_subscriptions
+    - close_sinks
+    - prefer_const_constructors
+    - prefer_final_locals
+    - unawaited_futures

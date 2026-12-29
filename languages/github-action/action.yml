@@ -1,0 +1,55 @@
+name: "Kanti Tiny Changelog to Speech"
+description: "Convert a release changelog or text into a 24 kHz mono WAV audio clip using Kanti Tiny."
+author: "Kanti AI"
+branding:
+  icon: "volume-2"
+  color: "blue"
+
+inputs:
+  changelog_path:
+    description: "Path to a CHANGELOG.md file (latest release section is spoken)."
+    required: false
+    default: "CHANGELOG.md"
+  text:
+    description: "Direct text to speak (overrides changelog_path when set)."
+    required: false
+    default: ""
+  output_path:
+    description: "Path for the generated WAV file."
+    required: false
+    default: "changelog.wav"
+  seed:
+    description: "Optional deterministic synthesis seed."
+    required: false
+    default: "1592594996"
+
+outputs:
+  wav_path:
+    description: "Path to the written WAV file."
+    value: ${{ steps.synth.outputs.wav_path }}
+  samples:
+    description: "Total 24 kHz PCM samples generated."
+    value: ${{ steps.synth.outputs.samples }}
+  duration_seconds:
+    description: "Audio duration in seconds."
+    value: ${{ steps.synth.outputs.duration_seconds }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Build libkanti
+      shell: bash
+      run: make -C "${{ github.action_path }}/../c" all
+    - name: Synthesize changelog audio
+      id: synth
+      shell: bash
+      run: |
+        LIB_EXT="so"
+        if [ "$(uname -s)" = "Darwin" ]; then LIB_EXT="dylib"; fi
+        python3 "${{ github.action_path }}/changelog_to_speech.py" \
+          --lib "${{ github.action_path }}/../c/build/libkanti.${LIB_EXT}" \
+          --changelog "${{ inputs.changelog_path }}" \
+          --text "${{ inputs.text }}" \
+          --output "${{ inputs.output_path }}" \
+          --seed "${{ inputs.seed }}" \
+          --github-output "${GITHUB_OUTPUT:-}"

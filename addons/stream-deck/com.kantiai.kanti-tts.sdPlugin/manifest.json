@@ -1,0 +1,46 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "UUID": "com.kantiai.kanti-tts",
+  "Name": "Kanti Tiny TTS",
+  "Version": "1.0.0.0",
+  "Author": "Kanti AI",
+  "Description": "English text to speech in 254 KB, engine included. Speak custom phrases or alert files offline on button press.",
+  "Category": "Kanti Tiny",
+  "CategoryIcon": "imgs/category-icon",
+  "Icon": "imgs/plugin-icon",
+  "URL": "https://kantiai.com",
+  "CodePath": "bin/plugin.js",
+  "SDKVersion": 2,
+  "Nodejs": {
+    "Version": "20",
+    "Debug": "disabled"
+  },
+  "OS": [
+    { "Platform": "mac", "MinimumVersion": "12" },
+    { "Platform": "windows", "MinimumVersion": "10" }
+  ],
+  "Software": {
+    "MinimumVersion": "6.5"
+  },
+  "Actions": [
+    {
+      "UUID": "com.kantiai.kanti-tts.speak-phrase",
+      "Name": "Speak Phrase",
+      "Tooltip": "Speak a custom phrase offline with Kanti Tiny",
+      "Icon": "imgs/action-icon",
+      "PropertyInspectorPath": "ui/speak-phrase.html",
+      "States": [
+        { "Image": "imgs/key-icon", "TitleAlignment": "bottom" }
+      ]
+    },
+    {
+      "UUID": "com.kantiai.kanti-tts.stop",
+      "Name": "Stop Speech",
+      "Tooltip": "Stop active Kanti Tiny playback",
+      "Icon": "imgs/action-icon",
+      "States": [
+        { "Image": "imgs/key-icon", "TitleAlignment": "bottom" }
+      ]
+    }
+  ]
+}

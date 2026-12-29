@@ -1,0 +1,31 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "kanti-tts",
+  "title": "Kanti Tiny TTS",
+  "description": "English text to speech in 254 KB, engine included. Speak selected text or clipboard offline with WebAssembly.",
+  "icon": "icon.png",
+  "author": "kantiai",
+  "categories": ["Productivity", "Media"],
+  "license": "Apache-2.0",
+  "commands": [
+    {
+      "name": "speak-selection",
+      "title": "Speak Selected Text",
+      "description": "Read the currently selected text aloud offline with Kanti Tiny",
+      "mode": "no-view"
+    },
+    {
+      "name": "speak-clipboard",
+      "title": "Speak Clipboard",
+      "description": "Read the current clipboard text aloud offline with Kanti Tiny",
+      "mode": "no-view"
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^1.85.0"
+  },
+  "scripts": {
+    "build": "node build.js",
+    "test": "node test/proof.js"
+  }
+}

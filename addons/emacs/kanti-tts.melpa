@@ -1,0 +1,4 @@
+(kanti-tts
+ :fetcher github
+ :repo "kantiai/kanti-sdk"
+ :files ("emacs/kanti-tts.el" "LICENSE" "NOTICE" "CMUDICT-LICENSE"))

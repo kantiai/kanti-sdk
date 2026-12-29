@@ -1,0 +1,1 @@
+In the character Blueprint add Kanti Component. Drag it into the Event Graph. Bind Event to Loudness on BeginPlay. Connect the float to Set Morph Target on the mesh, name JawOpen. From the bind node call Speak with "The lighthouse is straight ahead." Select Play.

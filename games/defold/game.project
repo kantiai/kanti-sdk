@@ -1,0 +1,6 @@
+[project]
+title = Kanti Tiny
+version = 1.0.0
+
+[library]
+include_dirs = kanti

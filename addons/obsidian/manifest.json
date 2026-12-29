@@ -1,0 +1,10 @@
+{
+  "id": "kanti-tts",
+  "name": "Kanti Tiny TTS",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "English text to speech in 254 KB, engine included. Read selections and notes aloud or export WAV files offline in WebAssembly.",
+  "author": "Kanti AI",
+  "authorUrl": "https://kantiai.com",
+  "isDesktopOnly": false
+}

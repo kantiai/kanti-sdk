@@ -1,0 +1,152 @@
+{
+  "name": "kanti-tts",
+  "displayName": "Kanti Tiny - Offline Text to Speech",
+  "description": "English text to speech in 254 KB, engine included. Read selections, error lines, and long build or test completions aloud offline with WebAssembly.",
+  "version": "1.0.0",
+  "publisher": "kantiai",
+  "license": "Apache-2.0",
+  "icon": "assets/icon.png",
+  "homepage": "https://kantiai.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kantiai/kanti-sdk"
+  },
+  "bugs": {
+    "url": "https://github.com/kantiai/kanti-sdk/issues"
+  },
+  "keywords": [
+    "tts",
+    "text-to-speech",
+    "voice",
+    "offline",
+    "wasm",
+    "accessibility",
+    "notifications",
+    "kanti"
+  ],
+  "categories": [
+    "Other",
+    "Testing",
+    "Programming Languages"
+  ],
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./src/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "kanti.readSelection",
+        "title": "Read Selection Aloud",
+        "category": "Kanti"
+      },
+      {
+        "command": "kanti.readErrorLine",
+        "title": "Read Error Line",
+        "category": "Kanti"
+      },
+      {
+        "command": "kanti.readNextError",
+        "title": "Read Next Error in File",
+        "category": "Kanti"
+      },
+      {
+        "command": "kanti.speakText",
+        "title": "Speak Text...",
+        "category": "Kanti"
+      },
+      {
+        "command": "kanti.exportSelectionWav",
+        "title": "Export Selection to WAV",
+        "category": "Kanti"
+      },
+      {
+        "command": "kanti.stop",
+        "title": "Stop Speaking",
+        "category": "Kanti"
+      },
+      {
+        "command": "kanti.toggleTaskAnnouncements",
+        "title": "Toggle Long Task Announcements",
+        "category": "Kanti"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "kanti.readSelection",
+        "key": "ctrl+alt+k",
+        "mac": "cmd+alt+k",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "kanti.readErrorLine",
+        "key": "ctrl+alt+e",
+        "mac": "cmd+alt+e",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "kanti.stop",
+        "key": "ctrl+alt+x",
+        "mac": "cmd+alt+x"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "kanti.readSelection",
+          "group": "kanti@1",
+          "when": "editorHasSelection"
+        },
+        {
+          "command": "kanti.readErrorLine",
+          "group": "kanti@2",
+          "when": "editorTextFocus"
+        },
+        {
+          "command": "kanti.exportSelectionWav",
+          "group": "kanti@3",
+          "when": "editorHasSelection"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Kanti Tiny",
+      "properties": {
+        "kanti.announceTasks": {
+          "type": "boolean",
+          "default": true,
+          "description": "Speak when a long build, test run, or task finishes and state whether it passed or failed."
+        },
+        "kanti.taskMinSeconds": {
+          "type": "number",
+          "default": 5,
+          "minimum": 0,
+          "description": "Minimum task duration in seconds before Kanti announces completion."
+        },
+        "kanti.readErrorOnFailure": {
+          "type": "boolean",
+          "default": true,
+          "description": "Read the first error diagnostic in the active file when a task exits with a non-zero status."
+        },
+        "kanti.seed": {
+          "type": "integer",
+          "default": 1592594996,
+          "description": "Deterministic synthesis seed (default 0x5EED1234)."
+        },
+        "kanti.maxCharacters": {
+          "type": "integer",
+          "default": 12000,
+          "minimum": 200,
+          "description": "Maximum characters read in a single command invocation."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node build.js",
+    "test": "node test/proof.js"
+  }
+}

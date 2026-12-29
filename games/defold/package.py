@@ -1,0 +1,21 @@
+"""Build a local or URL-installable Defold library from the shared engine."""
+from pathlib import Path
+import zipfile
+
+with zipfile.ZipFile('defold/kanti-tts.zip','w',zipfile.ZIP_DEFLATED) as z:
+    root='kanti-tts/'
+    lib=root+'kanti/'
+    for item in ['game.project','LICENSE','NOTICE','CMUDICT-LICENSE','README.md']:
+        z.write('defold/'+item,root+item)
+    for item in ['ext.manifest','LICENSE','NOTICE','CMUDICT-LICENSE']:
+        z.write('defold/'+item,lib+item)
+    # Defold scans literal require calls, including fallback branches.
+    lua=Path('native/kanti.lua').read_text().replace(' or require("kanti_native")','')
+    z.writestr(lib+'kanti.lua',lua)
+    z.writestr(lib+'voice.lua',Path('defold/voice.lua').read_text().replace('require("kanti")','require("kanti.kanti")'))
+    z.write('defold/example/guide.script',root+'example/guide.script')
+    z.writestr(lib+'src/kanti.cpp',b'#define KANTI_DEFOLD\n'+Path('native/lua.cpp').read_bytes())
+    for f in Path('engine').iterdir():
+        if f.suffix in ['.h','.inc']:z.write(f,lib+'src/'+f.name)
+    for f in ['engine/kt.c','engine/g2p.c','native/voice.c']:
+        z.writestr(lib+'src/'+Path(f).name,b'#define KT_WEIGHTS "kt_weights.h"\n'+Path(f).read_bytes())

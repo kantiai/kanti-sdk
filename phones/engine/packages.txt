@@ -1,0 +1,6 @@
+swift
+android
+react-native
+flutter
+capacitor
+kmp

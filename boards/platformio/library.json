@@ -1,0 +1,13 @@
+{
+  "name": "kanti-tts",
+  "version": "1.0.0",
+  "description": "Kanti Tiny offline English text to 24 kHz mono speech.",
+  "keywords": ["audio", "speech", "tts"],
+  "authors": [{"name":"Kanti AI","url":"https://kantiai.com","maintainer":true}],
+  "license": "Apache-2.0",
+  "homepage": "https://kantiai.com",
+  "frameworks": ["arduino"],
+  "platforms": ["espressif32", "teensy", "ststm32"],
+  "headers": ["KantiTTS.h"],
+  "build": {"flags": ["-fno-fast-math", "-ffp-contract=off", "-fwrapv", "-fno-strict-aliasing"]}
+}

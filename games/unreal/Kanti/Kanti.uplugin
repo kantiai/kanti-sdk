@@ -1,0 +1,11 @@
+{
+ "FileVersion": 3,
+ "Version": 1,
+ "VersionName":"1.0.0",
+ "FriendlyName":"Kanti Tiny",
+ "CreatedBy":"Kanti AI",
+ "Description":"Local speech for talking characters.",
+ "Category":"Audio",
+ "CanContainContent":false,
+ "Modules":[{"Name":"Kanti","Type":"Runtime","LoadingPhase":"Default","PlatformAllowList":["Win64","Linux","Mac"]}]
+}

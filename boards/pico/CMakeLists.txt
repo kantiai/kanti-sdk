@@ -1,0 +1,5 @@
+add_library(kanti_tts STATIC src/voice.c src/kanti.c src/engine/g2p.c)
+target_include_directories(kanti_tts PUBLIC src)
+target_link_libraries(kanti_tts PUBLIC pico_stdlib)
+target_compile_options(kanti_tts PRIVATE -fno-fast-math -ffp-contract=off -fno-strict-aliasing -fwrapv)
+target_compile_definitions(kanti_tts PRIVATE KT_WEIGHTS="kt_weights.h")

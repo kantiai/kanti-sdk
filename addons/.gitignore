@@ -1,0 +1,20 @@
+# Build outputs & temp
+**/build/
+**/dist/
+**/out/
+**/node_modules/
+**/__pycache__/
+*.egg-info/
+*.pyc
+*.o
+*.so
+*.dylib
+*.dll
+*.a
+*.class
+*.jar
+*.o
+*.part
+*.wav
+.DS_Store
+test/got.txt

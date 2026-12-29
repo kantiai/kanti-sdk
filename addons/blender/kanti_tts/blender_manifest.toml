@@ -1,0 +1,21 @@
+schema_version = "1.0.0"
+
+id = "kanti_tts"
+version = "1.0.0"
+name = "Kanti Tiny Voice"
+tagline = "Offline English text to speech for VSE strips and lip-sync"
+maintainer = "Kanti AI <desk@kantiai.com>"
+type = "add-on"
+
+website = "https://kantiai.com"
+tags = ["Sequencer", "Animation"]
+blender_version_min = "4.2.0"
+
+license = [
+  "SPDX:GPL-3.0-or-later",
+  "SPDX:Apache-2.0",
+]
+
+copyright = [
+  "2026 Kanti AI",
+]

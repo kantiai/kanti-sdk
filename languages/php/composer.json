@@ -1,0 +1,16 @@
+{
+    "name": "kantiai/kanti-tts",
+    "description": "Kanti Tiny English text to speech in 254 KB, engine included (PHP FFI binding for libkanti)",
+    "type": "library",
+    "license": "Apache-2.0",
+    "homepage": "https://kantiai.com",
+    "require": {
+        "php": ">=8.1",
+        "ext-ffi": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "Kanti\\Tts\\": "src/"
+        }
+    }
+}

@@ -1,0 +1,21 @@
+#!/usr/bin/env node
+const fs = require('node:fs/promises')
+const path = require('node:path')
+const {bake} = require('./core.js')
+async function main() {
+  if (process.argv.length!==4) throw new TypeError('Usage: kanti-lines script.csv out/')
+  const [file,out]=process.argv.slice(2)
+  const voice=await import('../web/npm/node.js')
+  const read = name=>fs.readFile(path.join(__dirname,'..',name),'utf8')
+  const templates={lua:await read('roblox/template.luau'),verse:await read('uefn/template.verse')}
+  const input=await fs.readFile(file,'utf8')
+  await fs.mkdir(out,{recursive:true})
+  const dir=await fs.mkdtemp(path.join(out,'.kanti-'))
+  try {
+    const entries=await bake(input,voice,templates,(name,data)=>fs.writeFile(path.join(dir,name),data),
+      (i,n)=>console.log('Baking '+i+' / '+n))
+    for (const f of await fs.readdir(dir)) await fs.rename(path.join(dir,f),path.join(out,f))
+    console.log(entries.length+' lines in '+out)
+  } finally { await fs.rm(dir,{recursive:true,force:true}) }
+}
+main().catch(e=>{console.error(e.name+': '+e.message); process.exitCode=1})

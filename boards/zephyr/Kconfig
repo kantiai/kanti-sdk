@@ -1,0 +1,4 @@
+config KANTI_TTS
+    bool "Kanti Tiny speech"
+    help
+      Build the English voice and the streaming PCM API.

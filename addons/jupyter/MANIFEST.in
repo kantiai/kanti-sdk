@@ -1,0 +1,2 @@
+include LICENSE NOTICE CMUDICT-LICENSE README.md
+recursive-include kanti_jupyter/native *.dylib *.so *.dll

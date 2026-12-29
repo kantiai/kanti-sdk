@@ -1,0 +1,22 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "kantiai/listen-post",
+  "version": "1.0.0",
+  "title": "Listen to this post (Kanti Tiny)",
+  "category": "media",
+  "icon": "controls-volumeon",
+  "description": "Synthesize and play this post aloud in the visitor's browser using Kanti Tiny WebAssembly.",
+  "attributes": {
+    "label": { "type": "string", "default": "Listen to this post" },
+    "selector": { "type": "string", "default": "article, .entry-content, main" }
+  },
+  "supports": {
+    "html": false,
+    "align": true
+  },
+  "editorScript": "file:./editor.js",
+  "viewScript": "file:./view.js",
+  "style": "file:./style.css",
+  "render": "file:./render.php"
+}

@@ -90,7 +90,7 @@ ifeq ($(UNAME_S),Darwin)
 	install_name_tool -id "$(PREFIX)/lib/$(notdir $(SONAME_LINK))" "$(DESTDIR)$(PREFIX)/lib/$(notdir $(SHARED_LIB))"
 	codesign -f -s - "$(DESTDIR)$(PREFIX)/lib/$(notdir $(SHARED_LIB))" >/dev/null 2>&1 || true
 endif
-	cp kanti.pc $(DESTDIR)$(PREFIX)/lib/pkgconfig/
+	sed 's|^prefix=.*|prefix=$(PREFIX)|' kanti.pc > $(DESTDIR)$(PREFIX)/lib/pkgconfig/kanti.pc
 	cp ../LICENSE ../NOTICE ../CMUDICT-LICENSE $(DESTDIR)$(PREFIX)/share/doc/kanti/
 
 clean:

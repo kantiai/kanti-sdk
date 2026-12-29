@@ -1,0 +1,15 @@
+; BCLK is side bit 0, LRCLK bit 1. LRCLK changes on the last bit of each word.
+.program audio
+.side_set 2
+.wrap_target
+send_left:
+    out pins, 1 side 0b00
+    jmp x-- send_left side 0b01
+    out pins, 1 side 0b10
+    set x, 14 side 0b11
+send_right:
+    out pins, 1 side 0b10
+    jmp x-- send_right side 0b11
+    out pins, 1 side 0b00
+    set x, 14 side 0b01
+.wrap

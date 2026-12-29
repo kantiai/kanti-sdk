@@ -1,0 +1,22 @@
+[
+  {
+    "label": "Kanti: Read Selection Aloud",
+    "command": "kanti-notify",
+    "args": ["$ZED_SELECTED_TEXT"],
+    "reveal": "never",
+    "hide": "always"
+  },
+  {
+    "label": "Kanti: Export Selection to WAV",
+    "command": "kanti-tts",
+    "args": ["$ZED_SELECTED_TEXT", "kanti-selection.wav"],
+    "reveal": "always",
+    "hide": "on_success"
+  },
+  {
+    "label": "Kanti: Run Build and Announce Result",
+    "command": "kanti-notify",
+    "args": ["--", "make"],
+    "reveal": "always"
+  }
+]

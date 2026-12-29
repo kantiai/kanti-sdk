@@ -1,0 +1,10 @@
+CMUDICT-LICENSE
+LICENSE
+MANIFEST
+Makefile.PL
+NOTICE
+README.md
+TTS.xs
+example/say.pl
+lib/Kanti/TTS.pm
+t/01-sentences.t

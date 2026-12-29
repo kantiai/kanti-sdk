@@ -1,0 +1,3 @@
+ifneq ($(CONFIG_EXAMPLES_KANTI),)
+CONFIGURED_APPS += $(APPDIR)/examples/kanti/example
+endif

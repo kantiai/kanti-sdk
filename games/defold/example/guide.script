@@ -1,0 +1,7 @@
+local voice=require("kanti.voice")
+function init(self)
+    voice.speak("The lighthouse is straight ahead.",function(v)
+        go.set_scale(vmath.vector3(1,0.1+v,1),"mouth")
+    end)
+end
+function update(self,dt) voice.update(dt) end

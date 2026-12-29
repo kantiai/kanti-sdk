@@ -1,0 +1,60 @@
+{
+  "name": "@kantiai/react-native-kanti-tts",
+  "version": "1.0.0",
+  "description": "English text to speech in 254 KB, engine included. Kanti Tiny for React Native and Expo.",
+  "main": "dist/cjs/index.js",
+  "module": "dist/esm/index.js",
+  "types": "dist/types/index.d.ts",
+  "react-native": "src/index.ts",
+  "files": [
+    "dist",
+    "src",
+    "cpp",
+    "ios",
+    "android",
+    "KantiTts.podspec",
+    "expo-module.config.json",
+    "app.plugin.js",
+    "react-native.config.js",
+    "LICENSE",
+    "NOTICE",
+    "CMUDICT-LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node ./scripts/build.mjs",
+    "test": "./test/run.sh"
+  },
+  "keywords": [
+    "react-native",
+    "expo",
+    "tts",
+    "text-to-speech",
+    "offline",
+    "kanti-tts",
+    "kanti-tiny"
+  ],
+  "license": "Apache-2.0",
+  "homepage": "https://kantiai.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kantiai/kanti-sdk.git"
+  },
+  "peerDependencies": {
+    "react": "*",
+    "react-native": ">=0.74.0"
+  },
+  "peerDependenciesMeta": {
+    "expo": {
+      "optional": true
+    }
+  },
+  "codegenConfig": {
+    "name": "KantiTtsSpec",
+    "type": "modules",
+    "jsSrcsDir": "src",
+    "android": {
+      "javaPackageName": "com.kantiai.rn"
+    }
+  }
+}

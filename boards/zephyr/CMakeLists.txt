@@ -1,0 +1,7 @@
+if(CONFIG_KANTI_TTS)
+  zephyr_library_named(kanti_tts)
+  zephyr_library_sources(src/kanti.c src/voice.c src/engine/g2p.c)
+  zephyr_include_directories(src)
+  zephyr_library_compile_options(-fno-fast-math -ffp-contract=off -fwrapv -fno-strict-aliasing)
+  zephyr_library_compile_definitions(KT_WEIGHTS="kt_weights.h")
+endif()

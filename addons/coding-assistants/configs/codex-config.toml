@@ -1,0 +1,2 @@
+# Add to ~/.codex/config.toml
+notify = ["kanti-agent-hook", "--tool", "Codex"]

@@ -1,0 +1,3 @@
+config EXAMPLES_KANTI
+    tristate "Kanti Tiny PCM writer"
+    default n

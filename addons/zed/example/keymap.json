@@ -1,0 +1,8 @@
+[
+  {
+    "context": "Editor",
+    "bindings": {
+      "alt-cmd-k": ["task::Spawn", { "task_name": "Kanti: Read Selection Aloud" }]
+    }
+  }
+]

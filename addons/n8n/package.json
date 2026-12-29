@@ -1,0 +1,30 @@
+{
+  "name": "n8n-nodes-kanti-tts",
+  "version": "1.0.0",
+  "description": "English text to speech in 254 KB, engine included. Offline WebAssembly TTS community node for n8n.",
+  "keywords": ["n8n-community-node-package", "tts", "voice", "offline", "wasm", "kanti"],
+  "license": "Apache-2.0",
+  "homepage": "https://kantiai.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kantiai/kanti-sdk"
+  },
+  "main": "nodes/KantiTts/KantiTts.node.js",
+  "files": [
+    "nodes",
+    "wasm",
+    "LICENSE",
+    "NOTICE",
+    "CMUDICT-LICENSE"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "nodes": [
+      "nodes/KantiTts/KantiTts.node.js"
+    ]
+  },
+  "scripts": {
+    "build": "node build.js",
+    "test": "node test/proof.js"
+  }
+}

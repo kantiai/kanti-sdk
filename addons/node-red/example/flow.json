@@ -1,0 +1,5 @@
+[
+  { "id": "n1", "type": "inject", "name": "Speak alert", "payload": "Garage door opened.", "payloadType": "str", "wires": [["n2"]] },
+  { "id": "n2", "type": "kanti-tts", "name": "Kanti Tiny", "outputFormat": "wav", "seed": 1592594996, "wires": [["n3"]] },
+  { "id": "n3", "type": "file", "name": "Save WAV", "filename": "alert.wav", "action": "overwrite", "wires": [] }
+]

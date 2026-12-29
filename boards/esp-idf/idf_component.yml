@@ -1,0 +1,13 @@
+version: "1.0.0"
+repository: "https://github.com/kantiai/kanti-sdk.git"
+repository_info:
+  path: "boards/esp-idf"
+description: "Kanti Tiny offline English speech with a 24 kHz PCM callback"
+license: "Apache-2.0"
+url: "https://kantiai.com"
+dependencies:
+  idf: ">=5.2"
+targets:
+  - esp32c3
+  - esp32s3
+  - esp32p4

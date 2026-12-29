@@ -1,0 +1,10 @@
+[package]
+name = "kanti-tts-bevy"
+version = "1.0.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Local Kanti Tiny speech for Bevy"
+publish = false
+
+[lib]
+name = "kanti_tts"

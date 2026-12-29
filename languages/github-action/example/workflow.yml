@@ -1,0 +1,20 @@
+name: Release Audio Notes
+on:
+  release:
+    types: [published]
+
+jobs:
+  changelog-audio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate spoken release notes
+        id: tts
+        uses: kantiai/kanti-sdk/languages/github-action@main
+        with:
+          changelog_path: CHANGELOG.md
+          output_path: release-notes.wav
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-notes-audio
+          path: ${{ steps.tts.outputs.wav_path }}

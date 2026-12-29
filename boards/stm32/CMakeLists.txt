@@ -1,0 +1,7 @@
+add_library(kanti_tts STATIC src/kanti.c src/voice.c src/engine/g2p.c)
+target_include_directories(kanti_tts PUBLIC src)
+target_compile_options(kanti_tts PRIVATE -fno-fast-math -ffp-contract=off -fno-strict-aliasing -fwrapv)
+target_compile_definitions(kanti_tts PRIVATE KT_WEIGHTS="kt_weights.h")
+if(TARGET stm32cubemx)
+  target_link_libraries(kanti_tts PUBLIC stm32cubemx)
+endif()

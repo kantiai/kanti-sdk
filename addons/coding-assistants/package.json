@@ -1,0 +1,27 @@
+{
+  "name": "kanti-tts-hooks",
+  "version": "1.0.0",
+  "description": "English text to speech in 254 KB, engine included. Offline WebAssembly voice hooks for Claude Code, OpenAI Codex CLI, and coding assistants.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "homepage": "https://kantiai.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kantiai/kanti-sdk"
+  },
+  "bin": {
+    "kanti-agent-hook": "./kanti-agent-hook.mjs"
+  },
+  "files": [
+    "kanti-agent-hook.mjs",
+    "kanti-wasm.mjs",
+    "configs",
+    "wasm",
+    "LICENSE",
+    "NOTICE",
+    "CMUDICT-LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  }
+}

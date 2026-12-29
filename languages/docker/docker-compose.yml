@@ -1,0 +1,8 @@
+services:
+  kanti-tts:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports:
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped

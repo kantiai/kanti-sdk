@@ -54,7 +54,7 @@ make -C languages/c test
 Build shared and static libraries for macOS (arm64, x86_64), Linux glibc (x86_64, arm64), Linux musl (x86_64, arm64), and Windows (x86_64, x86) using Zig:
 
 ```sh
-./c/cross-build.sh
+./languages/c/cross-build.sh
 ```
 
 ## Licence

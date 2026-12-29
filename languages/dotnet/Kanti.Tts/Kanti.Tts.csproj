@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <PackageId>Kanti.Tts</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>Kanti AI</Authors>
+    <Company>Kanti AI</Company>
+    <Description>Kanti Tiny English text to speech in 254 KB, engine included (24 kHz mono PCM/WAV).</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageProjectUrl>https://kantiai.com</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/kantiai/kanti-sdk</RepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\README.md" Pack="true" PackagePath="\" />
+    <None Include="..\LICENSE" Pack="true" PackagePath="\" />
+    <None Include="..\NOTICE" Pack="true" PackagePath="\" />
+    <None Include="..\CMUDICT-LICENSE" Pack="true" PackagePath="\" />
+  </ItemGroup>
+</Project>

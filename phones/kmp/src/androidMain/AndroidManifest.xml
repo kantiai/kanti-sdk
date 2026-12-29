@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <provider
+            android:name="com.kantiai.kmp.KantiKmpInitProvider"
+            android:authorities="${applicationId}.kanti-tts-kmp-init"
+            android:exported="false" />
+    </application>
+</manifest>

@@ -16,3 +16,11 @@ languages/c/kanti_test
 languages/c/*.a
 languages/c/*.o
 build-cmake/
+!phones/react-native/dist/
+!phones/capacitor/dist/
+!games/native/bin/*
+!games/godot/addons/kanti/bin/*
+!games/love/kanti_native.so
+!games/solar2d/plugin/kanti.so
+!games/unity/Assets/KantiTiny/Runtime/Plugins/**
+!games/gmod/addon/sound/kanti/*.wav

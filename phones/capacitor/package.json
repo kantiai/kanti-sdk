@@ -1,0 +1,57 @@
+{
+  "name": "@kantiai/capacitor-kanti-tts",
+  "version": "1.0.0",
+  "description": "English text to speech in 254 KB, engine included. Kanti Tiny for Capacitor and Ionic.",
+  "main": "dist/plugin.cjs.js",
+  "module": "dist/esm/index.js",
+  "types": "dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/esm/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/plugin.cjs.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "ios",
+    "android",
+    "KantiTtsCapacitor.podspec",
+    "Package.swift",
+    "LICENSE",
+    "NOTICE",
+    "CMUDICT-LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node ./scripts/build.mjs",
+    "test": "./test/run.sh"
+  },
+  "keywords": [
+    "capacitor",
+    "ionic",
+    "tts",
+    "text-to-speech",
+    "offline",
+    "kanti-tts",
+    "kanti-tiny"
+  ],
+  "license": "Apache-2.0",
+  "homepage": "https://kantiai.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kantiai/kanti-sdk.git"
+  },
+  "peerDependencies": {
+    "@capacitor/core": ">=6.0.0"
+  },
+  "capacitor": {
+    "ios": {
+      "src": "ios"
+    },
+    "android": {
+      "src": "android"
+    }
+  }
+}

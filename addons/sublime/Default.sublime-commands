@@ -1,0 +1,5 @@
+[
+  { "caption": "Kanti: Read Selection Aloud", "command": "kanti_read_selection" },
+  { "caption": "Kanti: Read Error Line", "command": "kanti_read_error_line" },
+  { "caption": "Kanti: Stop Speaking", "command": "kanti_stop_speaking" }
+]

@@ -1,0 +1,1 @@
+Read selected text in LibreOffice Writer, Calc, or Impress aloud offline with no API key.
