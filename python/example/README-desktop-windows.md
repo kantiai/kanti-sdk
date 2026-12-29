@@ -1,9 +1,24 @@
-# Windows desktop example
+# Kanti Tiny in a window, for Windows
 
-A simplified Windows interface for Kanti Tiny using Tkinter and Windows audio playback.
+Type a text, press play and save it as a WAV. The voice runs on your PC.
 
-## Setup
-Install Python for Windows with Tkinter, then run `py -m pip install kanti-tts` in the same interpreter. From the repository root, launch `pyw python/example/desktop_windows.pyw`. Use `py` instead of `pyw` to see console errors.
+![The Kanti Tiny window while it speaks](desktop-windows.png)
 
-## Use
-Enter text and choose Generate & play. Replay and Stop control the generated clip; Save WAV copies it to a chosen location. Save the clip before generating another or closing the app. Tested on Windows with Python 3.15.1 and kanti-tts 1.0.0.
+## Start it
+
+You need Python 3.10 or later from [python.org](https://www.python.org/downloads/windows/), which includes Tkinter.
+
+```sh
+py -m pip install kanti-tts
+pyw python/example/desktop_windows.pyw
+```
+
+If the window does not open, use `py` in place of `pyw` to see the error.
+
+| Key | What it does |
+|---|---|
+| Ctrl+Enter | Play or stop |
+| Esc | Stop |
+| Ctrl+S | Save the WAV |
+
+The first version was contributed in [#1](https://github.com/kantiai/kanti-sdk/pull/1).
