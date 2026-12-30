@@ -1,6 +1,6 @@
 [package]
 name = "kanti-tts"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 license = "Apache-2.0"
 description = "Kanti Tiny English text to speech in 254 KB, engine included (24 kHz mono)"
@@ -11,4 +11,4 @@ keywords = ["tts", "speech", "audio", "offline", "voice"]
 categories = ["multimedia::audio", "text-processing"]
 
 [dependencies]
-kanti-tts-sys = { version = "1.0.0", path = "../kanti-tts-sys" }
+kanti-tts-sys = { version = "1.0.1", path = "../kanti-tts-sys" }

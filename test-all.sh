@@ -140,9 +140,9 @@ if have cc && have make; then
     cd "'"$REPO_ROOT"'/languages"
     make -C c test
     if [[ "$(uname -s)" == "Darwin" ]]; then
-      ./c/test/check_symbols.sh c/build/libkanti.1.0.0.dylib
+      ./c/test/check_symbols.sh c/build/libkanti.1.0.1.dylib
     else
-      ./c/test/check_symbols.sh c/build/libkanti.so.1.0.0
+      ./c/test/check_symbols.sh c/build/libkanti.so.1.0.1
     fi
   '
   if have c++ || have g++ || have clang++; then

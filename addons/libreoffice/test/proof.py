@@ -16,7 +16,7 @@ def fnv1a(samples):
 
 
 def main():
-    oxt = os.path.join(repo_root, "libreoffice", "dist", "kanti-tts-1.0.0.oxt")
+    oxt = os.path.join(repo_root, "libreoffice", "dist", "kanti-tts-1.0.1.oxt")
     assert os.path.isfile(oxt), "Missing .oxt"
     with zipfile.ZipFile(oxt) as zf:
         names = set(zf.namelist())

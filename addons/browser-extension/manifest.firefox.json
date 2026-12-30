@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Kanti Tiny - Offline Text to Speech",
   "short_name": "Kanti Tiny",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "English text to speech in 254 KB, engine included. Read any selected text aloud offline in WebAssembly with no API key.",
   "browser_specific_settings": {
     "gecko": {

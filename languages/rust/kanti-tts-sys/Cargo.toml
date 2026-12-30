@@ -1,6 +1,6 @@
 [package]
 name = "kanti-tts-sys"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 license = "Apache-2.0"
 description = "Raw no_std FFI bindings to the Kanti Tiny C99 text-to-speech engine"

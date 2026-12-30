@@ -1,5 +1,5 @@
 name: "Kanti Tiny TTS"
-version: "1.0.0"
+version: "1.0.1"
 slug: "kanti_tiny_tts"
 description: "English text to speech in 254 KB, engine included (Wyoming protocol)"
 url: "https://kantiai.com"

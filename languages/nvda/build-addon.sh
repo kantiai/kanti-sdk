@@ -4,7 +4,7 @@ set -eu
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-OUT="${1:-$SCRIPT_DIR/kantiTiny-1.0.0.nvda-addon}"
+OUT="${1:-$SCRIPT_DIR/kantiTiny-1.0.1.nvda-addon}"
 STAGE="$SCRIPT_DIR/.stage"
 
 rm -rf "$STAGE" "$OUT"

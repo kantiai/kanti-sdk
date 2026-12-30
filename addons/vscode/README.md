@@ -17,7 +17,7 @@ Build the extension with Node and install the file:
 git clone https://github.com/kantiai/kanti-sdk
 cd kanti-sdk/addons
 node vscode/build.js
-code --install-extension vscode/dist/kanti-tts-1.0.0.vsix
+code --install-extension vscode/dist/kanti-tts-1.0.1.vsix
 ```
 
 In Cursor use `cursor`, and in Windsurf use `windsurf`, in place of `code`.

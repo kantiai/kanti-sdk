@@ -84,7 +84,7 @@ if [ "$CHECK_ONLY" -eq 0 ]; then
 
   # 1. Refresh canonical root copies (preserving exact SHA256SUMS format expected by python/backend.py)
   mkdir -p engine test
-  grep -E '  (engine/|test/|LICENSE$|NOTICE$|CMUDICT-LICENSE$)' "$SRC/SHA256SUMS" > SHA256SUMS
+  grep -E '  (engine/|test/[a-z]+[.]txt$|LICENSE$|NOTICE$|CMUDICT-LICENSE$)' "$SRC/SHA256SUMS" > SHA256SUMS
   while read -r _sum file; do
     cp "$SRC/$file" "$file"
   done < SHA256SUMS
@@ -97,17 +97,19 @@ if [ "$CHECK_ONLY" -eq 0 ]; then
     for f in $CORE_ENGINE_FILES; do
       cp "$f" "$dir/$(basename "$f")"
     done
-    if [ -f "$dir/kt_dual_freertos.c" ] || [ "$sub" = "addons" ] || [ "$sub" = "games" ]; then
-      cp engine/kt_dual_freertos.c "$dir/kt_dual_freertos.c"
-    fi
     for f in $TEST_FILES; do
       cp "$f" "$sub/$f"
     done
     for f in $LEGAL_FILES; do
       cp "$f" "$sub/$f"
     done
+    # A subtree with its own list carries every file on it
     if [ -f "$sub/SHA256SUMS" ]; then
       cp SHA256SUMS "$sub/SHA256SUMS"
+      while read -r _sum f; do cp "$f" "$sub/$f"; done < SHA256SUMS
+    fi
+    if [ -f "$dir/SHA256SUMS.upstream" ]; then
+      cp "$SRC/SHA256SUMS" "$dir/SHA256SUMS.upstream"
     fi
   done
 
@@ -203,6 +205,10 @@ for dir in $SUBTREE_ENGINES; do
   for f in $TEST_FILES $LEGAL_FILES; do
     verify_pair "$f" "$sub/$f"
   done
+  if [ -f "$sub/SHA256SUMS" ]; then
+    verify_pair SHA256SUMS "$sub/SHA256SUMS"
+    (cd "$sub" && check_sums_file SHA256SUMS)
+  fi
 done
 
 # Verify phone self-contained engine mirrors

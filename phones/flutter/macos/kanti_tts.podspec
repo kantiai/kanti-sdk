@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'kanti_tts'
-  s.version          = '1.0.0'
+  s.version          = '1.0.1'
   s.summary          = 'English text to speech in 254 KB, engine included.'
   s.description      = 'Kanti Tiny offline English text to speech plugin for Flutter via dart:ffi.'
   s.homepage         = 'https://kantiai.com'

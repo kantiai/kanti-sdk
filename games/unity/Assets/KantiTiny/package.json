@@ -1,6 +1,6 @@
 {
   "name": "com.kantiai.kanti-tts",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "displayName": "Kanti Tiny",
   "description": "Offline English speech and mouth animation for NPCs.",
   "license": "Apache-2.0",

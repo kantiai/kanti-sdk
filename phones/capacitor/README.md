@@ -11,7 +11,7 @@ Pack the plugin from a clone and install the file in your app:
 ```sh
 git clone https://github.com/kantiai/kanti-sdk ../kanti-sdk
 npm pack ../kanti-sdk/phones/capacitor
-npm install ./kantiai-capacitor-kanti-tts-1.0.0.tgz
+npm install ./kantiai-capacitor-kanti-tts-1.0.1.tgz
 npx cap sync
 ```
 

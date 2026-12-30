@@ -28,7 +28,7 @@ with tarfile.open('unity/kanti-tts.unitypackage') as z:
         assert guid in z.extractfile(guid+'/asset.meta').read().decode()
     for name in ['NOTICE','LICENSE','CMUDICT-LICENSE','Example/Guide.unity','Runtime/Plugins/WebGL/Kanti.jslib']:
         assert 'Assets/KantiTiny/'+name in entries
-with tarfile.open('unity/com.kantiai.kanti-tts-1.0.0.tgz') as z:
+with tarfile.open('unity/com.kantiai.kanti-tts-1.0.1.tgz') as z:
     for f in Path('unity/Assets/KantiTiny').rglob('*'):
         if f.is_file():assert z.extractfile('package/'+str(f.relative_to('unity/Assets/KantiTiny'))).read()==f.read_bytes()
 for name in ['fabric','libgdx']:

@@ -9,7 +9,7 @@ Build the gem from a clone and install it:
 ```sh
 git clone https://github.com/kantiai/kanti-sdk
 make -C kanti-sdk/languages/ruby gem
-gem install --local kanti-sdk/languages/ruby/kanti-tts-1.0.0.gem
+gem install --local kanti-sdk/languages/ruby/kanti-tts-1.0.1.gem
 ```
 
 With Bundler, add this line to your `Gemfile`:

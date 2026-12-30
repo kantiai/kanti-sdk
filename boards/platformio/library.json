@@ -1,6 +1,6 @@
 {
   "name": "kanti-tts",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Kanti Tiny offline English text to 24 kHz mono speech.",
   "keywords": ["audio", "speech", "tts"],
   "authors": [{"name":"Kanti AI","url":"https://kantiai.com","maintainer":true}],

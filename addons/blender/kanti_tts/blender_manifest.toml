@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "kanti_tts"
-version = "1.0.0"
+version = "1.0.1"
 name = "Kanti Tiny Voice"
 tagline = "Offline English text to speech for VSE strips and lip-sync"
 maintainer = "Kanti AI <desk@kantiai.com>"

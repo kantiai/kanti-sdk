@@ -22,7 +22,7 @@ For a Maven project, run `mvn -f kanti-sdk/languages/java/pom.xml install` once 
 <dependency>
   <groupId>com.kantiai</groupId>
   <artifactId>kanti-tts-java</artifactId>
-  <version>1.0.0</version>
+  <version>1.0.1</version>
 </dependency>
 ```
 

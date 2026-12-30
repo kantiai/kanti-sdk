@@ -19,7 +19,7 @@ cd kanti-sdk/addons
 ./jetbrains/build.sh
 ```
 
-In the IDE, choose **Settings > Plugins > Install Plugin from Disk...** and select `jetbrains/dist/kanti-tts-jetbrains-1.0.0.zip`.
+In the IDE, choose **Settings > Plugins > Install Plugin from Disk...** and select `jetbrains/dist/kanti-tts-jetbrains-1.0.1.zip`.
 
 ## Example
 

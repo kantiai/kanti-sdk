@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>com.kantiai.kanti-tts</id>
     <name>Kanti Tiny TTS</name>
-    <version>1.0.0</version>
+    <version>1.0.1</version>
     <vendor email="desk@kantiai.com" url="https://kantiai.com">Kanti AI</vendor>
     <idea-version since-build="232"/>
 

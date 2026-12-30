@@ -4,11 +4,11 @@ version = 4
 
 [[package]]
 name = "kanti-tts-embedded"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "kanti-tts-embedded-sys",
 ]
 
 [[package]]
 name = "kanti-tts-embedded-sys"
-version = "1.0.0"
+version = "1.0.1"

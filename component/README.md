@@ -3,7 +3,7 @@
 Install with `npm install kanti-tts` and import `"kanti-tts/element"`, or load it directly.
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/kanti-tts@1.0.0/element.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/kanti-tts@1.0.1/element.js"></script>
 <kanti-say label="Read aloud" text="Hello there."></kanti-say>
 <script>
   document.querySelector("kanti-say").addEventListener("kanti-error", e => console.log(e.detail))

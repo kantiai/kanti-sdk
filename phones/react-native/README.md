@@ -11,7 +11,7 @@ Pack the module from a clone and install the file in your app:
 ```sh
 git clone https://github.com/kantiai/kanti-sdk ../kanti-sdk
 npm pack ../kanti-sdk/phones/react-native
-npm install ./kantiai-react-native-kanti-tts-1.0.0.tgz
+npm install ./kantiai-react-native-kanti-tts-1.0.1.tgz
 ```
 
 Then build the app again with `npx expo run:ios` or `npx expo run:android`. In a bare React Native app, run `pod install` in `ios` first. Expo Go cannot load it, because it contains native code.

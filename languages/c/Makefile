@@ -1,7 +1,7 @@
 CC ?= cc
 AR ?= ar
 PREFIX ?= /usr/local
-VERSION = 1.0.0
+VERSION = 1.0.1
 ABI_VERSION = 1
 
 UNAME_S := $(shell uname -s)

@@ -1,6 +1,6 @@
 [package]
 name = "kanti-tts-embedded-sys"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 license = "Apache-2.0"
 description = "Kanti Tiny offline English speech for embedded systems (kanti-tts-embedded-sys)"

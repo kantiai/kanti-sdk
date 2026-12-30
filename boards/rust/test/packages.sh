@@ -10,7 +10,7 @@ cargo package --offline -p kanti-tts-embedded-sys --allow-dirty -j1
 python3 - "$d" <<'PY'
 import hashlib, json, shutil, sys
 from pathlib import Path
-src = Path("target/package/kanti-tts-embedded-sys-1.0.0")
+src = Path("target/package/kanti-tts-embedded-sys-1.0.1")
 local = Path(sys.argv[1]) / src.name
 shutil.copytree(src, local)
 def digest(path):

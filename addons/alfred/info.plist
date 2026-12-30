@@ -112,7 +112,7 @@
   <key>readme</key>
   <string>Type "kanti Your text here" or trigger the Universal Action "Read with Kanti Tiny" on selected text.</string>
   <key>version</key>
-  <string>1.0.0</string>
+  <string>1.0.1</string>
   <key>webaddress</key>
   <string>https://kantiai.com</string>
 </dict>

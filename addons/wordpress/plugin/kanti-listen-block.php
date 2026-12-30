@@ -3,7 +3,7 @@
  * Plugin Name:       Kanti Tiny Listen Block
  * Plugin URI:        https://kantiai.com
  * Description:       English text to speech in 254 KB, engine included. Adds a "Listen to this post" block that synthesizes audio directly in the visitor's browser with WebAssembly.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Kanti AI

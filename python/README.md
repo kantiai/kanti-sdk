@@ -16,7 +16,7 @@ Run `kanti-tts "Hello there." out.wav` or `python -m kanti_tts "Hello there." ou
 
 - Audio is mono at 24000 Hz. Each block is an owned `array('h')`. Set `seed=` to an unsigned 32-bit integer. The default is `0x5EED1234`.
 - Install `python -m pip install "kanti-tts[numpy]"` for `say(text, numpy=True)` with dtype int16.
-- Blank input raises `TextError`. Calls are serialized. Finish the stream callback before starting another request.
+- Blank input raises `TextError`. A failed `write_wav` leaves the file that was there as it was. Calls are serialized. Finish the stream callback before starting another request.
 - In an event loop use `await say_async(text)`, `await stream_async(text, callback)` or `await speak_async(text)`. The stream callback runs on a worker thread. Send UI changes to the main loop.
 
 Build from source with `python -m pip wheel .` in the Python folder or extracted source archive. Use a C99 compiler on macOS or Linux, or Zig 0.14.1 on Windows. Keep LICENSE, NOTICE and CMUDICT-LICENSE with the voice.

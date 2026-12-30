@@ -4,7 +4,7 @@ defmodule KantiTts.MixProject do
   def project do
     [
       app: :kanti_tts,
-      version: "1.0.0",
+      version: "1.0.1",
       elixir: "~> 1.15",
       start_permanent: Mix.env() == :prod,
       description: "Kanti Tiny English text to speech in 254 KB, engine included (24 kHz mono).",

@@ -1,6 +1,6 @@
 name: kanti_tts
 description: English text to speech in 254 KB, engine included. Kanti Tiny voice for Flutter via dart:ffi.
-version: 1.0.0
+version: 1.0.1
 homepage: https://kantiai.com
 repository: https://github.com/kantiai/kanti-sdk
 

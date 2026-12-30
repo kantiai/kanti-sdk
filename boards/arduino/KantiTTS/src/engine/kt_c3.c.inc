@@ -73,7 +73,9 @@ static union {
 static pf g_hist[MX(HISTP * DP, HISTA * DA + HISTD * DD)], g_ola[WIN];
 #define RING 1024
 static int16_t r_sh[RING], r_sn[RING];
-typedef struct { uint32_t ph, rs; int src, T, n, done, K, at; uint32_t flo, fhi; int32_t half; pf rK; kt_sink out; void *user; } kt_syn;
+typedef struct { uint32_t ph, rs; int src, T, n, done, at; int16_t K, rest; uint32_t flo, fhi; int32_t half; pf rK; kt_sink out; void *user; } kt_syn;
+#define KT_REST 7               /* the last 56 ms after a mark such as . or , are silence: the voice is quiet by then, and would let a faint puff of noise rise at the very edge */
+static int mark(int v) { return v >= ESP_PH_EXCL && v <= ESP_PH_QUEST; }
 static kt_syn Q; static pf hz[64]; static uint8_t vu[64];
 
 const unsigned kt_ram_bytes = sizeof M + sizeof g_hist + sizeof g_ola + sizeof r_sh + sizeof r_sn + sizeof Q + sizeof hz + sizeof vu + KT_MAX_TOK * (DP + 5)
@@ -355,7 +357,7 @@ static COLD void source(int i0, int i1, int s0, int s1) {
         if (u0 | u1) {
             if (RARE(kf <= Q.flo || kf > Q.fhi)) {                                                    /* K = the largest number of harmonics with f * K <= 11 kHz, at most 120 */
                 int K = Q.K; while (K < 120 && !pless(KC(11000.0f), pmul(f, i2p(K + 1)))) K++; while (K > 1 && pless(KC(11000.0f), pmul(f, i2p(K)))) K--;
-                Q.K = K; Q.rK = pscale(rsqrt_(i2p(K)), 12); Q.flo = K < 120 ? edge(K + 1) : 0; Q.fhi = K > 1 ? edge(K) : 0xFFFFFFFFu;
+                Q.K = (int16_t)K; Q.rK = pscale(rsqrt_(i2p(K)), 12); Q.flo = K < 120 ? edge(K + 1) : 0; Q.fhi = K > 1 ? edge(K) : 0xFFFFFFFFu;
                 Q.half = PM(Q.rK) >> (99 - PE(Q.rK));                                                      /* half the gain in units of 2^-19 */
             }
             v = u0 & u1 ? pulse16(Q.ph, Q.K, Q.half) : 1 << 30;
@@ -374,7 +376,7 @@ static COLD void emit(int j) {                                                  
     for (int i = 0; i < HOP; i++) {
         const int s = s0 + i; if (s < 0 || s >= Q.n) continue;
         pf r = KC(1.0f / 1.5f); if (j < 4 || j > Q.T) { pf ws = 0; for (int q = j > 3 ? j - 3 : 0; q <= Q.T && q * HOP - WIN / 2 <= s; q++) { const int t = s - q * HOP + WIN / 2; if (t < WIN) ws = padd(ws, pmul(T_win[t], T_win[t])); } r = pless(KC(1e-11f), ws) ? recip_(ws) : 0; }
-        const int c = p2i(pmul(pmul(g_ola[i], r), KC(KTC_GAIN * 32768.0f))); pcm[k++] = (int16_t)(c > 32767 ? 32767 : c < -32768 ? -32768 : c);
+        const int c = s >= Q.n - Q.rest ? 0 : p2i(pmul(pmul(g_ola[i], r), KC(KTC_GAIN * 32768.0f))); pcm[k++] = (int16_t)(c > 32767 ? 32767 : c < -32768 ? -32768 : c);
     }
     if (k) { Q.out(pcm, k, Q.user); Q.done += k; }
     memmove(g_ola, g_ola + HOP, (WIN - HOP) * sizeof(pf)); memset(g_ola + WIN - HOP, 0, HOP * sizeof(pf));
@@ -467,7 +469,7 @@ COLD int kt_ids(const uint8_t *ids, int L, uint32_t seed, kt_sink out, void *use
     memset(&Q, 0, sizeof Q); encode(ids, L, dur); int T2 = 0; for (int i = 0; i < L; i++) T2 += dur[i];
     if (T2 < 8) return -2;
     const int T = 2 * T2, J = T + 1, F2 = KT_F / 2; kt_run ra, rd; memset(&ra, 0, sizeof ra); memset(&rd, 0, sizeof rd); ra.hist = g_hist; rd.hist = g_hist + HISTA * DA;
-    memset(g_hist, 0, sizeof g_hist); memset(g_ola, 0, sizeof g_ola); memset(f, 0, sizeof f); Q.rs = seed ? seed : 1u; Q.T = T; Q.n = T * HOP; Q.out = out; Q.user = user;
+    memset(g_hist, 0, sizeof g_hist); memset(g_ola, 0, sizeof g_ola); memset(f, 0, sizeof f); Q.rs = seed ? seed : 1u; Q.T = T; Q.n = T * HOP; Q.rest = mark(ids[L - 2]) ? KT_REST * HOP : 0; Q.out = out; Q.user = user;
     int tok = 0, r = 0, in2 = 0, a_in = 0, a_out = 0, qn = 0, d_in = 0, d_out = 0; job.n = 0; job.j = 0;
     while (d_out < J) {
         /* 62.5 fps: up to F2 rows in; every row is its symbol's encoding and the place inside the symbol */
@@ -535,6 +537,7 @@ static COLD void questions(uint8_t *p, int n) {
 COLD int kt_say(const char *text, uint32_t seed, kt_sink out, void *user) {
     static uint8_t ids[1024]; int n = esp_g2p_text_to_ids(text, ids, (int)sizeof ids, NULL), a = 1, tot = 0; if (n < 3) return -1;
     n--;                                            /* ids[0] and ids[n] are the edge symbols */
+    if (!mark(ids[n - 1])) ids[n++] = ESP_PH_DOT;   /* without a mark the last sound runs into noise, so the line gets a full stop */
     questions(ids, n);
     while (a < n) {
         int e = n; uint8_t pc[KT_MAX_TOK];

@@ -16,7 +16,7 @@ def fnv1a(samples):
 
 
 def main():
-    pkg = os.path.join(repo_root, "calibre", "dist", "kanti-calibre-1.0.0.zip")
+    pkg = os.path.join(repo_root, "calibre", "dist", "kanti-calibre-1.0.1.zip")
     assert os.path.isfile(pkg), "Missing calibre plugin ZIP"
     with zipfile.ZipFile(pkg) as zf:
         names = set(zf.namelist())

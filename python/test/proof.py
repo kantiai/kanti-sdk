@@ -4,8 +4,11 @@ import asyncio
 from concurrent.futures import ThreadPoolExecutor
 import importlib.util
 import io
+import os
 from pathlib import Path
+import subprocess
 import sys
+import tempfile
 import wave
 
 import kanti_tts as k
@@ -63,6 +66,48 @@ data.seek(0)
 with wave.open(data) as wav:
     assert (wav.getnchannels(), wav.getframerate(), wav.getsampwidth()) == (1, 24000, 2)
     check(0, array("h", wav.readframes(wav.getnframes())))
+with tempfile.TemporaryDirectory() as folder:
+    folder = Path(folder)
+    good = folder / "good.wav"
+    k.write_wav(good, lines[0])
+    assert good.read_bytes() == data.getvalue()
+    if os.name == "posix":
+        good.chmod(0o640)
+    kept = good.read_bytes()
+    failing = [("", k.DEFAULT_SEED, k.TextError), ("   ", k.DEFAULT_SEED, k.TextError), ("Hi.", -1, ValueError)]
+    for kind in (str, Path):
+        for text, seed, error in failing:
+            rejects(error, k.write_wav, kind(good), text, seed)
+            assert good.read_bytes() == kept
+            rejects(error, k.write_wav, kind(folder / "new.wav"), text, seed)
+            assert os.listdir(folder) == ["good.wav"]
+    # The disk fails in the middle of a save.
+    real = wave.Wave_write.writeframesraw
+    calls = []
+    def full(self, block):
+        calls.append(1)
+        if len(calls) > 3:
+            raise OSError("disk full")
+        return real(self, block)
+    wave.Wave_write.writeframesraw = full
+    try:
+        rejects(OSError, k.write_wav, good, lines[1])
+    finally:
+        wave.Wave_write.writeframesraw = real
+    assert len(calls) > 3 and good.read_bytes() == kept and os.listdir(folder) == ["good.wav"]
+    for text in ("", "   "):
+        done = subprocess.run([sys.executable, "-m", k.__name__, text, str(good)], capture_output=True)
+        assert done.returncode == 2 and good.read_bytes() == kept and os.listdir(folder) == ["good.wav"]
+    if os.name == "posix":
+        link = folder / "link.wav"
+        link.symlink_to(good)
+        k.write_wav(link, lines[1])
+        assert link.is_symlink() and good.read_bytes() != kept and good.stat().st_mode & 0o777 == 0o640
+        k.write_wav(os.devnull, lines[0])
+    else:
+        k.write_wav(good, lines[1])
+        assert good.read_bytes() != kept
+print("A failed save keeps the old file")
 if importlib.util.find_spec("numpy"):
     samples = k.say(lines[0], numpy=True)
     assert str(samples.dtype) == "int16"

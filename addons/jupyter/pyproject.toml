@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kanti-tts-jupyter"
-version = "1.0.0"
+version = "1.0.1"
 description = "Kanti Tiny offline English text to speech magics (%%say and long-cell notifications) for Jupyter and IPython."
 readme = "README.md"
 license = {text = "Apache-2.0"}

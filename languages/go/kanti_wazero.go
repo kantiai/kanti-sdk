@@ -33,7 +33,7 @@ func Backend() string {
 
 // Version returns the Kanti Tiny Go/WASM module version string.
 func Version() string {
-	return "1.0.0"
+	return "1.0.1"
 }
 
 func ensureWasmLocked(ctx context.Context) error {

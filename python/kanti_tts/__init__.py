@@ -3,11 +3,14 @@ import asyncio
 import ctypes as C
 from array import array
 from io import BytesIO
+import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
 import threading
+import uuid
 import wave
 
 sample_rate = 24000
@@ -87,9 +90,25 @@ def say(text, seed=DEFAULT_SEED, *, numpy=False):
 
 
 def write_wav(file, text, seed=DEFAULT_SEED):
-    """Write a WAV to a path or a seekable binary file."""
-    if isinstance(file, Path):
-        file = str(file)
+    """Write a WAV to a path or a seekable binary file. After a failed save the old file is still there."""
+    target = os.path.realpath(file) if isinstance(file, (str, os.PathLike)) else None
+    if target is None or os.path.exists(target) and not os.path.isfile(target):
+        return _write(file if target is None else target, text, seed)
+    # Write beside the target and swap it in when it is complete.
+    part = f"{target}.{uuid.uuid4().hex}.part"
+    try:
+        with open(part, "xb") as out:
+            _write(out, text, seed)
+        if os.path.exists(target):
+            shutil.copymode(target, part)
+        os.replace(part, target)
+    except BaseException:
+        if os.path.exists(part):
+            os.unlink(part)
+        raise
+
+
+def _write(file, text, seed):
     with wave.open(file, "wb") as out:
         out.setparams((1, 2, sample_rate, 0, "NONE", ""))
         def write(chunk):

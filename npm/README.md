@@ -7,7 +7,7 @@ English text to speech. The voice runs locally in a worker. Install with `npm in
 ```html
 <button id="talk">Speak</button>
 <script type="module">
-  import { speak } from "https://cdn.jsdelivr.net/npm/kanti-tts@1.0.0/index.js"
+  import { speak } from "https://cdn.jsdelivr.net/npm/kanti-tts@1.0.1/index.js"
   document.querySelector("#talk").onclick = () => speak("Hello, I am Kanti.")
 </script>
 ```

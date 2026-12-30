@@ -15,7 +15,7 @@ Then add `mavenLocal()` to the `repositories` block under `dependencyResolutionM
 
 ```kotlin
 commonMain.dependencies {
-    implementation("com.kantiai:kanti-tts-kmp:1.0.0")
+    implementation("com.kantiai:kanti-tts-kmp:1.0.1")
 }
 ```
 

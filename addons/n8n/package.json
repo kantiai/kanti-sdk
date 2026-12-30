@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-kanti-tts",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "English text to speech in 254 KB, engine included. Offline WebAssembly TTS community node for n8n.",
   "keywords": ["n8n-community-node-package", "tts", "voice", "offline", "wasm", "kanti"],
   "license": "Apache-2.0",

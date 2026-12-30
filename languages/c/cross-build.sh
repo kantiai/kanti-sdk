@@ -13,7 +13,7 @@ if ! command -v "$ZIG" >/dev/null 2>&1; then
     exit 1
 fi
 
-VERSION="1.0.0"
+VERSION="1.0.1"
 ABI_VERSION="1"
 SRCS="$SCRIPT_DIR/src/kanti_lib.c $REPO_ROOT/engine/kt.c $REPO_ROOT/engine/g2p.c"
 COMMON_FLAGS="-O3 -std=c99 -ffp-contract=off -I$SCRIPT_DIR/include -I$REPO_ROOT/engine -DKT_WEIGHTS=\"kt_weights.h\""

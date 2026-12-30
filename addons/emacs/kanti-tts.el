@@ -3,7 +3,7 @@
 ;; Copyright (C) 2026 Kanti AI
 ;; Author: Kanti AI <desk@kantiai.com>
 ;; URL: https://kantiai.com
-;; Version: 1.0.0
+;; Version: 1.0.1
 ;; Package-Requires: ((emacs "27.1"))
 ;; Keywords: multimedia, tools, convenience
 

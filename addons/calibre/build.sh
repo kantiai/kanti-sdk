@@ -27,6 +27,6 @@ else
 fi
 
 rm -rf "$DIR/plugin/__pycache__"
-rm -f "$DIR/dist/kanti-calibre-1.0.0.zip"
-(cd "$DIR/plugin" && zip -rq "$DIR/dist/kanti-calibre-1.0.0.zip" . -x "*/__pycache__/*" "*.pyc")
-ls -lh "$DIR/dist/kanti-calibre-1.0.0.zip"
+rm -f "$DIR/dist/kanti-calibre-1.0.1.zip"
+(cd "$DIR/plugin" && zip -rq "$DIR/dist/kanti-calibre-1.0.1.zip" . -x "*/__pycache__/*" "*.pyc")
+ls -lh "$DIR/dist/kanti-calibre-1.0.1.zip"

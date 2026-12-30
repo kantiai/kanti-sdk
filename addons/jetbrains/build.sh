@@ -74,17 +74,17 @@ JAVA_HOME="$JAVA_HOME" "$KOTLINC" \
 
 # 4. Package plugin JAR and JetBrains Marketplace plugin ZIP
 cp -R "$DIR/src/main/resources/META-INF" "$DIR/build/classes/"
-"$JAVA_HOME/bin/jar" cf "$DIR/build/kanti-tts-1.0.0.jar" -C "$DIR/build/classes" .
+"$JAVA_HOME/bin/jar" cf "$DIR/build/kanti-tts-1.0.1.jar" -C "$DIR/build/classes" .
 
 STAGE="$DIR/build/plugin-stage/kanti-tts"
 rm -rf "$DIR/build/plugin-stage"
 mkdir -p "$STAGE/lib" "$STAGE/native"
-cp "$DIR/build/kanti-tts-1.0.0.jar" "$STAGE/lib/"
+cp "$DIR/build/kanti-tts-1.0.1.jar" "$STAGE/lib/"
 cp -R "$DIR/build/native/"* "$STAGE/native/"
 cp "$REPO_ROOT/LICENSE" "$REPO_ROOT/NOTICE" "$REPO_ROOT/CMUDICT-LICENSE" "$STAGE/"
 
-rm -f "$DIR/dist/kanti-tts-jetbrains-1.0.0.zip"
-(cd "$DIR/build/plugin-stage" && zip -rq "$DIR/dist/kanti-tts-jetbrains-1.0.0.zip" kanti-tts)
+rm -f "$DIR/dist/kanti-tts-jetbrains-1.0.1.zip"
+(cd "$DIR/build/plugin-stage" && zip -rq "$DIR/dist/kanti-tts-jetbrains-1.0.1.zip" kanti-tts)
 
 # 5. Compile and run Kotlin proof test (50/50 reference sentences)
 JAVA_HOME="$JAVA_HOME" "$KOTLINC" \
@@ -100,4 +100,4 @@ JAVA_HOME="$JAVA_HOME" "$KOTLINC" \
   "$REPO_ROOT/test/sentences.txt" \
   "$REPO_ROOT/test/expected.txt"
 
-ls -lh "$DIR/dist/kanti-tts-jetbrains-1.0.0.zip"
+ls -lh "$DIR/dist/kanti-tts-jetbrains-1.0.1.zip"

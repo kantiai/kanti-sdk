@@ -15,7 +15,7 @@ for package in packages.split():
         subprocess.run(["engine/package.sh", package], cwd=root, check=True)
         folder = dist / package
     name = "KantiTTS" if package == "arduino" else "kanti-tts-" + package
-    dest = dist / (name + "-1.0.0.zip")
+    dest = dist / (name + "-1.0.1.zip")
     if package == "arduino":
         paths = subprocess.check_output(["git", "ls-files", "-z", "."], cwd=folder)
         files = [folder / p for p in paths.decode().split("\0") if p]

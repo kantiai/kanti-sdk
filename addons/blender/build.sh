@@ -27,6 +27,6 @@ else
   fi
 fi
 
-rm -f "$DIR/dist/kanti_tts-1.0.0.zip"
-(cd "$DIR/kanti_tts" && zip -rq "$DIR/dist/kanti_tts-1.0.0.zip" . -x "*/__pycache__/*" "*.pyc")
-ls -lh "$DIR/dist/kanti_tts-1.0.0.zip"
+rm -f "$DIR/dist/kanti_tts-1.0.1.zip"
+(cd "$DIR/kanti_tts" && zip -rq "$DIR/dist/kanti_tts-1.0.1.zip" . -x "*/__pycache__/*" "*.pyc")
+ls -lh "$DIR/dist/kanti_tts-1.0.1.zip"

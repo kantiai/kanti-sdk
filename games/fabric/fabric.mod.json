@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1, "id":"kanti_tts", "version":"1.0.0",
+  "schemaVersion": 1, "id":"kanti_tts", "version":"1.0.1",
   "name":"Kanti Tiny", "environment":"client", "license":"Apache-2.0",
   "entrypoints":{"client":["io.kantiai.KantiMod"]},
   "depends":{"fabricloader":">=0.16.14","java":">=17"}

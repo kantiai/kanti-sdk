@@ -1,5 +1,5 @@
 -- @description Kanti Tiny Voiceover Generator for REAPER
--- @version 1.0.0
+-- @version 1.0.1
 -- @author Kanti AI
 -- @about English text to speech in 254 KB, engine included. Synthesizes offline 24 kHz WAV dialogue and inserts it at the edit cursor.
 
