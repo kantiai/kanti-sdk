@@ -4,9 +4,10 @@ Kanti Tiny makes three lines of English speech. The clock stops when the last sa
 
 ## Run it in C
 
-From the root of the SDK, run this command with Make and a C99 compiler.
+The race stays on the voice it started with, Kanti Tiny 1.0.0, so that every run can be compared. Check out its tag, then run this command from the root of the SDK with Make and a C99 compiler.
 
 ```sh
+git checkout sprint-v1
 make -C examples/sprint run
 ```
 
@@ -24,7 +25,7 @@ The [first three sentences](../../test/sentences.txt) give [235,392 samples](../
 
 ## Try another computer
 
-To build the offline file from this checkout, run `python3 examples/sprint/pack.py`. Open `examples/sprint/build/sprint.html` in a desktop browser. You can disconnect before you open it. Press **Race** to make the speech and hear it. **Replay** plays those same samples again.
+To build the offline file, check out the `sprint-v1` tag as above and run `python3 examples/sprint/pack.py`. Open `examples/sprint/build/sprint.html` in a desktop browser. You can disconnect before you open it. Press **Race** to make the speech and hear it. **Replay** plays those same samples again.
 
 **Copy challenge** gives you the edition, browser lane, time and official download link. Send that text to a friend. They can open their own copy of the file, paste the challenge and choose **Set target**. If the clipboard is blocked, copy the selected text by hand. A pasted time sets a target. It cannot verify a run.
 
@@ -32,7 +33,7 @@ The browser clock includes sample delivery and handling. On browsers that run th
 
 ## Port the timer
 
-Copy [run.c](run.c) and keep the SDK [engine](../../engine/) at the revision above. Build with the weight include and floating point settings in the Makefile. Replace `now_ns` with a monotonic clock that returns elapsed nanoseconds from a fixed origin, or a negative value on failure. For example, multiply a 64-bit microsecond counter by 1,000. Replace `main` with your board's output code. The call you need is small.
+Copy [run.c](run.c) and take the SDK [engine](https://github.com/kantiai/kanti-sdk/tree/sprint-v1/engine) at the revision above. Build with the weight include and floating point settings in the Makefile. Replace `now_ns` with a monotonic clock that returns elapsed nanoseconds from a fixed origin, or a negative value on failure. For example, multiply a 64-bit microsecond counter by 1,000. Replace `main` with your board's output code. The call you need is small.
 
 ```c
 Row rows[3];
