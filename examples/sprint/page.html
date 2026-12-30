@@ -34,9 +34,9 @@ nav{height:68px}
 .hero{padding:26px 0 24px}
 h1{font:800 clamp(36px,4.85vw,60px)/.98 var(--display);letter-spacing:-.047em}
 em{font-style:normal;color:var(--emerald)}
-.hero p{font-size:clamp(16px,1.5vw,19px);color:#334155;margin-top:15px}
+.hero p{text-wrap:pretty;font-size:clamp(16px,1.5vw,19px);color:#334155;margin-top:15px}
 #computer{width:23%;max-height:183px;flex:none}
-#eyes{transform-origin:78px 66px;animation:blink 5.4s infinite}
+#eyes{transform-origin:58px 41px;animation:blink 5.4s infinite}
 @keyframes blink{0%,44%,49%,100%{transform:scaleY(1)}46%,47%{transform:scaleY(.14)}}
 .stage{background:var(--stage);color:#f8fafc;border-radius:20px;padding:26px 32px 0;
   box-shadow:0 8px 18px #0b12200c}
@@ -63,7 +63,7 @@ em{font-style:normal;color:var(--emerald)}
 #tracks{margin-top:23px}
 .line{display:grid;grid-template-columns:31px minmax(0,1.5fr) minmax(0,1fr) 74px;gap:14px;
   align-items:center;border-top:1px solid #253042;padding:16px 0;min-height:75px}
-.line p{font-size:17px;line-height:1.35;color:#e2e8f0}
+.line p{text-wrap:pretty;font-size:17px;line-height:1.35;color:#e2e8f0}
 .num,.duration,#position,.meta{font:500 14px var(--mono);color:#a4b2c5}
 .duration{text-align:right}
 .line.active p{color:#6ee7b7}
@@ -129,7 +129,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:500 13px/1.6 var(--mono);ba
   .complete .meter{flex-basis:100%}
   .complete #race{min-height:38px;position:absolute;bottom:13px;right:16px;font:600 15px "IBM Plex Sans"}
   .complete .foot{padding:8px 113px 10px 0;min-height:64px}
-  .complete .actions{gap:0 12px}
+  .complete .actions{gap:0 12px;min-width:0}
   .complete #play{min-height:26px}
   .complete #verdict{width:100%;font-size:13px}
   .complete #notice{display:none}
@@ -156,11 +156,16 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:500 13px/1.6 var(--mono);ba
 }
 @media(max-width:370px){
   #computer{width:24%}
+  .share h2{font-size:18px}
   #time,.flag{font-size:12px}
+  .complete .foot{padding-right:109px}
+  .complete .actions{gap:0 7px}
   .meta{font-size:10px}
   #notice{font-size:12px}
   #outcome{font-size:17px}
 }
+#splits span{white-space:nowrap}
+#splits .done{color:#6ee7b7}
 #splits{color:#cbd5e1;font:500 13px/1.5 var(--mono);padding-bottom:12px;overflow-wrap:anywhere}
 dialog{overflow-wrap:anywhere}
 @media(min-width:701px) and (max-height:790px){

@@ -115,6 +115,17 @@ function cursor(pos) {
   }
 }
 
+const smile = $("mouth").getAttribute("d")
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)")
+function speakFrame(channel, pos) {
+  if (reducedMotion.matches) return
+  // Average the energy in the next 25 ms of the playing buffer.
+  let energy = 0
+  for (let i = pos; i < Math.min(pos + 600, channel.length); i++) energy += channel[i] ** 2
+  const gap = Math.min(10, Math.round(Math.sqrt(energy / 600) * 72))
+  $("mouth").setAttribute("d", gap < 2 ? smile : "M49 54h18v" + gap + "H49Z")
+}
+
 function stopAudio() {
   if (playing) {
     playing.onended = null
@@ -122,6 +133,7 @@ function stopAudio() {
     playing.disconnect()
     playing = null
   }
+  $("mouth").setAttribute("d", smile)
   head.remove()
   cursor(-1)
   $("play").className = ""
@@ -154,6 +166,7 @@ function play() {
     if (source !== playing) return
     const pos = Math.min(buffer.length - 1, Math.max(0, Math.floor((audio.currentTime - start) * sampleRate)))
     cursor(pos)
+    speakFrame(channel, pos)
     $("position").textContent = (pos / sampleRate).toFixed(2) + " s"
     requestAnimationFrame(frame)
   }
@@ -196,7 +209,7 @@ function openVoice(session) {
 
 function closeVoice(session) {
   if (!session) return
-  clearTimeout(session.timer)
+  clearInterval(session.timer)
   session.port?.terminate()
   if (session.url) URL.revokeObjectURL(session.url)
 }
@@ -220,8 +233,30 @@ function reset() {
   meter(0)
 }
 
-// A blocking run cannot repaint during synthesis. List its captured splits
-// immediately, without synthesizing extra intermediate frames.
+// A blocking run cannot repaint during synthesis. Show the result first,
+// then highlight each recorded finish at its original offset.
+function replaySplits(record) {
+  const list = $("splits")
+  list.hidden = false
+  list.textContent = "Replay · "
+  const marks = record.splits.map((seconds, i) => {
+    const mark = document.createElement("span")
+    mark.textContent = format(seconds) + " s"
+    if (i) list.append(" / ")
+    list.append(mark)
+    return mark
+  })
+  const start = performance.now()
+  let next = 0
+  function frame() {
+    if (result !== record) return
+    const elapsed = (performance.now() - start) / 1000
+    while (next < marks.length && elapsed >= record.splits[next]) marks[next++].className = "done"
+    if (next < marks.length && playing) requestAnimationFrame(frame)
+  }
+  requestAnimationFrame(frame)
+}
+
 function show(session, seconds, tick) {
   closeVoice(session)
   job = null
@@ -234,8 +269,7 @@ function show(session, seconds, tick) {
   duration.textContent = format(seconds) + " seconds"
   $("outcome").append("Made 9.808 seconds of speech in ", duration)
   $("notice").textContent = ""
-  $("splits").hidden = !session.local
-  $("splits").textContent = "Replay of line finishes · " + session.splits.map(t => format(t) + " s").join(" / ")
+  if (session.local) replaySplits(result)
   $("copytext").value = challenge(seconds)
   meter(seconds)
   fields.forEach(draw)
@@ -256,7 +290,14 @@ async function race() {
     await unlock()
     if (session !== job) return
     const voice = openVoice(session)
-    session.timer = setTimeout(() => {
+    // A silent worker can disappear without an error event. A slow worker
+    // that keeps delivering samples can still finish and lose the race.
+    let received = false
+    session.timer = setInterval(() => {
+      if (received) {
+        received = false
+        return
+      }
       if (session !== job) return
       reset()
       $("error").textContent = "The voice stopped responding. Try again."
@@ -285,6 +326,7 @@ async function race() {
       await voice.stream(lines[i], block => {
         if (job !== session) return
         if (!(block instanceof Int16Array)) throw Error("Invalid audio block.")
+        received = true
         f.data.set(block, f.used)
         f.used += block.length
         hash = checksum(block, hash)
