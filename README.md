@@ -43,6 +43,7 @@ Each folder has a guide with its own install steps.
 
 ## Examples
 
+- [Race Kanti Tiny against the time it takes to say three lines.](examples/sprint/)
 - [Web component](component/), [plain JavaScript](vanilla/), [React](react/), [Vue](vue/), [Svelte](svelte/), [Angular](angular/), [Solid](solid/), [Next.js](next/) and [Astro](astro/)
 - [Selection reader](extension/), [offline service worker](offline/), [Electron](electron/) and [Tauri](tauri/)
 - [Phaser](phaser/), [Three.js](three/) and [PixiJS](pixi/)
