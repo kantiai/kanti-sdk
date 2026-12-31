@@ -23,7 +23,7 @@ cd ~/Documents/"Max 9"/Packages && git clone https://github.com/kantiai/kanti-vo
 Make a `kanti.say` object and send it a message:
 
 ```
-say Doors open at 7:30 PM. Bring a friend.
+say "Doors open at 7:30 PM. Bring a friend."
 ```
 
 | Outlet | What comes out |
@@ -32,7 +32,7 @@ say Doors open at 7:30 PM. Bring a friend.
 | middle | the sentence that starts now, for subtitles or lights |
 | right | a bang at the end |
 
-`stop` stops it. Right-click the object and choose Open Help for a patch with examples. In a message box, write a comma as `\,`.
+`stop` stops it. Right-click the object and choose Open Help for a patch with examples. In a message box, keep the quotes: without them Max drops the full stop after a number.
 
 ## Good to know
 

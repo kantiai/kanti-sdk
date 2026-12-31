@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 jobs:
   test:
-    strategy: { matrix: { os: [macos-26] }, fail-fast: false }
+    strategy: { matrix: { os: [macos-15-intel] }, fail-fast: false }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -18,6 +18,6 @@ jobs:
     permissions: { contents: write }
     steps:
       - uses: actions/download-artifact@v4
-        with: { name: workflow-macos-26 }
+        with: { name: workflow-macos-15-intel }
       - run: gh release create $GITHUB_REF_NAME *.alfredworkflow --repo $GITHUB_REPOSITORY --title "Kanti Tiny for Alfred" --notes "Open the file to add it to Alfred 5."
         env: { GH_TOKEN: "${{ github.token }}" }

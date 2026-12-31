@@ -36,8 +36,8 @@ def engine(x, y, tag, script):
     return {
         "load": {"text": f"loadmess use {tag}a {tag}b", "patching_rect": [x, y, 170, 22]},
         "js": {**script, "numinlets": 2, "numoutlets": 4, "outlettype": ["", "", "", ""]},
-        "a": {"text": f"buffer~ {tag}a 1000", "patching_rect": [x + 330, y + 130, 160, 22]},
-        "b": {"text": f"buffer~ {tag}b 1000", "patching_rect": [x + 330, y + 160, 160, 22]},
+        "a": {"text": f"buffer~ {tag}a 60000", "patching_rect": [x + 330, y + 130, 160, 22]},
+        "b": {"text": f"buffer~ {tag}b 60000", "patching_rect": [x + 330, y + 160, 160, 22]},
         "line": {"text": "line~", "numinlets": 2, "numoutlets": 2, "outlettype": ["signal", "bang"], "patching_rect": [x + 130, y + 130, 50, 22]},
         "play": {"text": f"play~ {tag}a", "numinlets": 1, "numoutlets": 1, "outlettype": ["signal"], "patching_rect": [x, y + 170, 110, 22]},
     }
@@ -57,10 +57,10 @@ note = {"maxclass": "comment", "linecount": 1}
 save("help/kanti.say.maxhelp", patch({
     "title": {**note, "text": "kanti.say", "fontsize": 26, "fontface": 1, "patching_rect": [30, 20, 300, 36]},
     "what": {**note, "text": "Send it words, get a voice as a signal. It works without the internet.", "fontsize": 14, "patching_rect": [30, 58, 560, 24]},
-    "m1": {"maxclass": "message", "text": "say Drop the bass in four bars.", "patching_rect": [30, 110, 210, 22]},
-    "m2": {"maxclass": "message", "text": "say Doors open at 7:30 PM. Tickets are ten dollars. Bring a friend.", "patching_rect": [60, 142, 340, 22]},
+    "m1": {"maxclass": "message", "text": "say \"Drop the bass in four bars.\"", "patching_rect": [30, 110, 210, 22]},
+    "m2": {"maxclass": "message", "text": "say \"Doors open at 7:30 PM. Tickets are 10. Bring a friend, or two.\"", "patching_rect": [60, 142, 370, 22]},
     "m3": {"maxclass": "message", "text": "stop", "patching_rect": [90, 174, 40, 22]},
-    "n3": {**note, "text": "In a message box write a comma as \\,.", "patching_rect": [420, 142, 240, 20]},
+    "n3": {**note, "text": "Quotes keep commas and numbers as you typed them.", "patching_rect": [440, 142, 290, 20]},
     "own": {"maxclass": "textedit", "text": "Type your own line here", "keymode": 1, "outputmode": 1, "nosymquotes": 1, "patching_rect": [260, 174, 260, 40]},
     "n4": {**note, "text": "Press Enter to hear it", "patching_rect": [530, 184, 150, 20]},
     "say": {"text": "kanti.say", "numinlets": 1, "numoutlets": 3, "outlettype": ["signal", "", ""], "patching_rect": [30, 240, 110, 22]},

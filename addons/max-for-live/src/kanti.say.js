@@ -1,4 +1,4 @@
-// Kanti Voice for Max. Messages: say TEXT, stop. The right inlet gets the bang of line~ when it has reached the end.
+// Kanti Voice for Max. Messages: say "TEXT", stop. The right inlet gets the bang of line~ when it has reached the end.
 // Outlets: the buffer for play~, the way through it for line~, the sentence that starts, a bang at the end.
 inlets = 2;
 outlets = 4;
@@ -35,6 +35,7 @@ function pcm(text) {
 // One sentence at a time, so that a long text starts at once.
 function sentences(text) {
   return text.replace(/\s+/g, " ").split(/(?<=[.!?]["')\]]*)(?<!\b(?:Dr|Mr|Mrs|Ms|St|Prof|Jr|Sr|vs|No)\.) (?=["'(\[]*[A-Z0-9])/)
+    .flatMap(s => s.match(/.{1,600}(?: |$)/g) || [s]) // A buffer holds a minute.
     .map(s => s.trim()).filter(s => /[\p{L}\p{N}]/u.test(s));
 }
 
@@ -43,10 +44,9 @@ function use(a, b) { buffers = [a, b]; }
 function make(slot) {
   const line = queue.shift();
   if (!line) return null;
-  const sound = pcm(line), b = new Buffer(buffers[slot]);
-  b.send("sizeinsamps", sound.length);
-  b.poke(1, 0, Array.from(sound, v => v / 32768));
-  return { slot, line, length: b.length(), ms: sound.length / RATE * 1000 };
+  const b = new Buffer(buffers[slot]), room = b.framecount(), sound = pcm(line).subarray(0, room - 64);
+  b.poke(1, 0, [...Array.from(sound, v => v / 32768), ...new Array(64).fill(0)]); // Never resize: Max does that later and wipes the sound.
+  return { slot, line, length: sound.length * b.length() / room, ms: sound.length / RATE * 1000 };
 }
 
 function play(part) {
@@ -55,7 +55,7 @@ function play(part) {
   outlet(2, part.line);
   outlet(1, 0);
   outlet(0, "set", buffers[part.slot]);
-  outlet(1, part.length, part.ms); // Through the whole buffer in its own time: right at every sample rate.
+  outlet(1, part.length, part.ms); // Through the sentence in its own time: right at every sample rate.
   setTimeout(() => { if (mine === turn) ready = make(1 - part.slot); }, 30);
 }
 
