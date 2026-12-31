@@ -1,0 +1,19 @@
+[project]
+name = "kanti-tts"
+version = "1.0.0"
+description = "Text to speech in 254 KB. Type a line, get an English voiceover. Runs on the CPU, no model to download, no API key."
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = ["kanti-tts>=1.0.1"]
+classifiers = ["Operating System :: OS Independent"]
+
+[project.urls]
+Repository = "https://github.com/kantiai/ComfyUI-Kanti"
+Documentation = "https://github.com/kantiai/ComfyUI-Kanti#readme"
+"Bug Tracker" = "https://github.com/kantiai/ComfyUI-Kanti/issues"
+
+[tool.comfy]
+PublisherId = "kantiai"
+DisplayName = "Kanti Text to Speech"
+Icon = "https://raw.githubusercontent.com/kantiai/ComfyUI-Kanti/main/assets/icon.png"
+Banner = "https://raw.githubusercontent.com/kantiai/ComfyUI-Kanti/main/assets/banner.png"
