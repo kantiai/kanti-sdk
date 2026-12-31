@@ -1,0 +1,35 @@
+name: kanti-tts
+image: mcp/kanti-tts
+type: server
+meta:
+  category: ai
+  tags:
+    - text-to-speech
+    - tts
+    - voice
+    - audio
+    - offline
+about:
+  title: Kanti Text to Speech
+  description: Turns English text into WAV files with a 254 KB voice inside the container. No API key and no network.
+  icon: https://avatars.githubusercontent.com/kantiai?s=200&v=4
+source:
+  project: https://github.com/kantiai/kanti-tts-mcp
+  commit: 5f13e8a44e10b26c30e07549a5f393328d574d9f
+run:
+  volumes:
+    - "{{kanti-tts.folders|volume|into}}"
+  disableNetwork: true
+config:
+  description: The folders in which the server may save WAV files
+  parameters:
+    type: object
+    properties:
+      folders:
+        type: array
+        items:
+          type: string
+        default:
+          - /home/user/speech
+    required:
+      - folders

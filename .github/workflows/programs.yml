@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, 'stores/**']
-    paths: [.github/workflows/programs.yml, 'integrations/**', 'languages/server/**', 'languages/home-assistant/**', 'addons/n8n/**']
+    paths: [.github/workflows/programs.yml, 'integrations/**', 'languages/server/**', 'languages/home-assistant/**', 'addons/n8n/**', 'languages/mcp-server/docker-catalog/**']
 permissions:
   contents: read
 jobs:
@@ -236,3 +236,21 @@ jobs:
         with: {node-version: 24}
       - run: npm install --no-audit --no-fund && npx eslint nodes && npm test
         working-directory: addons/n8n
+
+  docker-mcp-catalog:
+    if: github.repository == 'kantiai/kanti-sdk'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {repository: docker/mcp-registry, path: registry}
+      - uses: actions/setup-go@v5
+        with: {go-version-file: registry/go.mod, cache: false}
+      - name: Docker's own checks for a new server
+        working-directory: registry
+        env: {GITHUB_TOKEN: '${{ github.token }}'}
+        run: |
+          mkdir -p servers/kanti-tts && cp ../languages/mcp-server/docker-catalog/server.yaml servers/kanti-tts/
+          go run ./cmd/validate --name kanti-tts
+          go run ./cmd/build --tools kanti-tts
