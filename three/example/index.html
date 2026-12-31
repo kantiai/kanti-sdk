@@ -2,12 +2,19 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kanti Tiny with Three.js</title>
-<main>
-  <small>Three.js / Kanti Tiny</small>
-  <button disabled><canvas width="340" height="244" aria-hidden="true"></canvas><strong>Meet Orbit</strong></button>
-  <label>Dialogue<input value="We have a clear path to the moon."></label>
+<title>Two robots that talk</title>
+<style>
+  body { margin: 0; font: 16px system-ui; background: #101a2e; color: #fff }
+  canvas { display: block; width: 100%; height: 360px }
+  form, p { padding: 0 16px } input { width: 22em; max-width: 60vw }
+</style>
+<canvas width="720" height="360"></canvas>
+<p>
+  <input aria-label="Text" value="We have a clear path to the moon.">
+  <button class="say">Speak</button>
+  <button class="both">Both</button>
+  <button class="remove">Remove</button>
   <output></output>
-</main>
+</p>
 <script type="module" src="./main.js"></script>
 </html>

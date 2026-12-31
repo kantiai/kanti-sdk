@@ -1,0 +1,59 @@
+{
+  "name": "kanti-tts-three",
+  "version": "1.0.0",
+  "description": "Give any Three.js object a voice. The sound comes from its place in the scene and a value moves the mouth. English, in the browser, no server.",
+  "keywords": [
+    "three",
+    "threejs",
+    "three.js",
+    "webgl",
+    "webgpu",
+    "3d",
+    "positional-audio",
+    "spatial-audio",
+    "lip-sync",
+    "npc",
+    "react-three-fiber",
+    "tts",
+    "text-to-speech",
+    "speech",
+    "speech-synthesis",
+    "voice",
+    "offline",
+    "accessibility",
+    "a11y",
+    "wasm",
+    "kanti"
+  ],
+  "homepage": "https://kantiai.com/?utm_source=npm_three&utm_medium=listing",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kantiai/kanti-sdk.git",
+    "directory": "three"
+  },
+  "bugs": "https://github.com/kantiai/kanti-sdk/issues",
+  "author": "Kanti AI (https://kantiai.com)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "picture.webp"
+  ],
+  "peerDependencies": {
+    "three": ">=0.160.0"
+  },
+  "dependencies": {
+    "kanti-tts-player": "^1.0.0"
+  }
+}
