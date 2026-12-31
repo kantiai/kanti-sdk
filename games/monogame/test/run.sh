@@ -1,7 +1,11 @@
-#!/bin/bash
+#!/bin/sh
+# Needs the .NET 8 SDK. Packs the library, installs it in a new program and runs that with a silent sound driver.
 set -eu
-m=${MONO_ROOT:?Set MONO_ROOT to your Mono installation root (bin/mono and lib/mono/4.5/csc.exe)}
-mkdir -p monogame/build
-"$m/bin/mono" "$m/lib/mono/4.5/csc.exe" -nologo -langversion:latest -out:monogame/build/proof.exe monogame/*.cs unity/test/MonoProof.cs
-echo '<configuration><dllmap dll="kanti" target="'"$PWD"'/native/bin/libkanti.dylib"/></configuration>' >monogame/build/proof.exe.config
-"$m/bin/mono" monogame/build/proof.exe
+cd "$(dirname "$0")/.."
+here=$(pwd -W 2>/dev/null || pwd)  # on Windows a path that .NET can read
+data=$here/test; [ -f "$data/sentences.txt" ] || data=$here/../test
+rm -rf build src/bin src/obj test/bin test/obj example/bin example/obj
+dotnet pack src -c Release -o build/packages -v q --nologo
+NUGET_PACKAGES=$here/build/cache dotnet build test -c Release -v q --nologo -p:RestoreSources="$here/build/packages%3Bhttps://api.nuget.org/v3/index.json"
+dotnet build example -c Release -v q --nologo
+ALSOFT_DRIVERS=null SDL_AUDIODRIVER=dummy dotnet test/bin/Release/net8.0/Check.dll "$data"

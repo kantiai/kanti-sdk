@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <PackageId>Kanti.MonoGame</PackageId>
+    <Version>1.0.1</Version>
+    <Authors>Kanti AI</Authors>
+    <Company>Kanti AI</Company>
+    <Description>Your MonoGame characters talk: text to speech (TTS) with a mouth level, offline, engine and voice in 254 KB. No API key. Windows, macOS and Linux.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageTags>monogame;xna;tts;text-to-speech;speech;voice;dialogue;lip-sync;npc;offline;game;audio</PackageTags>
+    <PackageProjectUrl>https://kantiai.com/?utm_source=nuget&amp;utm_medium=monogame</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/kantiai/kanti-tts-monogame</RepositoryUrl><RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
+    <!-- No folder names and no commit of another repository in the package. -->
+    <DebugType>none</DebugType>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Kanti.Net" Version="1.0.1" />
+    <!-- Your game brings its own MonoGame: DesktopGL or WindowsDX. -->
+    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.1.303" PrivateAssets="All" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../README.md;../icon.png;../LICENSE;../NOTICE;../CMUDICT-LICENSE" Pack="true" PackagePath="\" />
+  </ItemGroup>
+</Project>
