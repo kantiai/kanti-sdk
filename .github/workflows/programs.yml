@@ -237,6 +237,27 @@ jobs:
       - run: npm install --no-audit --no-fund && npx eslint nodes && npm test
         working-directory: addons/n8n
 
+  n8n-in-n8n:
+    if: github.repository == 'kantiai/kanti-sdk'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - working-directory: addons/n8n
+        run: |
+          npm install --no-audit --no-fund && npm run build
+          mkdir -p "$RUNNER_TEMP/n8n/nodes"
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/n8n"
+          node test/workflow.mjs > "$RUNNER_TEMP/n8n/workflow.json"
+          cd "$RUNNER_TEMP/n8n/nodes" && npm init -y >/dev/null
+          npm install --legacy-peer-deps --no-audit --no-fund ../n8n-nodes-kanti-tts-1.1.0.tgz
+          chmod -R a+rwX "$RUNNER_TEMP/n8n"
+          docker run --rm -v "$RUNNER_TEMP/n8n:/home/node/.n8n" --entrypoint sh docker.n8n.io/n8nio/n8n -c \
+            'n8n import:workflow --input=/home/node/.n8n/workflow.json && n8n execute --id=kantiproof' | tee out.txt
+          grep '50/50 sentences are exact in n8n' out.txt
+
   docker-mcp-catalog:
     if: github.repository == 'kantiai/kanti-sdk'
     runs-on: ubuntu-latest
