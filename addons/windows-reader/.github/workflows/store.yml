@@ -1,0 +1,20 @@
+name: Package for the Microsoft Store
+# The three values are in Partner Center: your app > Product identity.
+on:
+  workflow_dispatch:
+    inputs:
+      name: { description: "Package/Identity/Name", required: true }
+      publisher: { description: "Package/Identity/Publisher, starts with CN=", required: true }
+      shown: { description: "Package/Properties/PublisherDisplayName", required: true }
+jobs:
+  build:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        env: { NAME: "${{ inputs.name }}", PUBLISHER: "${{ inputs.publisher }}", SHOWN: "${{ inputs.shown }}" }
+        run: |
+          pip install -q pillow
+          .\build.ps1 -Name $env:NAME -Publisher $env:PUBLISHER -Shown $env:SHOWN
+      - uses: actions/upload-artifact@v4
+        with: { name: for-the-store, path: build/*.msixbundle }

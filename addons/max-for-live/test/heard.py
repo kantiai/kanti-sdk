@@ -11,6 +11,8 @@ pcm = array.array("h", raw if size == 2 else b"".join(raw[i + 1:i + 3] for i in 
 step = rate // 20
 loud = [max(map(abs, pcm[i:i + step])) > 500 for i in range(0, len(pcm) - step, step)]
 gaps = "".join("#" if x else "." for x in loud)
-parts = [p for p in gaps.replace("......", " ").split() if "#" in p]
+parts = [p for p in gaps.replace("...", " ").split() if "#" in p]
 print(f"{len(pcm) / rate:.1f} s at {rate} Hz\n{gaps}\n{sum(loud) / 20:.1f} s of voice in {len(parts)} parts")
-assert sum(loud) > 20 and len(parts) >= int(sys.argv[2])
+span = gaps.strip(".")
+print(f"{len(span) / 20:.1f} s from the first to the last sound")
+assert len(span) >= 20 * float(sys.argv[3]) and len(parts) >= int(sys.argv[2])

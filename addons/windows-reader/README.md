@@ -22,14 +22,11 @@ Paste a text, press Read, and listen. The sentence you hear is marked, so your e
 
 ## Get it
 
-The app is made for the Microsoft Store, where it is not listed yet. Until then you can build it. You need Visual Studio with the C++ and clang parts, and Python with Pillow:
+Download [KantiReader-x64.exe](https://github.com/kantiai/kanti-reader-windows/releases/latest/download/KantiReader-x64.exe) and open it. There is nothing to install. For a computer with an ARM chip take [KantiReader-arm64.exe](https://github.com/kantiai/kanti-reader-windows/releases/latest/download/KantiReader-arm64.exe).
 
-```powershell
-git clone https://github.com/kantiai/kanti-reader-windows
-cd kanti-reader-windows
-.\build.ps1
-.\build\x64\KantiReader.exe
-```
+Windows may ask if you trust the file, because it is new and does not come from the Store: choose **More info**, then **Run anyway**.
+
+To build it yourself you need Visual Studio with the C++ and clang parts, and Python with Pillow. Then run `.\build.ps1`.
 
 It needs Windows 10 version 1809 or newer, on an Intel, AMD or ARM computer. The voice speaks English. The program file has everything in it, the voice as well.
 

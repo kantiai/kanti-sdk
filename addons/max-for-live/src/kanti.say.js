@@ -1,9 +1,10 @@
-// Kanti Voice for Max. Messages: say TEXT, stop. Outlets: to play~, sentence that starts, bang at the end.
-inlets = 1;
-outlets = 3;
+// Kanti Voice for Max. Messages: say TEXT, stop. The right inlet gets the bang of line~ when it has reached the end.
+// Outlets: the buffer for play~, the way through it for line~, the sentence that starts, a bang at the end.
+inlets = 2;
+outlets = 4;
 const WASM = "@WASM@";
 const RATE = 24000, SEED = 0x5EED1234;
-let voice, chunks, buffers = [], queue = [], ready = null, timer = null, turn = 0;
+let voice, chunks, buffers = [], queue = [], ready = null, playing = null, since = 0, turn = 0;
 
 function start() {
   const abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/", at = {}, out = [];
@@ -49,17 +50,21 @@ function make(slot) {
 }
 
 function play(part) {
-  outlet(1, part.line);
-  outlet(0, "set", buffers[part.slot]);
-  outlet(0, "start", 0, part.length, part.ms); // The last number keeps the pitch right at every sample rate.
   const mine = turn;
-  ready = null;
-  timer = setTimeout(() => {
-    if (mine !== turn) return;
-    if (ready) play(ready);
-    else outlet(2, "bang");
-  }, part.ms);
-  setTimeout(() => { if (mine === turn) ready = make(1 - part.slot); }, 1);
+  playing = part; ready = null; since = Date.now();
+  outlet(2, part.line);
+  outlet(1, 0);
+  outlet(0, "set", buffers[part.slot]);
+  outlet(1, part.length, part.ms); // Through the whole buffer in its own time: right at every sample rate.
+  setTimeout(() => { if (mine === turn) ready = make(1 - part.slot); }, 30);
+}
+
+function bang() { // From line~. A jump back to the start sends one too, so look at the time.
+  if (inlet !== 1 || !playing || Date.now() - since < playing.ms * 0.7) return;
+  const next = ready || make(1 - playing.slot);
+  playing = null;
+  if (next) play(next);
+  else outlet(3, "bang");
 }
 
 function say(...words) {
@@ -74,9 +79,8 @@ function text(...words) { say(...words); } // What a textedit box sends.
 function stop() {
   turn++;
   queue = [];
-  ready = null;
-  clearTimeout(timer);
-  outlet(0, "stop");
+  ready = playing = null;
+  outlet(1, 0);
 }
 
 if (typeof module !== "undefined") module.exports = { pcm, sentences };
