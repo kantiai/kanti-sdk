@@ -1,7 +1,5 @@
 local host=arg[1]
-local native=require("kanti_native")
-package.loaded["plugin.kanti"]=native
-kanti_native=native
+if host=="defold" then kanti_native=require("kanti_native") end
 local voice=dofile(host.."/voice.lua")
 local f=assert(io.open("test/sentences.txt"))
 local i=0

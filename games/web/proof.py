@@ -18,7 +18,7 @@ with sync_playwright() as p:
             code='globalThis.C3={Plugins:{}}; globalThis.ISDKPluginBase=globalThis.ISDKObjectTypeBase=globalThis.ISDKInstanceBase=class {};\n'+z.read('c3runtime/main.js').decode()
         elif name=='gdevelop':
             data=json.loads(Path('gdevelop/KantiTiny.json').read_text())
-            code=data['eventsFunctions'][0]['events'][0]['inlineCode']
+            code='globalThis.gdjs={};'+data['eventsFunctions'][0]['events'][0]['inlineCode']
         else: code=Path(name+'/KantiTiny.js').read_text()
         page.add_script_tag(content=code)
         assert not errors,errors

@@ -9,13 +9,13 @@ cp native/build/jni/kanti.dll native/bin/kantijni.dll
 cp native/build/jni/libkanti.so native/bin/libkantijni.so
 /opt/homebrew/opt/llvm/bin/llvm-nm -D native/bin/libkantijni.so | grep Java_io_kantiai_Voice_render
 /opt/homebrew/opt/llvm/bin/llvm-readobj --coff-exports native/bin/kantijni.dll | grep Java_io_kantiai_Voice_render
-for p in libgdx fabric; do
+for p in fabric; do
   o=$p/build
   mkdir -p "$o/classes/native"
   cp native/bin/*jni* "$o/classes/native/"
   javac --release 17 -cp "$FABRIC_LOADER" -d "$o/classes" native/java/io/kantiai/Voice.java "$p"/*.java
   cp NOTICE LICENSE CMUDICT-LICENSE "$o/classes"
-  if [ "$p" = fabric ]; then cp fabric/fabric.mod.json "$o/classes"; fi
+  cp fabric/fabric.mod.json fabric/icon.png "$o/classes"
   jar cf "$p/kanti-tts.jar" -C "$o/classes" .
   javac --release 17 -cp "$p/kanti-tts.jar" -d "$o" native/java/Proof.java
   sh "$p/test/run.sh"

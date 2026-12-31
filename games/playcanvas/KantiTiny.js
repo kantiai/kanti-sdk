@@ -151,7 +151,7 @@ return {say,stream,speak,sampleRate,wav,workerSource,KantiError};})();
 ;(function(voice){
   let context
   function attach(loudness=()=>{}) {
-    let current, generation=0
+    let current, gain, volume=1, generation=0
     function stop(){
       generation++
       if(current) { current.stop(); current=null }
@@ -175,7 +175,9 @@ return {say,stream,speak,sampleRate,wav,workerSource,KantiError};})();
       const node=context.createBufferSource()
       current=node
       node.buffer=buffer
-      node.connect(context.destination)
+      gain=context.createGain()
+      gain.gain.value=volume
+      node.connect(gain).connect(context.destination)
       return new Promise(resolve=>{
         let frame
         const start=context.currentTime
@@ -197,10 +199,15 @@ return {say,stream,speak,sampleRate,wav,workerSource,KantiError};})();
         tick()
       })
     }
-    return {say:voice.say,stream:voice.stream,speak,stop,sampleRate:voice.sampleRate}
+    return {say:voice.say,stream:voice.stream,speak,stop,sampleRate:voice.sampleRate,
+      get volume(){return volume},
+      set volume(value){
+        volume=Math.min(1,Math.max(0,value))
+        if(gain)gain.gain.value=volume
+      }}
   }
   voice.attach=attach
-})(globalThis.Kanti)
+})(globalThis.Kanti);
 
 if(globalThis.pc){
   const Character=pc.createScript('kantiSay')

@@ -142,6 +142,11 @@ static dmExtension::Result RegisterKanti(dmExtension::HExtension e){
 }
 DM_DECLARE_EXTENSION(Kanti, RegisterKanti, 0);
 #else
-extern "C" int luaopen_kanti_native(lua_State* L){return openVoice(L);}
-extern "C" int luaopen_plugin_kanti(lua_State* L){return openVoice(L);}
+#ifdef _WIN32
+#define KANTI_OPEN extern "C" __declspec(dllexport) int
+#else
+#define KANTI_OPEN extern "C" __attribute__((visibility("default"))) int
+#endif
+KANTI_OPEN luaopen_kanti_native(lua_State* L){return openVoice(L);}
+KANTI_OPEN luaopen_plugin_kanti(lua_State* L){return openVoice(L);}
 #endif

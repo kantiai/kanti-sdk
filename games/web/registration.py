@@ -14,7 +14,8 @@ with sync_playwright() as driver:
         const values=[]
         const level=v=>values.push(v)
         const scene={emit:(type,v)=>{if(type==='loudness')level(v)}}
-        globalThis.PluginManager={registerCommand:(n,a,fn)=>globalThis.runCommand=fn}
+        globalThis.PluginManager={parameters:()=>({mouth:'1',messages:'false'}),registerCommand:(n,a,fn)=>{if(a==='speak')globalThis.runCommand=fn}}
+        globalThis.AudioManager={seVolume:90}
         globalThis.$gameVariables={setValue:(id,v)=>level(v/100)}
         globalThis.pc={createScript:n=>globalThis.Actor=class {
             constructor(){this.entity={fire:scene.emit};this.initialize()}
@@ -35,13 +36,13 @@ with sync_playwright() as driver:
         elif name=='gdevelop':
             fs=json.loads(Path('gdevelop/KantiTiny.json').read_text())['eventsFunctions']
             source=fs[0]['events'][0]['inlineCode']
-            trigger=fs[1]['events'][0]['inlineCode']
+            trigger=fs[1]['events'][0]['inlineCode']+';setInterval(()=>level(gdjs.__kantiTiny.level),12)'
         else:
             source=Path(name+'/KantiTiny.js').read_text()
             trigger={'playcanvas':"new Actor().speak('Home.')",
                      'gamemaker':"kt_speak('Home.'); setInterval(()=>level(kt_loudness()),12)",
                      'cocos':"Kanti.forNode(scene).speak('Home.')",
-                     'rpgmaker':"runCommand({text:'Home.',variable:1})"}[name]
+                     'rpgmaker':"runCommand({text:'Home.',reading:'0'})"}[name]
         page.add_script_tag(content=source)
         page.add_script_tag(content='document.querySelector("button").onclick=()=>{'+trigger+'}')
         assert not errors,(name,errors)
