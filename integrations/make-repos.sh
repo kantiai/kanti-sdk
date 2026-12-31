@@ -33,6 +33,7 @@ mkdir -p "$scripts"
 
 copy integrations/pinokio kanti-pinokio
 copy integrations/iobroker ioBroker.kanti-tts
+copy addons/n8n n8n-nodes-kanti-tts
 
 copy integrations/ros2 kanti_tts_ros
 vendor=$out/kanti_tts_ros/vendor

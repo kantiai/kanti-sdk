@@ -1,0 +1,18 @@
+pkgbase = kanti-bin
+	pkgdesc = Offline English text to speech with the voice inside the program
+	pkgver = 1.0.1
+	pkgrel = 1
+	url = https://kantiai.com/?utm_source=aur&utm_medium=listing
+	arch = x86_64
+	arch = aarch64
+	license = Apache-2.0
+	provides = kanti
+	conflicts = kanti
+	options = !strip
+	options = !debug
+	source_x86_64 = https://github.com/kantiai/kanti-sdk/releases/download/cli-v1.0.1/kanti-1.0.1-linux-x64.tar.gz
+	sha256sums_x86_64 = 3f70084e6965a4e4e75a5c14da6f23347b0e0b643a3111437b2a15b356cbb6e4
+	source_aarch64 = https://github.com/kantiai/kanti-sdk/releases/download/cli-v1.0.1/kanti-1.0.1-linux-arm64.tar.gz
+	sha256sums_aarch64 = 409a6fe4703c7f0900ca6d968f5f46566f26641202403cab2a3b619d009a0410
+
+pkgname = kanti-bin

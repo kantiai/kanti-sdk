@@ -274,7 +274,7 @@ else
 fi
 
 if have node; then
-  for a in vscode browser-extension obsidian raycast stream-deck n8n node-red google-workspace wordpress max-for-live; do
+  for a in vscode browser-extension obsidian raycast stream-deck node-red google-workspace wordpress max-for-live; do
     run_step "addons/$a (50/50)" bash -euo pipefail -c '
       cd "'"$REPO_ROOT"'/addons"
       if [[ -f "'"$a"'/build.js" ]]; then node "'"$a"'/build.js" >/dev/null; fi

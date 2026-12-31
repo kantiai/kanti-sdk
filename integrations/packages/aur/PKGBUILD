@@ -1,0 +1,24 @@
+# Maintainer: Kanti AI <desk@kantiai.com>
+pkgname=kanti-bin
+pkgver=1.0.1
+pkgrel=1
+pkgdesc='Offline English text to speech with the voice inside the program'
+arch=('x86_64' 'aarch64')
+url='https://kantiai.com/?utm_source=aur&utm_medium=listing'
+license=('Apache-2.0')
+provides=('kanti')
+conflicts=('kanti')
+options=('!strip' '!debug')
+_release="https://github.com/kantiai/kanti-sdk/releases/download/cli-v$pkgver"
+source_x86_64=("$_release/kanti-$pkgver-linux-x64.tar.gz")
+source_aarch64=("$_release/kanti-$pkgver-linux-arm64.tar.gz")
+sha256sums_x86_64=('3f70084e6965a4e4e75a5c14da6f23347b0e0b643a3111437b2a15b356cbb6e4')
+sha256sums_aarch64=('409a6fe4703c7f0900ca6d968f5f46566f26641202403cab2a3b619d009a0410')
+
+package() {
+  local cpu=x64
+  [[ $CARCH == aarch64 ]] && cpu=arm64
+  cd "kanti-$pkgver-linux-$cpu"
+  install -Dm755 kanti "$pkgdir/usr/bin/kanti"
+  install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" LICENSE NOTICE CMUDICT-LICENSE
+}

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>kanti</id>
+    <version>1.0.1</version>
+    <packageSourceUrl>https://github.com/kantiai/kanti-sdk/tree/main/integrations/packages/chocolatey</packageSourceUrl>
+    <owners>kantiai</owners>
+    <title>Kanti</title>
+    <authors>Kanti AI</authors>
+    <projectUrl>https://kantiai.com/?utm_source=chocolatey&amp;utm_medium=listing</projectUrl>
+    <iconUrl>https://cdn.jsdelivr.net/gh/kantiai/kanti-sdk@v1.0.1/addons/assets/icons/icon-256.png</iconUrl>
+    <copyright>2026 Kanti AI</copyright>
+    <licenseUrl>https://github.com/kantiai/kanti-sdk/blob/main/LICENSE</licenseUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <projectSourceUrl>https://github.com/kantiai/kanti-sdk</projectSourceUrl>
+    <docsUrl>https://github.com/kantiai/kanti-sdk#readme</docsUrl>
+    <bugTrackerUrl>https://github.com/kantiai/kanti-sdk/issues</bugTrackerUrl>
+    <tags>kanti tts text-to-speech speech voice offline cli foss</tags>
+    <summary>Your scripts can talk: English text to speech in one small program, offline.</summary>
+    <description><![CDATA[
+**Your scripts can talk.** Kanti turns English text into a WAV file. The voice is inside the program: 254 KB, no account, no API key, no internet.
+
+## Try it
+
+```
+kanti "Your coffee is ready." coffee.wav
+start coffee.wav
+```
+
+A build that says when it is done:
+
+```
+npm test && kanti "All tests pass." done.wav && start done.wav
+```
+
+Hear it first: [type a sentence on kantiai.com](https://kantiai.com/?utm_source=chocolatey&utm_medium=listing)
+
+The voice speaks English.
+]]></description>
+    <releaseNotes>https://github.com/kantiai/kanti-sdk/releases/tag/cli-v1.0.1</releaseNotes>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>

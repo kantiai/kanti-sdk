@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, 'stores/**']
-    paths: [.github/workflows/programs.yml, 'integrations/**', 'languages/server/**', 'languages/home-assistant/**']
+    paths: [.github/workflows/programs.yml, 'integrations/**', 'languages/server/**', 'languages/home-assistant/**', 'addons/n8n/**']
 permissions:
   contents: read
 jobs:
@@ -158,3 +158,81 @@ jobs:
           node-version: 22
       - run: npm install && npm test
         working-directory: integrations/pinokio
+
+  chocolatey:
+    if: github.repository == 'kantiai/kanti-sdk'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        working-directory: integrations/packages/chocolatey
+        run: |
+          choco pack
+          if ($LASTEXITCODE) { exit 1 }
+          choco install kanti --source . --yes --no-progress
+          if ($LASTEXITCODE) { exit 1 }
+          kanti "Your coffee is ready." "$env:RUNNER_TEMP\coffee.wav"
+          $got = kanti --lines ..\..\..\languages\test\sentences.txt
+          if (Compare-Object $got (Get-Content ..\..\..\languages\test\expected.txt)) { throw 'not the same speech' }
+          "$($got.Count) sentences are exact"
+          choco uninstall kanti --yes
+      - uses: actions/upload-artifact@v4
+        with: {name: chocolatey, path: integrations/packages/chocolatey/*.nupkg}
+
+  snap:
+    if: github.repository == 'kantiai/kanti-sdk'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, arch: amd64}
+          - {os: ubuntu-24.04-arm, arch: arm64}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: snapcore/action-build@v1
+        id: build
+        with: {path: integrations/packages/snap}
+      - run: |
+          sudo snap install --dangerous "${{ steps.build.outputs.snap }}"
+          cp languages/test/sentences.txt ~/ && cd ~
+          /snap/bin/kanti --lines sentences.txt | cmp - "$GITHUB_WORKSPACE/languages/test/expected.txt"
+          /snap/bin/kanti 'Your coffee is ready.' coffee.wav && ls -l coffee.wav
+      - uses: actions/upload-artifact@v4
+        with: {name: 'snap-${{ matrix.arch }}', path: '${{ steps.build.outputs.snap }}'}
+
+  aur:
+    if: github.repository == 'kantiai/kanti-sdk'
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pacman -Sy --noconfirm namcap
+          useradd -m builder && chown -R builder integrations/packages/aur
+          cd integrations/packages/aur
+          su builder -c 'makepkg --printsrcinfo' > new.SRCINFO && mv new.SRCINFO .SRCINFO
+          su builder -c 'makepkg --noconfirm' && namcap PKGBUILD ./*.pkg.tar.zst
+          pacman -U --noconfirm ./*.pkg.tar.zst
+          kanti --lines "$GITHUB_WORKSPACE/languages/test/sentences.txt" | cmp - "$GITHUB_WORKSPACE/languages/test/expected.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aur
+          include-hidden-files: true
+          path: |
+            integrations/packages/aur/PKGBUILD
+            integrations/packages/aur/.SRCINFO
+
+  n8n:
+    if: github.repository == 'kantiai/kanti-sdk'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: npm install --no-audit --no-fund && npx eslint nodes && npm test
+        working-directory: addons/n8n

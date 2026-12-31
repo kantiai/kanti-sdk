@@ -43,7 +43,6 @@ node raycast/test/proof.js
 ./apple-shortcuts/test/proof.sh
 python3 autohotkey/test/proof.py
 node stream-deck/test/proof.js
-node n8n/test/proof.js
 node node-red/test/proof.js
 python3 libreoffice/test/proof.py
 node google-workspace/test/proof.js
