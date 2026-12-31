@@ -7,6 +7,28 @@ plugins {
 group = "com.kantiai"
 version = "1.0.1"
 
+// The 50 reference sentences as Kotlin source, so that the same test runs on the JVM and on an iPhone simulator.
+val proof by tasks.registering {
+    val from = providers.gradleProperty("kanti.test.dir").orElse("../test").map { file(it) }
+    val into = layout.buildDirectory.dir("generated/proof")
+    inputs.dir(from)
+    outputs.dir(into)
+    doLast {
+        fun list(name: String) = from.get().resolve(name).readLines().filter { it.isNotBlank() }
+            .joinToString(",\n    ") { "\"" + it.replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$") + "\"" }
+        into.get().file("Proof.kt").asFile.apply { parentFile.mkdirs() }.writeText(
+            "package com.kantiai.kmp\n\ninternal val sentences = listOf(\n    ${list("sentences.txt")}\n)\n\n" +
+                "internal val expected = listOf(\n    ${list("expected.txt")}\n)\n"
+        )
+    }
+}
+
+val bundledNatives by tasks.registering(Copy::class) {
+    into(layout.buildDirectory.dir("generated/natives"))
+    from("natives") { into("com/kantiai/kmp/native") }
+    from(files("LICENSE", "NOTICE", "CMUDICT-LICENSE")) { into("META-INF/kanti-tts-kmp") }
+}
+
 kotlin {
     jvmToolchain(17)
 
@@ -30,13 +52,26 @@ kotlin {
 
     val hostOnly = providers.gradleProperty("kanti.hostOnly").orNull == "true"
     if (!hostOnly) {
-        val iosTargets = listOf(iosArm64(), iosSimulatorArm64(), iosX64())
-        iosTargets.forEach { target ->
+        val iosTargets = mapOf(
+            iosArm64() to listOf("iphoneos", "arm64-apple-ios13.0"),
+            iosSimulatorArm64() to listOf("iphonesimulator", "arm64-apple-ios13.0-simulator"),
+            iosX64() to listOf("iphonesimulator", "x86_64-apple-ios13.0-simulator"),
+        )
+        iosTargets.forEach { (target, apple) ->
+            // The engine as a static library. Kotlin puts it inside the package for this target.
+            val folder = layout.buildDirectory.dir("engine/${target.name}")
+            val engine = tasks.register<Exec>("engine${target.name.replaceFirstChar(Char::uppercase)}") {
+                inputs.dir("native/engine")
+                outputs.dir(folder)
+                commandLine("native/build-ios.sh", apple[0], apple[1], folder.get().asFile.path)
+            }
             target.compilations.getByName("main") {
                 cinterops {
                     val ckanti by creating {
                         defFile(project.file("src/nativeInterop/cinterop/kanti.def"))
-                        includeDirs(project.file("native"), project.file("native/engine"))
+                        includeDirs(project.file("native"))
+                        extraOpts("-libraryPath", folder.get().asFile.path)
+                        tasks.named(interopProcessingTaskName) { dependsOn(engine) }
                     }
                 }
             }
@@ -54,11 +89,15 @@ kotlin {
             }
         }
         val commonTest by getting {
+            kotlin.srcDir(proof)
             dependencies {
                 implementation(kotlin("test"))
             }
         }
-        val jvmMain by getting
+        val jvmMain by getting {
+            // natives/linux-x64/libkanti_kmp_jni.so and so on, made by .github/workflows/kmp.yml.
+            resources.srcDir(bundledNatives)
+        }
         val jvmTest by getting {
             dependencies {
                 implementation(kotlin("test-junit"))

@@ -1,0 +1,85 @@
+name: Build
+# Builds the package for Android, iPhone and the JVM, speaks 50 reference sentences on the JVM and in an
+# iPhone simulator, uses the packages from a new project, and for a version tag puts them on the maven branch.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['v*']
+permissions: {contents: read}
+jobs:
+  natives:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - run: pip install -q ziglang==0.14.1
+      - name: One library for each of eight systems
+        run: |
+          mkdir -p "$RUNNER_TEMP/jni"; for f in jni.h linux/jni_md.h; do cp "$JAVA_HOME/include/$f" "$RUNNER_TEMP/jni/"; done
+          one() { # target, folder, file, extra flags
+            mkdir -p "natives/$2"
+            python3 -m ziglang cc -target $1 -O3 -std=c99 -ffp-contract=off -fno-fast-math -s -shared $4 \
+              -I"$RUNNER_TEMP/jni" -Inative/engine '-DKT_WEIGHTS="kt_weights.h"' \
+              native/kanti_kmp_jni.c native/engine/kt.c native/engine/g2p.c -lm -o "natives/$2/$3"
+          }
+          for a in x86_64:x64 aarch64:arm64; do
+            one ${a%:*}-linux-gnu.2.17 linux-${a#*:} libkanti_kmp_jni.so "-fPIC -lpthread"
+            one ${a%:*}-linux-musl linux-musl-${a#*:} libkanti_kmp_jni.so -fPIC
+            one ${a%:*}-macos.11.0 osx-${a#*:} libkanti_kmp_jni.dylib -fPIC
+            one ${a%:*}-windows-gnu win-${a#*:} kanti_kmp_jni.dll '-DJNIEXPORT=__declspec(dllexport)'
+          done
+          find natives -name '*.pdb' -o -name '*.lib' | xargs -r rm
+          ls -lR natives
+      - uses: actions/upload-artifact@v4
+        with: {name: natives, path: natives}
+  package:
+    needs: natives
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: natives, path: natives}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.14.3'}
+      - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'ndk;27.1.12297006' 'cmake;3.22.1' 'platforms;android-34' > /dev/null
+      - name: 50 sentences on the JVM and in an iPhone simulator
+        run: gradle --no-daemon jvmTest iosSimulatorArm64Test -Pkanti.test.dir=test -Dkanti.test.dir="$PWD/test"
+      - name: Pack
+        run: gradle --no-daemon publishAllPublicationsToLocalDirRepository -Pkanti.mavenRepo="$RUNNER_TEMP/maven" && find "$RUNNER_TEMP/maven" -name '*.klib' -o -name '*.aar' -o -name '*.jar'
+      - uses: actions/upload-artifact@v4
+        with: {name: maven, path: '${{ runner.temp }}/maven'}
+  use:
+    needs: package
+    strategy: {fail-fast: false, matrix: {os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest]}}
+    runs-on: ${{ matrix.os }}
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: maven, path: test/app/maven}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.14.3'}
+      - name: A new project with one dependency line speaks 50 sentences
+        run: cd test/app && gradle --no-daemon -q jvmRun
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: use
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/download-artifact@v4
+        with: {name: maven, path: new}
+      - name: Add this version to the maven branch
+        run: |
+          git config user.name 'Kanti AI'; git config user.email desk@kantiai.com
+          git switch maven 2>/dev/null || { git switch --orphan maven; }
+          cp -R new/. . && rm -rf new && git add com && git commit -qm "$GITHUB_REF_NAME" && git push origin maven

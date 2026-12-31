@@ -1,0 +1,64 @@
+name: Maven Central
+# Makes the signed bundle for com.kantiai (Java, Android, Kotlin Multiplatform). A normal run signs with a
+# throwaway key and only checks. "publish" uploads with the repository secrets CENTRAL_USERNAME,
+# CENTRAL_PASSWORD (a user token from central.sonatype.com), MAVEN_SIGNING_KEY and MAVEN_SIGNING_PASSPHRASE.
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        type: choice
+        options: [java, android, kmp]
+        default: java
+      publish:
+        type: boolean
+        default: false
+permissions: {contents: read, actions: read}
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    env:
+      TAG: v1.0.1
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: sdk}
+      - uses: actions/checkout@v4
+        with: {repository: 'kantiai/kanti-tts-${{ inputs.package }}', ref: v1.0.1, path: pkg}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - if: inputs.package == 'java'
+        run: cd pkg && mvn -B -q deploy -DskipTests -DaltDeploymentRepository="local::file:$RUNNER_TEMP/maven"
+      - if: inputs.package == 'android'
+        run: cd pkg && unset ANDROID_NDK_HOME && ./gradlew :kanti-tts:publishAllPublicationsToLocalDirRepository -Pkanti.mavenRepo="$RUNNER_TEMP/maven"
+      - if: inputs.package == 'kmp'
+        # Built and tested on a Mac by the package's own workflow.
+        run: git clone -q --depth 1 -b maven https://github.com/kantiai/kanti-tts-kmp "$RUNNER_TEMP/maven" && rm -rf "$RUNNER_TEMP/maven/.git" && find "$RUNNER_TEMP/maven" -type d -path '*kanti-tts-kmp*/*' ! -name "${TAG#v}" -prune -exec rm -r {} +
+      - name: Key
+        env:
+          KEY: ${{ inputs.publish && secrets.MAVEN_SIGNING_KEY || '' }}
+        run: |
+          if [ -n "$KEY" ]; then gpg --batch --import <<< "$KEY"
+          else gpg --batch --passphrase '' --quick-gen-key 'Test <test@example.com>' ed25519 sign 1d; fi
+      - name: Bundle
+        env:
+          GPG_PASSPHRASE: ${{ inputs.publish && secrets.MAVEN_SIGNING_PASSPHRASE || '' }}
+        run: |
+          sdk/languages/packaging/central.sh "$RUNNER_TEMP/maven" bundle.zip pkg/README.md
+          unzip -q bundle.zip -d check && find check -name '*.asc' -print0 | while IFS= read -r -d '' s; do gpg --verify "$s" "${s%.asc}" 2>/dev/null || { echo "bad signature $s"; exit 1; }; done
+          unzip -l bundle.zip
+      - uses: actions/upload-artifact@v4
+        with: {name: 'bundle-${{ inputs.package }}', path: bundle.zip}
+      - if: inputs.publish
+        env:
+          USER: ${{ secrets.CENTRAL_USERNAME }}
+          PASS: ${{ secrets.CENTRAL_PASSWORD }}
+        run: |
+          token=$(printf '%s:%s' "$USER" "$PASS" | base64 -w0); echo "::add-mask::$token"
+          id=$(curl -fsS -H "Authorization: Bearer $token" -F bundle=@bundle.zip "https://central.sonatype.com/api/v1/publisher/upload?name=kanti-tts-${{ inputs.package }}&publishingType=AUTOMATIC")
+          for _ in $(seq 60); do
+            sleep 20
+            state=$(curl -fsS -X POST -H "Authorization: Bearer $token" "https://central.sonatype.com/api/v1/publisher/status?id=$id")
+            echo "$state"
+            case "$state" in *PUBLISHED*) exit 0 ;; *FAILED*) exit 1 ;; esac
+          done
+          exit 1

@@ -2,6 +2,8 @@ package com.kantiai.kmp
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.File
+import java.nio.file.Files
 import java.util.concurrent.atomic.AtomicReference
 import javax.sound.sampled.AudioFormat
 import javax.sound.sampled.AudioSystem
@@ -16,15 +18,46 @@ internal object KantiJniBridge {
             synchronized(this) {
                 if (!loaded) {
                     val path = System.getProperty("kanti.native.path")
-                    if (!path.isNullOrBlank()) {
-                        System.load(path)
-                    } else {
-                        System.loadLibrary("kanti_kmp_jni")
+                    when {
+                        !path.isNullOrBlank() -> System.load(path)
+                        !loadBundled() -> System.loadLibrary("kanti_kmp_jni")
                     }
                     loaded = true
                 }
             }
         }
+    }
+
+    // The jar carries the library for eight systems. Java can only load a file, so copy out the one that fits.
+    private fun loadBundled(): Boolean {
+        val osName = System.getProperty("os.name").lowercase()
+        val arch = when (System.getProperty("os.arch").lowercase()) {
+            "aarch64", "arm64" -> "arm64"
+            "amd64", "x86_64" -> "x64"
+            else -> return false
+        }
+        val (os, file) = when {
+            osName.startsWith("mac") -> "osx" to "libkanti_kmp_jni.dylib"
+            osName.startsWith("windows") -> "win" to "kanti_kmp_jni.dll"
+            osName.startsWith("linux") -> "linux" to "libkanti_kmp_jni.so"
+            else -> return false
+        }
+        val systems = if (os == "linux") listOf("linux-$arch", "linux-musl-$arch") else listOf("$os-$arch")
+        for (system in systems) {
+            val input = KantiJniBridge::class.java.getResourceAsStream("/com/kantiai/kmp/native/$system/$file") ?: continue
+            val folder = Files.createTempDirectory("kanti").toFile()
+            val copy = File(folder, file)
+            copy.deleteOnExit()
+            folder.deleteOnExit()
+            input.use { from -> copy.outputStream().use { from.copyTo(it) } }
+            try {
+                System.load(copy.path)
+                return true
+            } catch (wrongSystem: UnsatisfiedLinkError) {
+                if (system == systems.last()) throw wrongSystem
+            }
+        }
+        return false
     }
 
     fun interface ChunkListener {

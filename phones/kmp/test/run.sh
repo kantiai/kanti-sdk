@@ -36,11 +36,19 @@ export GRADLE_USER_HOME="${GRADLE_USER_HOME:-${KANTI_WORK_TMP}/gradle-home}"
 export KONAN_DATA_DIR="${KANTI_WORK_TMP}/konan"
 export TMPDIR="${KANTI_WORK_TMP}"
 
-mkdir -p "${KANTI_WORK_TMP}/kmp-host-jni" "${GRADLE_USER_HOME}" "${KONAN_DATA_DIR}"
-HOST_LIB="${KANTI_WORK_TMP}/kmp-host-jni/libkanti_kmp_jni.dylib"
+mkdir -p "${GRADLE_USER_HOME}" "${KONAN_DATA_DIR}"
+# The same place and name as in a published jar, so that the test loads the library the way an app does.
+case "$(uname -s)-$(uname -m)" in
+  Darwin-arm64) SYSTEM=osx-arm64 FILE=libkanti_kmp_jni.dylib INC=darwin ;;
+  Darwin-*) SYSTEM=osx-x64 FILE=libkanti_kmp_jni.dylib INC=darwin ;;
+  Linux-aarch64) SYSTEM=linux-arm64 FILE=libkanti_kmp_jni.so INC=linux ;;
+  *) SYSTEM=linux-x64 FILE=libkanti_kmp_jni.so INC=linux ;;
+esac
+HOST_LIB="${KMP_DIR}/natives/${SYSTEM}/${FILE}"
+mkdir -p "$(dirname "${HOST_LIB}")"
 
 cc -O3 -std=c99 -ffp-contract=off -fno-fast-math -shared -fPIC \
-  -I"${JAVA_HOME}/include" -I"${JAVA_HOME}/include/darwin" \
+  -I"${JAVA_HOME}/include" -I"${JAVA_HOME}/include/${INC}" \
   -I"${KMP_DIR}/native/engine" '-DKT_WEIGHTS="kt_weights.h"' \
   "${KMP_DIR}/native/kanti_kmp_jni.c" \
   "${KMP_DIR}/native/engine/kt.c" \
@@ -52,5 +60,4 @@ cd "${KMP_DIR}"
   :jvmTest \
   :assembleRelease \
   -Pkanti.hostOnly=true \
-  -Dkanti.native.path="${HOST_LIB}" \
   -Dkanti.test.dir="${REPO_ROOT}/test"

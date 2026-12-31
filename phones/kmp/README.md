@@ -1,23 +1,40 @@
-# Kanti Tiny for Kotlin Multiplatform
+# Kanti TTS for Kotlin Multiplatform
 
-This package gives you one `commonMain` Kotlin API for Android (JNI, 16 KB page-aligned), iOS (`cinterop` and `AVAudioEngine`) and the JVM. The engine and the voice are plain C99, take 254 KB and make 24 kHz mono 16-bit PCM.
+**One line of `commonMain` code, and your app talks on Android, iPhone and desktop.** Text to speech (TTS) that works offline: the engine and a small English voice, 254 KB, are in the package. No API key, no server and no model to download.
+
+[![Type a sentence and hear it made in your browser](https://raw.githubusercontent.com/kantiai/kanti-tts/main/assets/card.png)](https://kantiai.com/?utm_source=klibs&utm_medium=listing)
+
+[Hear it at kantiai.com](https://kantiai.com/?utm_source=klibs&utm_medium=listing) · [All toolkits](https://github.com/kantiai/kanti-sdk) · [A voice of your own](https://kantiai.com/for-products/)
 
 ## Install
 
-From your app's folder, build the package into your local Maven repository. You need the Android SDK with NDK 27.1.12297006 and CMake 3.22.1, and Xcode for the iOS targets.
-
-```sh
-git clone https://github.com/kantiai/kanti-sdk ../kanti-sdk
-./gradlew -p ../kanti-sdk/phones/kmp publishToMavenLocal
-```
-
-Then add `mavenLocal()` to the `repositories` block under `dependencyResolutionManagement` in `settings.gradle.kts`, and add the dependency to your `commonMain` source set in `build.gradle.kts`:
+In `settings.gradle.kts`:
 
 ```kotlin
-commonMain.dependencies {
-    implementation("com.kantiai:kanti-tts-kmp:1.0.1")
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        maven("https://raw.githubusercontent.com/kantiai/kanti-tts-kmp/maven")
+    }
 }
 ```
+
+In `build.gradle.kts`:
+
+```kotlin
+kotlin {
+    sourceSets {
+        commonMain.dependencies { implementation("com.kantiai:kanti-tts-kmp:1.0.1") }
+    }
+}
+```
+
+| System | Targets | Plays through |
+|---|---|---|
+| Android 5 and later | arm64, armv7, x86_64 | `AudioTrack` |
+| iOS 13 and later | `iosArm64`, `iosSimulatorArm64`, `iosX64` | `AVAudioEngine` |
+| Java 17 on Linux, Windows and macOS | x64 and arm64, also Alpine | `SourceDataLine` |
 
 ## Example
 
