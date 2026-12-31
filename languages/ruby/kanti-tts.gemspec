@@ -7,9 +7,15 @@ Gem::Specification.new do |spec|
   spec.version       = KantiTts::VERSION
   spec.authors       = ["Kanti AI"]
   spec.email         = ["desk@kantiai.com"]
-  spec.summary       = "Kanti Tiny English text to speech in 254 KB, engine included"
-  spec.description   = "Offline 24 kHz mono English text-to-speech Ruby gem backed by the Kanti Tiny C99 engine."
-  spec.homepage      = "https://kantiai.com"
+  spec.summary       = "Offline English text to speech (TTS) in 254 KB, voice included"
+  spec.description   = "A small English voice that speaks offline. The gem holds the engine and the voice in 254 KB and makes 24 kHz speech with no server, no API key and no download while it runs. Say it out loud, write a WAV or stream samples. For accessibility, alerts, kiosks, robots and games."
+  spec.homepage      = "https://kantiai.com/?utm_source=rubygems.org&utm_medium=listing"
+  spec.metadata      = {
+    "source_code_uri" => "https://github.com/kantiai/kanti-sdk/tree/main/languages/ruby",
+    "documentation_uri" => "https://github.com/kantiai/kanti-sdk/blob/main/languages/ruby/README.md",
+    "bug_tracker_uri" => "https://github.com/kantiai/kanti-sdk/issues",
+    "changelog_uri" => "https://github.com/kantiai/kanti-sdk/blob/main/CHANGELOG.md"
+  }
   spec.license       = "Apache-2.0"
   spec.required_ruby_version = ">= 3.0"
 
