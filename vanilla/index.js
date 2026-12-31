@@ -4,8 +4,8 @@ export {say, stream, wav, sampleRate, KantiError} from "kanti-tts/browser"
 // The voice in use. The rest of this file only plays the samples it makes.
 const voice = stream
 
-// Browsers refuse a blob worker on a page that was opened from the disk.
-if (globalThis.location?.protocol === "file:") setWorkerURL("data:text/javascript," + encodeURIComponent(workerSource))
+// Without an origin (a page opened from the disk, a sandboxed frame) browsers refuse a blob worker.
+if (globalThis.origin === "null") setWorkerURL("data:text/javascript," + encodeURIComponent(workerSource))
 
 const QUIET = 16     // of 32768: nobody hears this
 const PAUSE = 1200   // samples, 50 ms
