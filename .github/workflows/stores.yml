@@ -1,5 +1,5 @@
 name: Stores
-# Packs crates.io, NuGet, Hex, LuaRocks and ESP Component Registry packages, installs each packed
+# Packs crates.io, NuGet, Hex, LuaRocks, ESP Component Registry, JSR and pub.dev packages, installs each packed
 # file into a new project and speaks 50 sentences with it. It publishes only when it is started
 # by hand with a store chosen, and that store's key is a repository secret.
 on:
@@ -9,10 +9,10 @@ on:
         description: Store to publish to (nothing is published for "none")
         type: choice
         default: none
-        options: [none, crates, nuget, hex, luarocks, esp]
+        options: [none, crates, nuget, hex, luarocks, esp, jsr]
   push:
     branches: ['stores/**']
-    paths: [.github/workflows/stores.yml, 'languages/rust/**', 'languages/dotnet/**', 'languages/elixir/**', 'languages/lua/**', 'boards/esp-idf/**']
+    paths: [.github/workflows/stores.yml, 'languages/rust/**', 'languages/dotnet/**', 'languages/elixir/**', 'languages/lua/**', 'boards/esp-idf/**', 'npm/**', 'phones/flutter/**']
 permissions: {contents: read}
 jobs:
   crates:
@@ -165,3 +165,44 @@ jobs:
         shell: bash
         env: {IDF_COMPONENT_API_TOKEN: '${{ secrets.IDF_COMPONENT_API_TOKEN }}'}
         run: . $IDF_PATH/export.sh > /dev/null && cd boards/dist/esp-idf && compote component upload --namespace kantiai --name kanti-tts
+
+  jsr:
+    runs-on: ubuntu-latest
+    permissions: {contents: read, id-token: write}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with: {deno-version: v2.x}
+      - name: Pack
+        run: |
+          mkdir jsr && cd jsr
+          cp ../npm/{core,play,runtime,index,voice}.js ../npm/{index,browser}.d.ts ../npm/LICENSE ../npm/NOTICE ../npm/CMUDICT-LICENSE .
+          sed 's/utm_source=npm/utm_source=jsr/g; s/npm install kanti-tts/deno add jsr:@kantiai\/kanti-tts/; s/from "kanti-tts/from "@kantiai\/kanti-tts/' ../npm/README.md > README.md
+          sed -i '1i /* @ts-self-types="./index.d.ts" */' runtime.js
+          sed -i '1i /* @ts-self-types="./browser.d.ts" */' index.js
+          echo '{"name":"@kantiai/kanti-tts","version":"1.0.1","license":"Apache-2.0","exports":{".":"./runtime.js","./browser":"./index.js"}}' > jsr.json
+          deno publish --dry-run --allow-dirty
+      - name: 50 sentences with Deno
+        run: |
+          cat > "$RUNNER_TEMP/t.js" <<'T'
+          const [pkg, dir] = Deno.args
+          const {say} = await import(pkg)
+          const text = Deno.readTextFileSync(dir + "/sentences.txt").trim().split("\n"), want = Deno.readTextFileSync(dir + "/expected.txt").trim().split("\n")
+          for (let i = 0; i < 50; i++) {
+            const pcm = await say(text[i]); let h = 2166136261
+            for (const b of new Uint8Array(pcm.buffer)) h = Math.imul(h ^ b, 16777619) >>> 0
+            if (`${i + 1} ${pcm.length} ${h}` !== want[i].trim()) throw new Error("sentence " + (i + 1))
+          }
+          console.log("50 of 50 sentences match, sample for sample")
+          T
+          deno run -A "$RUNNER_TEMP/t.js" "file://$PWD/jsr/runtime.js" "$PWD/languages/test"
+      - if: inputs.publish == 'jsr'
+        run: cd jsr && deno publish --allow-dirty
+
+  pub:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable}
+      - run: cd phones/flutter && flutter pub get && flutter pub publish --dry-run
