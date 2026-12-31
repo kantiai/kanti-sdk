@@ -10,7 +10,7 @@ import kotlinx.cinterop.set
 import kotlinx.cinterop.staticCFunction
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import platform.AVFAudio.AVAudioCommonFormat
+import platform.AVFAudio.AVAudioPCMFormatFloat32
 import platform.AVFAudio.AVAudioEngine
 import platform.AVFAudio.AVAudioFormat
 import platform.AVFAudio.AVAudioPCMBuffer
@@ -115,7 +115,7 @@ internal actual object KantiPlatformEngine {
         session.setActive(true, null)
 
         val format = AVAudioFormat(
-            commonFormat = AVAudioCommonFormat.AVAudioPCMFormatFloat32,
+            commonFormat = AVAudioPCMFormatFloat32,
             sampleRate = sampleRate.toDouble(),
             channels = 1u,
             interleaved = false
