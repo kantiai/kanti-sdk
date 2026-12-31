@@ -100,7 +100,16 @@ jobs:
         run: |
           mkdir app && cp languages/dotnet/Kanti.Tts.Tests/Program.cs app/ && cd app
           sed '/ProjectReference/s/.*/    <PackageReference Include="Kanti.Net" Version="1.0.1" \/>/' ../languages/dotnet/Kanti.Tts.Tests/Kanti.Tts.Tests.csproj > app.csproj
-          echo '<configuration><packageSources><add key="local" value="../nupkg" /></packageSources></configuration>' > NuGet.config
+          # Kanti.Net is also on nuget.org. The test must take the file that was just packed.
+          cat > NuGet.config <<'X'
+          <configuration>
+            <packageSources><clear /><add key="local" value="../nupkg" /><add key="nuget.org" value="https://api.nuget.org/v3/index.json" /></packageSources>
+            <packageSourceMapping>
+              <packageSource key="local"><package pattern="Kanti.Net" /></packageSource>
+              <packageSource key="nuget.org"><package pattern="*" /></packageSource>
+            </packageSourceMapping>
+          </configuration>
+          X
           dotnet run -- ../languages/test/sentences.txt ../languages/test/expected.txt
           dotnet publish -c Release --self-contained -o out -p:AssemblyName=speak && ./out/speak ../languages/test/sentences.txt ../languages/test/expected.txt
   nuget-publish:
