@@ -34,5 +34,5 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with: { name: joomla-6, path: files }
-      - run: gh release create $GITHUB_REF_NAME files/out/*.zip --repo $GITHUB_REPOSITORY --title "Kanti Listen for Joomla" --notes "In Joomla open System, Install, Extensions and drop the zip file there. Then enable the plugin."
+      - run: gh release create $GITHUB_REF_NAME files/*.zip --repo $GITHUB_REPOSITORY --title "Kanti Listen for Joomla" --notes "In Joomla open System, Install, Extensions and drop the zip file there. Then enable the plugin."
         env: { GH_TOKEN: "${{ github.token }}" }

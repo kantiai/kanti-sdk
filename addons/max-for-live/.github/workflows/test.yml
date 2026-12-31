@@ -1,0 +1,30 @@
+name: Test
+on:
+  push: { paths-ignore: ["*.md", "*.png"] }
+  workflow_dispatch:
+jobs:
+  max:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: LABSN/sound-ci-helpers@v1
+      - run: node test/proof.js javascript/kanti.say.js
+      - name: The real Max 9 says three sentences
+        shell: pwsh
+        run: .\test\in_max.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: max, path: out }
+  release: # The files that the test above has just used.
+    if: github.ref_type == 'tag'
+    needs: max
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p "p/Kanti Voice" && cp -R package-info.json README.md LICENSE NOTICE CMUDICT-LICENSE patchers help javascript devices "p/Kanti Voice"
+          (cd p && zip -qr ../kanti-voice-max-package.zip "Kanti Voice"); cp "devices/Kanti Voice.amxd" Kanti-Voice.amxd
+          gh release create $GITHUB_REF_NAME kanti-voice-max-package.zip Kanti-Voice.amxd --title "Kanti Voice for Max ${GITHUB_REF_NAME#v}" --notes "Kanti-Voice.amxd is the instrument for Max for Live, in one file. The zip is the package for Max 9: unpack it into Documents/Max 9/Packages."
+        env: { GH_TOKEN: "${{ github.token }}" }

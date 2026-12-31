@@ -1,0 +1,28 @@
+name: Test
+on:
+  push: { paths-ignore: ["*.md", "*.png"] }
+  workflow_dispatch:
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix: { os: [windows-2025, macos-26] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" } # the Python inside TouchDesigner
+      - run: pip install -q numpy && python test/test.py
+  release: # The files that the tests above have just used.
+    if: github.ref_type == 'tag'
+    needs: test
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p p/kanti-voice-touchdesigner; cp -R kanti_td.py README.md LICENSE NOTICE CMUDICT-LICENSE p/kanti-voice-touchdesigner; mkdir p/kanti-voice-touchdesigner/native; cp -R native/darwin-* native/windows-* p/kanti-voice-touchdesigner/native
+          cd p; zip -qr ../kanti-voice-touchdesigner.zip .; cd ..
+          gh release create $GITHUB_REF_NAME kanti-voice-touchdesigner.zip --title "Kanti Voice for TouchDesigner ${GITHUB_REF_NAME#v}" --notes "Unpack it, then paste the line from the README into the Textport."
+        env: { GH_TOKEN: "${{ github.token }}" }

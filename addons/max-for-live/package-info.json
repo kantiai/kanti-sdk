@@ -1,0 +1,17 @@
+{
+  "name": "Kanti Voice",
+  "displayname": "Kanti Voice",
+  "version": "1.0.1",
+  "author": "Kanti AI",
+  "authors": ["Kanti AI"],
+  "description": "Send it words, get a voice as a signal. Text to speech inside Max, without the internet.",
+  "tags": ["speech", "voice", "text to speech", "audio", "accessibility"],
+  "website": "https://kantiai.com/?utm_source=max-package",
+  "max_version_min": "9.0.0",
+  "max_version_max": "none",
+  "os": {
+    "macintosh": { "min_version": "11.x", "platform": ["x64", "aarch64"] },
+    "windows": { "min_version": "10", "platform": ["x64"] }
+  },
+  "package_extra": { "reverse_domain": "com.kantiai", "copyright": "Copyright (c) 2026 Kanti AI" }
+}

@@ -29,14 +29,19 @@ if (-not $family) { throw 'not installed' }
 
 $key = New-Object -ComObject WScript.Shell
 if ($Silent) { # GitHub's ARM machine still shows the first questions of Windows.
-  foreach ($name in 'Next', 'Next', 'Next', 'Accept') {
+  foreach ($name in 'Next', 'Accept', 'Next', 'Accept', 'Next', 'Accept', 'Next', 'Accept') {
     $e = [Windows.Automation.AutomationElement]::RootElement.FindFirst('Descendants', (New-Object Windows.Automation.PropertyCondition ([Windows.Automation.AutomationElement]::NameProperty), $name))
     if ($e) { try { $e.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() } catch { "$name : $_" }; Start-Sleep 3 }
   }
+  Get-Process WWAHost, UserOOBEBroker, WebExperienceHostApp -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2
+  $key.SendKeys('{ESC}'); Get-Process msedge -ErrorAction SilentlyContinue | Stop-Process -Force; (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 2; Shot 'desktop'
 }
 Start-Process "shell:AppsFolder\$family!Reader"; Start-Sleep 4
 $app = Find ([Windows.Automation.AutomationElement]::RootElement) 'Kanti Reader' 'Children'
-Shot 'start'; $key.AppActivate('Kanti Reader') | Out-Null; Start-Sleep 1
+Add-Type -Namespace U -Name Mouse -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(int f, int x, int y, int d, int e);'
+if ($Silent) { Get-Process msedge -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 1 }
+$r = $app.Current.BoundingRectangle; [U.Mouse]::SetCursorPos($r.X + $r.Width / 2, $r.Y + $r.Height / 2) | Out-Null; [U.Mouse]::mouse_event(2, 0, 0, 0, 0); [U.Mouse]::mouse_event(4, 0, 0, 0, 0)
+Start-Sleep 1; Shot 'start'
 Set-Clipboard "Your parcel is next to the plant. The kettle has finished, and the tea is ready.`r`n`r`nMeet Dr. Lee at 5:30 pm. Bring the blue folder!`r`nThe last bus leaves at ten."
 $key.SendKeys('^v'); Start-Sleep 1
 if (-not $Silent) {

@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
@@ -7,7 +8,7 @@ import { KantiWasmEngine, KantiEmptyTextError, SAMPLE_RATE, DEFAULT_SEED } from 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "../../..");
 
-const wasmBytes = fs.readFileSync(path.join(repoRoot, "core/wasm/build/kanti.wasm"));
+const wasmBytes = fs.readFileSync(createRequire(import.meta.url)("../find.js"));
 const sentences = fs.readFileSync(path.join(repoRoot, "test/sentences.txt"), "utf8").trim().split(/\r?\n/);
 const expected = fs.readFileSync(path.join(repoRoot, "test/expected.txt"), "utf8").trim().split(/\r?\n/);
 

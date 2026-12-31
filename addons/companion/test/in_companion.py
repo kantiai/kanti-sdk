@@ -66,7 +66,7 @@ try:
             page.get_by_text("Regular button", exact=True).first.click()
             time.sleep(3)
             shot("button")
-            page.get_by_text("+ Add action").first.click()
+            page.mouse.click(1040, 369)
             page.keyboard.type("Say", delay=80)
             time.sleep(1.5)
             shot("actions")

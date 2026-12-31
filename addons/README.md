@@ -25,50 +25,84 @@ Build the shared WebAssembly and native runtimes. The first line needs LLVM Clan
 make -C core/native test
 ```
 
-## Included integrations
+## Add-ons
 
-### IDEs and Editors
-- [vscode/](vscode/README.md): VS Code, Cursor, and Windsurf extension (WebAssembly), [in the VS Code store](https://marketplace.visualstudio.com/items?itemName=kantiai.kanti-tts)
-- [jetbrains/](jetbrains/README.md): JetBrains plugin for IntelliJ IDEA, PyCharm, WebStorm, and Android Studio (Kotlin, Gradle, JNI)
-- [neovim/](neovim/README.md): Neovim (Lua) and Vim (Vimscript) plugin
-- [emacs/](emacs/README.md): Emacs Lisp package (`kanti-tts.el`)
-- [sublime/](sublime/README.md): Sublime Text plugin
-- [zed/](zed/README.md): Zed tasks integration
-- [xcode/](xcode/README.md): Xcode Behavior scripts for build and test announcements
-- [jupyter/](jupyter/README.md): Jupyter / IPython `%%say` magic and long-cell notifications
-- [shell/](shell/README.md): `kanti-notify` for tmux, zsh, bash, and PowerShell
+To use one, open its own repository: it has the download and the steps. Where a repository has tests, they run the real program on each change.
 
-### Coding Assistants
-- [coding-assistants/](coding-assistants/README.md): Hooks for Claude Code, OpenAI Codex CLI, and compatible agents
+### Editors
 
-### Creative Tools
-- [blender/](blender/README.md): Blender VSE text strip to voice and loudness lip-sync keyframes
-- [davinci-resolve/](davinci-resolve/README.md): DaVinci Resolve marker-to-voiceover script
-- [audacity/](audacity/README.md): Audacity `mod-script-pipe` generator
-- [reaper/](reaper/README.md): REAPER Lua ReaScript voiceover generator
-- [obs/](obs/README.md): OBS Studio Lua alert and chat reader
-- [max-for-live/](max-for-live/README.md): Ableton Max for Live Node for Max WebAssembly device
-- [processing/](processing/README.md): Processing Java/JNI library
-- [p5js/](p5js/README.md): p5.js WebAssembly library with `getLevel()` amplitude
-- [openframeworks/](openframeworks/README.md): openFrameworks `ofxKanti` C++ addon
-- [touchdesigner/](touchdesigner/README.md): TouchDesigner Script CHOP Python component
+| For | Get it | Source |
+|---|---|---|
+| VS Code, Cursor, Windsurf | [in the VS Code store](https://marketplace.visualstudio.com/items?itemName=kantiai.kanti-tts) | [vscode/](vscode/) |
+| IntelliJ IDEA, PyCharm, WebStorm, Android Studio | [kanti-tts-jetbrains](https://github.com/kantiai/kanti-tts-jetbrains) | [jetbrains/](jetbrains/) |
+| Neovim and Vim | [kanti-tts.nvim](https://github.com/kantiai/kanti-tts.nvim) | [neovim/](neovim/) |
+| Emacs | [kanti-tts.el](https://github.com/kantiai/kanti-tts.el) | [emacs/](emacs/) |
+| Sublime Text | [sublime-kanti-tts](https://github.com/kantiai/sublime-kanti-tts) | [sublime/](sublime/) |
+| Zed (tasks) | [here](zed/README.md) | [zed/](zed/) |
+| Xcode: hear when a build ends | [kanti-tts-xcode](https://github.com/kantiai/kanti-tts-xcode) | [xcode/](xcode/) |
+| JupyterLab: read a cell | [kanti-tts-jupyterlab](https://github.com/kantiai/kanti-tts-jupyterlab) | [jupyterlab/](jupyterlab/) |
+| Jupyter and IPython: `%%say` | [here](jupyter/README.md) | [jupyter/](jupyter/) |
+| zsh, bash, PowerShell: hear when a command ends | [kanti-notify](https://github.com/kantiai/kanti-notify) | [shell/](shell/) |
+| tmux: read the selection | [tmux-kanti](https://github.com/kantiai/tmux-kanti) | [shell/tmux/](shell/tmux/) |
+| Claude Code, Codex CLI | [here](coding-assistants/README.md) | [coding-assistants/](coding-assistants/) |
 
-### Everyday Apps
-- [browser-extension/](browser-extension/README.md): Chrome, Edge, and Firefox Manifest V3 extension
-- [obsidian/](obsidian/README.md): Obsidian plugin (Desktop and Mobile WebAssembly)
-- [raycast/](raycast/README.md): Raycast extension
-- [alfred/](alfred/README.md): Alfred workflow
-- [apple-shortcuts/](apple-shortcuts/README.md): Apple Shortcuts shell integration for macOS
-- [autohotkey/](autohotkey/README.md): AutoHotkey v2 Windows hotkey script
-- [stream-deck/](stream-deck/README.md): Elgato Stream Deck SDK v2 plugin
-- [n8n/](n8n/README.md): n8n community node (`n8n-nodes-kanti-tts`)
-- [node-red/](node-red/README.md): Node-RED node (`node-red-contrib-kanti-tts`)
-- [libreoffice/](libreoffice/README.md): LibreOffice `.oxt` UNO extension
-- [google-workspace/](google-workspace/README.md): Google Docs and Sheets sidebar add-on
-- [wordpress/](wordpress/README.md): WordPress Gutenberg "Listen to this post" block
-- [anki/](anki/README.md): Anki `.ankiaddon` card audio generator
-- [calibre/](calibre/README.md): Calibre ebook-to-WAV plugin
+### Creative tools
+
+| For | Get it | Source |
+|---|---|---|
+| Blender: text strips to voice | [kanti-tts-blender](https://github.com/kantiai/kanti-tts-blender) | [blender/](blender/) |
+| DaVinci Resolve: markers or subtitles to voice | [kanti-voice-resolve](https://github.com/kantiai/kanti-voice-resolve) | [davinci-resolve/](davinci-resolve/) |
+| Audacity | [kanti-tts-apps](https://github.com/kantiai/kanti-tts-apps) | [audacity/](audacity/) |
+| REAPER, through ReaPack | [kanti-tts-reaper](https://github.com/kantiai/kanti-tts-reaper) | [reaper/](reaper/) |
+| OBS Studio | [kanti-tts-apps](https://github.com/kantiai/kanti-tts-apps) | [obs/](obs/) |
+| Max and Max for Live | [kanti-voice-max](https://github.com/kantiai/kanti-voice-max) | [max-for-live/](max-for-live/) |
+| TouchDesigner | [kanti-voice-touchdesigner](https://github.com/kantiai/kanti-voice-touchdesigner) | [touchdesigner/](touchdesigner/) |
+| Processing | [kanti-tts-processing](https://github.com/kantiai/kanti-tts-processing) | [processing/](processing/) |
+| p5.js | [p5.kanti](https://github.com/kantiai/p5.kanti) | [p5js/](p5js/) |
+| openFrameworks | [ofxKanti](https://github.com/kantiai/ofxKanti) | [openframeworks/](openframeworks/) |
+
+### Buttons and launchers
+
+| For | Get it | Source |
+|---|---|---|
+| Elgato Stream Deck | [kanti-voice-stream-deck](https://github.com/kantiai/kanti-voice-stream-deck) | [stream-deck/](stream-deck/) |
+| Touch Portal | [kanti-voice-touch-portal](https://github.com/kantiai/kanti-voice-touch-portal) | [touch-portal/](touch-portal/) |
+| Bitfocus Companion | [companion-module-kantiai-voice](https://github.com/kantiai/companion-module-kantiai-voice) | [companion/](companion/) |
+| Raycast | [raycast-read-aloud](https://github.com/kantiai/raycast-read-aloud) | [raycast/](raycast/) |
+| Alfred | [alfred-kanti-tts](https://github.com/kantiai/alfred-kanti-tts) | [alfred/](alfred/) |
+| Flow Launcher | [Flow.Launcher.Plugin.KantiVoice](https://github.com/kantiai/Flow.Launcher.Plugin.KantiVoice) | [flow-launcher/](flow-launcher/) |
+| Apple Shortcuts | [here](apple-shortcuts/README.md) | [apple-shortcuts/](apple-shortcuts/) |
+| AutoHotkey | [kanti-tts-apps](https://github.com/kantiai/kanti-tts-apps) | [autohotkey/](autohotkey/) |
+
+### Reading
+
+| For | Get it | Source |
+|---|---|---|
+| Firefox and Chrome | [kanti-tts-browser](https://github.com/kantiai/kanti-tts-browser) | [browser-extension/](browser-extension/) |
+| Obsidian | [obsidian-kanti-tts](https://github.com/kantiai/obsidian-kanti-tts) | [obsidian/](obsidian/) |
+| Kanti Reader for Windows | [kanti-reader-windows](https://github.com/kantiai/kanti-reader-windows) | [windows-reader/](windows-reader/) |
+| KDE Plasma 6 | [kanti-plasma-listen](https://github.com/kantiai/kanti-plasma-listen) | [plasma/](plasma/) |
+| LibreOffice | [kanti-tts-apps](https://github.com/kantiai/kanti-tts-apps) | [libreoffice/](libreoffice/) |
+| Google Docs and Sheets | [here](google-workspace/README.md) | [google-workspace/](google-workspace/) |
+| calibre: books to audio | [kanti-tts-apps](https://github.com/kantiai/kanti-tts-apps) | [calibre/](calibre/) |
+| Anki | [kanti-tts-anki](https://github.com/kantiai/kanti-tts-anki) | [anki/](anki/) |
+
+### Websites
+
+| For | Get it | Source |
+|---|---|---|
+| WordPress | [kanti-listen-block](https://github.com/kantiai/kanti-listen-block) | [wordpress/](wordpress/) |
+| Drupal | [kanti_listen](https://github.com/kantiai/kanti_listen) | [listen/drupal/](listen/drupal/) |
+| Joomla | [joomla-kanti-listen](https://github.com/kantiai/joomla-kanti-listen) | [listen/joomla/](listen/joomla/) |
+| Moodle | [moodle-block_kantilisten](https://github.com/kantiai/moodle-block_kantilisten) | [listen/moodle/](listen/moodle/) |
+
+### Automation
+
+| For | Get it | Source |
+|---|---|---|
+| n8n | [here](n8n/README.md) | [n8n/](n8n/) |
+| Node-RED | [here](node-red/README.md) | [node-red/](node-red/) |
 
 ## Licence
 
-Apache-2.0. Every package ships `LICENSE`, `NOTICE`, and `CMUDICT-LICENSE`.
+Apache-2.0. Every package ships `LICENSE`, `NOTICE`, and `CMUDICT-LICENSE`. The parts for Blender, Drupal, Joomla and Moodle are GPL, as those projects ask; the voice inside them stays Apache-2.0.

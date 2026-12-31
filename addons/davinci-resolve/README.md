@@ -1,37 +1,42 @@
-# Kanti Tiny for DaVinci Resolve
+# A voiceover from your markers
 
-This script reads the markers on your DaVinci Resolve timeline, makes a 24 kHz WAV voiceover clip for each one, and places the clips in the Media Pool and on the active timeline.
+Write a sentence in a blue marker. Run one script. DaVinci Resolve gets a voice on its own audio track, at exactly that frame. It works without the internet, an account or a key.
+
+![Kanti Voice for DaVinci Resolve](preview.png)
 
 ## Install
 
-Build `libkanti`:
+**Mac**, in Terminal:
 
 ```sh
-git clone https://github.com/kantiai/kanti-sdk
-cd kanti-sdk/addons
-make -C core/native lib
+cd ~/"Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility" && curl -sL https://github.com/kantiai/kanti-voice-resolve/releases/latest/download/kanti-voice-resolve.zip | tar -x
 ```
 
-Copy `davinci-resolve/KantiTinyVoice.py` and the library from `core/native/build/` into DaVinci Resolve's scripts folder:
+**Windows**, in PowerShell:
 
-- macOS: `~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/`
-- Windows: `%APPDATA%\Blackmagic Design\DaVinci Resolve\Support\Fusion\Scripts\Utility\`
-- Linux: `~/.local/share/DaVinciResolve/Fusion/Scripts/Utility/`
-
-## Example
-
-```python
-from KantiTinyVoice import KantiResolveEngine, generate_marker_voiceovers
-engine = KantiResolveEngine()
-engine.say_wav_file("Cut to the wide angle on frame 120.", "cue_120.wav")
+```powershell
+cd "$env:APPDATA\Blackmagic Design\DaVinci Resolve\Support\Fusion\Scripts\Utility"; curl.exe -sLo k.zip https://github.com/kantiai/kanti-voice-resolve/releases/latest/download/kanti-voice-resolve.zip; tar -xf k.zip; del k.zip
 ```
 
-## Build from source
+**Linux**: unpack [kanti-voice-resolve.zip](https://github.com/kantiai/kanti-voice-resolve/releases/latest/download/kanti-voice-resolve.zip) into `~/.local/share/DaVinciResolve/Fusion/Scripts/Utility`.
 
-```sh
-make -C core/native lib && python3 davinci-resolve/test/proof.py
-```
+It is a Lua script, and Resolve brings its own Lua, so you do not need Python.
 
-## Licence
+## Use
 
-Apache-2.0. Includes `NOTICE` and `CMUDICT-LICENSE`.
+1. Press `M` twice on the timeline. Keep the marker blue and write your sentence in its note.
+2. Choose Workspace > Scripts > Kanti Voice.
+3. Play. Each sentence starts at its marker, on the track "Kanti Voice".
+
+Changed a sentence? Run it again: the track is made new.
+
+**Have subtitles?** If there is no blue marker, the script speaks the first subtitle track, each line at its own time.
+
+The WAV files stay in `Movies/Kanti Voice` (Windows and Linux: `Videos/Kanti Voice`).
+
+## Good to know
+
+- The voice is Kanti Tiny: English, 24 kHz. Hear it at [kantiai.com](https://kantiai.com/?utm_source=davinci-resolve).
+- Each change is tested on Mac, Windows and Linux with LuaJIT, the Lua inside Resolve: [the tests](https://github.com/kantiai/kanti-voice-resolve/actions). The tests use a stand-in for Resolve itself.
+
+Apache-2.0. The licence files are in this folder.

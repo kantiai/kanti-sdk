@@ -9,10 +9,10 @@ kpackagetool6 -t Plasma/Applet -i package; kpackagetool6 -t Plasma/Applet -s com
 pacman -Q plasma-workspace
 plasmawindowed com.kantiai.listen > out/viewer.log 2>&1 & sleep 10
 import -window root out/1-start.png
-W=$(xdotool search --name "Listen" | tail -1); xdotool getwindowgeometry $W
+W=$(xdotool search --name "Listen" | tail -1); xdotool windowmove $W 400 300; xdotool getwindowgeometry $W # in the middle, so that its own tooltip does not cover it
 parec --latency-msec=30 -d out.monitor --raw --format=s16le --rate=24000 --channels=1 > a.raw & R=$!
 printf 'Your parcel is next to the plant. The kettle has finished.' | xclip -i -selection primary; sleep 1
-xdotool mousemove 50 50; sleep 1; xdotool click 1; sleep 1.5; import -window root out/2-reading.png; sleep 5; import -window root out/3-done.png
+xdotool mousemove 480 380; sleep 1; xdotool click 1; sleep 1.5; import -window root out/2-reading.png; sleep 5; import -window root out/3-done.png
 xdotool click 1; sleep 1; xdotool click 1; sleep 3 # stopped after a second
 xdotool mousedown 1; sleep 1.5; xdotool mouseup 1; sleep 2; import -window root out/4-box.png
 kill $R; cat out/viewer.log; python3 test/heard.py a.raw 2

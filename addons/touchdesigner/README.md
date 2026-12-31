@@ -1,34 +1,37 @@
-# Kanti Tiny for TouchDesigner
+# Your installation can speak
 
-This Python Script CHOP component makes 24 kHz mono voice channels on a background thread, so TouchDesigner's frame cook does not wait for the speech.
+One component for TouchDesigner: send it a sentence and the voice comes out as a CHOP, live, while your frames keep running. It works without the internet, an account or a key.
+
+![Kanti Voice for TouchDesigner](preview.png)
 
 ## Install
 
-Build `libkanti`:
-
-```sh
-git clone https://github.com/kantiai/kanti-sdk
-cd kanti-sdk/addons
-make -C core/native lib
-```
-
-Place `touchdesigner/kanti_td.py` and the library from `core/native/build/` next to your `.toe` project.
-
-## Example
+1. Download [kanti-voice-touchdesigner.zip](https://github.com/kantiai/kanti-voice-touchdesigner/releases/latest/download/kanti-voice-touchdesigner.zip) and unpack it next to your project.
+2. In TouchDesigner open Dialogs > Textport and paste this line, with your own path:
 
 ```python
-from kanti_td import KantiTouchDesigner
-td_kanti = KantiTouchDesigner()
-samples = td_kanti.say_floats("Projection cue one.")
-# Inside Script CHOP onCook(scriptOp): td_kanti.fill_script_chop(scriptOp, samples)
+import runpy; runpy.run_path(r"C:/shows/kanti-voice-touchdesigner/kanti_td.py")
 ```
 
-## Build from source
+It builds the component `/project1/kanti` and says "Kanti is ready."
 
-```sh
-make -C core/native lib && python3 touchdesigner/test/proof.py
+## Use
+
+From any script, button or sensor:
+
+```python
+op.Kanti.Say("Doors open in five minutes. Please find your seat.")
+op.Kanti.Stop()
+op.Kanti.Line        # the sentence that is heard now, for subtitles
 ```
 
-## Licence
+- The voice leaves the component as a 24 kHz channel, `voice`, ready for an Audio Spectrum CHOP or your own visuals.
+- The speakers are inside the component. Delete `speakers` if you send the sound elsewhere.
+- The sound is made on its own thread, so a long text does not stop your frames.
 
-Apache-2.0. Includes `NOTICE` and `CMUDICT-LICENSE`.
+## Good to know
+
+- The voice is Kanti Tiny: English, small. Hear it at [kantiai.com](https://kantiai.com/?utm_source=touchdesigner).
+- Each change is tested on Mac and Windows with the Python version of TouchDesigner, outside TouchDesigner itself: [the tests](https://github.com/kantiai/kanti-voice-touchdesigner/actions).
+
+Apache-2.0. The licence files are in this folder.

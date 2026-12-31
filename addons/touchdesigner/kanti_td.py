@@ -1,104 +1,151 @@
-"""Kanti Tiny Script CHOP and WAV generator for TouchDesigner.
+"""Kanti Voice for TouchDesigner. SPDX-License-Identifier: Apache-2.0
 
-Synthesizes English speech offline on a background thread so TouchDesigner's 60 fps cook never drops frames.
-Use in a Script CHOP (`onCook`) or call `speak_to_chop` / `say_wav_file` from a Text DAT.
+In the Textport:   import runpy; runpy.run_path(r"PATH/kanti_td.py")
+builds the component /project1/kanti. After that, from anywhere:   op.Kanti.Say("Doors open in five minutes.")
 """
 import ctypes
 import os
 import platform
+import queue
+import re
 import threading
 
-SAMPLE_RATE = 24000
-DEFAULT_SEED = 0x5EED1234
+import numpy as np
+
+RATE, SEED = 24000, 0x5EED1234
 
 
-class KantiEmptyTextError(ValueError):
-    pass
+def library():
+    machine = platform.machine().lower()
+    arm = machine in ("arm64", "aarch64")
+    folder, name = {
+        "Darwin": ("darwin-arm64" if arm else "darwin-x86_64", "libkanti.dylib"),
+        "Windows": ("windows-x86_64", "kanti.dll"),
+    }.get(platform.system(), ("linux-aarch64" if arm else "linux-x86_64", "libkanti.so"))
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), "native", folder, name)
 
 
-def _platform_tag():
-    sys_name = platform.system()
-    mach = platform.machine().lower()
-    if sys_name == "Darwin":
-        arch = "arm64" if mach in ("arm64", "aarch64") else "x86_64"
-        return f"darwin-{arch}", "libkanti.dylib"
-    if sys_name == "Windows":
-        return "windows-x86_64", "kanti.dll"
-    arch = "aarch64" if mach in ("arm64", "aarch64") else "x86_64"
-    return f"linux-{arch}", "libkanti.so"
+def sentences(text):
+    parts = re.split(r"(?<=[.!?])(?<!\bDr\.)(?<!\bMr\.)(?<!\bMs\.)(?<!\bSt\.)(?<!\bMrs\.)(?<!\bProf\.)(?<!\bvs\.)\s+(?=[\"'(]*[A-Z0-9])", text)
+    return [s for s in (" ".join(p.split()) for p in parts) if re.search(r"\w", s)]
 
 
-def find_library(explicit_path=None):
-    if explicit_path and os.path.isfile(explicit_path):
-        return explicit_path
-    env_path = os.environ.get("KANTI_LIB_PATH")
-    if env_path and os.path.isfile(env_path):
-        return env_path
-    tag, name = _platform_tag()
-    here = os.path.dirname(os.path.abspath(__file__))
-    for cand in (
-        os.path.join(here, "native", tag, name),
-        os.path.join(here, name),
-        os.path.join(here, "..", "core", "native", "build", "cross", tag, name),
-        os.path.join(here, "..", "core", "native", "build", name),
-    ):
-        if os.path.isfile(cand):
-            return cand
-    raise RuntimeError(f"Could not locate {tag}/{name}")
+class Voice:
+    """Makes the sound on its own thread, one sentence at a time, so that no frame waits for it."""
+
+    def __init__(self):
+        self.lib = ctypes.CDLL(library())
+        self.lib.kanti_say_pcm.argtypes = [ctypes.c_char_p, ctypes.c_uint32, ctypes.POINTER(ctypes.POINTER(ctypes.c_int16))]
+        self.lib.kanti_free.argtypes = [ctypes.c_void_p]
+        self.lib.kanti_init()
+        self.lock = threading.Lock()
+        self.jobs = queue.Queue()
+        self.turn = 0
+        self.ready = []  # sound that has not been played yet
+        self.line = ""
+        threading.Thread(target=self._work, daemon=True).start()
+
+    def pcm(self, text):
+        out = ctypes.POINTER(ctypes.c_int16)()
+        n = self.lib.kanti_say_pcm(text.encode(), SEED, ctypes.byref(out))
+        if n <= 0:
+            raise ValueError("nothing to say")
+        try:
+            return np.ctypeslib.as_array(out, (n,)).copy()
+        finally:
+            self.lib.kanti_free(out)
+
+    def _work(self):
+        while True:
+            turn, text = self.jobs.get()
+            if turn != self.turn:
+                continue
+            sound = self.pcm(text).astype(np.float32) / 32768
+            with self.lock:
+                if turn == self.turn:
+                    self.ready.append([text, sound])
+
+    def say(self, text):
+        self.stop()
+        for s in sentences(str(text)):
+            self.jobs.put((self.turn, s))
+
+    def stop(self):
+        with self.lock:
+            self.turn += 1
+            self.ready.clear()
+            self.line = ""
+
+    def take(self, n):
+        """The next n samples. Silence when there is nothing to say."""
+        block = np.zeros(n, np.float32)
+        at = 0
+        with self.lock:
+            while at < n and self.ready:
+                text, sound = self.ready[0]
+                self.line = text
+                part = sound[: n - at]
+                block[at : at + len(part)] = part
+                at += len(part)
+                if len(part) == len(sound):
+                    self.ready.pop(0)
+                else:
+                    self.ready[0][1] = sound[len(part) :]
+            if not at:
+                self.line = ""
+        return block
 
 
-class KantiTouchDesigner:
-    sample_rate = SAMPLE_RATE
-    default_seed = DEFAULT_SEED
+EXTENSION = '''
+import importlib.util
+spec = importlib.util.spec_from_file_location("kanti_td", {path!r})
+kanti_td = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(kanti_td)
 
-    def __init__(self, lib_path=None):
-        self._lib = ctypes.CDLL(find_library(lib_path))
-        self._lib.kanti_init.argtypes = []
-        self._lib.kanti_say_pcm.argtypes = [ctypes.c_char_p, ctypes.c_uint32, ctypes.POINTER(ctypes.POINTER(ctypes.c_int16))]
-        self._lib.kanti_say_pcm.restype = ctypes.c_int
-        self._lib.kanti_say_wav_file.argtypes = [ctypes.c_char_p, ctypes.c_uint32, ctypes.c_char_p]
-        self._lib.kanti_say_wav_file.restype = ctypes.c_int
-        self._lib.kanti_free.argtypes = [ctypes.c_void_p]
-        self._lock = threading.Lock()
-        self._latest_floats = []
-        self._lib.kanti_init()
+class KantiExt:
+    def __init__(self, ownerComp):
+        self.Voice = kanti_td.Voice()
+    def Say(self, text): self.Voice.say(text)
+    def Stop(self): self.Voice.stop()
+    @property
+    def Line(self): return self.Voice.line
+'''
+CHOP = '''
+def onCook(scriptOp):
+    scriptOp.clear()
+    scriptOp.isTimeSlice = True
+    scriptOp.rate = {rate}
+    sound = parent().Voice.take(scriptOp.numSamples)
+    scriptOp.copyNumpyArray(sound.reshape(1, -1), baseName="voice")
+'''
 
-    def say(self, text, seed=DEFAULT_SEED):
-        if not isinstance(text, str) or not text.strip():
-            raise KantiEmptyTextError("Text to speak must not be empty.")
-        ptr = ctypes.POINTER(ctypes.c_int16)()
-        with self._lock:
-            n = self._lib.kanti_say_pcm(text.encode("utf-8"), ctypes.c_uint32(seed), ctypes.byref(ptr))
-            if n == -2:
-                raise KantiEmptyTextError("Text to speak must not be empty.")
-            if n <= 0 or not ptr:
-                raise RuntimeError(f"Synthesis failed ({n})")
-            try:
-                return [ptr[i] for i in range(n)]
-            finally:
-                self._lib.kanti_free(ptr)
 
-    def say_floats(self, text, seed=DEFAULT_SEED):
-        return [s / 32768.0 for s in self.say(text, seed=seed)]
+def build(where):
+    """Makes the component: Say and Stop, a CHOP with the voice, and the speakers."""
+    old = where.op("kanti")
+    if old:
+        old.destroy()
+    comp = where.create("baseCOMP", "kanti")
+    code = comp.create("textDAT", "KantiExt")
+    code.text = EXTENSION.format(path=os.path.abspath(__file__))
+    names = ("ext0object", "ext0promote") if hasattr(comp.par, "ext0object") else ("extension1", "promoteextension1")
+    setattr(comp.par, names[0], "op('./KantiExt').module.KantiExt(me)")
+    setattr(comp.par, names[1], True)
+    comp.par.opshortcut = "Kanti"
+    comp.par.reinitextensions.pulse()
+    calls = comp.create("textDAT", "callbacks")
+    calls.text = CHOP.format(rate=RATE)
+    voice = comp.create("scriptCHOP", "voice")
+    voice.par.callbacks = calls
+    out = comp.create("outCHOP", "out1")
+    out.inputConnectors[0].connect(voice)
+    speakers = comp.create("audiodeviceoutCHOP", "speakers")
+    speakers.inputConnectors[0].connect(voice)
+    return comp
 
-    def speak_async(self, text, on_ready=None, seed=DEFAULT_SEED):
-        if not isinstance(text, str) or not text.strip():
-            raise KantiEmptyTextError("Text to speak must not be empty.")
-        def _job():
-            floats = self.say_floats(text, seed=seed)
-            self._latest_floats = floats
-            if on_ready:
-                on_ready(floats)
-        t = threading.Thread(target=_job, daemon=True)
-        t.start()
-        return t
 
-    def fill_script_chop(self, script_op, samples=None):
-        """Populate a TouchDesigner Script CHOP with a 24 kHz mono 'kanti' audio channel."""
-        vals = samples if samples is not None else self._latest_floats
-        script_op.clear()
-        script_op.rate = SAMPLE_RATE
-        script_op.numSamples = len(vals)
-        ch = script_op.appendChan("kanti")
-        ch.vals = vals
-        return ch
+if __name__ != "kanti_td":  # Run from the Textport, not loaded by the component.
+    import td
+
+    build(td.op("/project1") or td.root)
+    td.op.Kanti.Say("Kanti is ready.")

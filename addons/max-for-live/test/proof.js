@@ -1,35 +1,16 @@
-"use strict";
-const fs = require("node:fs");
-const path = require("node:path");
-const assert = require("node:assert/strict");
-const { KantiM4LEngine, KantiEmptyTextError, SAMPLE_RATE, DEFAULT_SEED } = require("../kanti-m4l");
-
-const repoRoot = path.resolve(__dirname, "../..");
-const patcher = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "kanti-tiny.maxpat"), "utf8"));
-assert.ok(patcher.patcher && Array.isArray(patcher.patcher.boxes));
-
-const engine = new KantiM4LEngine();
-assert.equal(engine.sampleRate, SAMPLE_RATE);
-assert.equal(engine.defaultSeed, DEFAULT_SEED);
-assert.throws(() => engine.say("  "), KantiEmptyTextError);
-
-const sentences = fs.readFileSync(path.join(repoRoot, "test/sentences.txt"), "utf8").trim().split(/\r?\n/);
-const expected = fs.readFileSync(path.join(repoRoot, "test/expected.txt"), "utf8").trim().split(/\r?\n/);
-
-function fnv1a(pcm) {
+"use strict"; // The script of the package, outside Max: 50 sentences, sample for sample.
+const fs = require("node:fs"), path = require("node:path"), assert = require("node:assert/strict"), vm = require("node:vm");
+const [file, here] = [process.argv[2], __dirname];
+const words = d => ["sentences", "expected"].map(n => fs.readFileSync(path.join(d, n + ".txt"), "utf8").trim().split(/\r?\n/));
+const [sentences, expected] = words(fs.existsSync(path.join(here, "sentences.txt")) ? here : path.join(here, "../../test"));
+const box = { module: { exports: {} }, WebAssembly, unescape, encodeURIComponent };
+vm.runInNewContext(fs.readFileSync(file, "utf8"), box);
+const kanti = box.module.exports;
+sentences.forEach((s, i) => {
   let sum = 2166136261 >>> 0;
-  for (let i = 0; i < pcm.length; i++) {
-    const v = pcm[i] & 0xffff;
-    sum = Math.imul(sum ^ (v & 255), 16777619) >>> 0;
-    sum = Math.imul(sum ^ (v >> 8), 16777619) >>> 0;
-  }
-  return sum;
-}
-
-for (let i = 0; i < sentences.length; i++) {
-  const pcm = engine.say(sentences[i]);
-  const got = `${i + 1} ${pcm.length} ${fnv1a(pcm)}`;
-  assert.equal(got, expected[i], `Sentence ${i + 1} mismatch: ${got} != ${expected[i]}`);
-}
-
-console.log("PASS max-for-live: 50 of 50 sentences match, sample for sample");
+  const pcm = kanti.pcm(s);
+  for (const v of pcm) for (const b of [v & 255, (v >> 8) & 255]) sum = Math.imul(sum ^ b, 16777619) >>> 0;
+  assert.equal(`${i + 1} ${pcm.length} ${sum}`, expected[i]);
+});
+assert.equal(JSON.stringify(kanti.sentences("Ask Dr. Lee.  It is 7:30 PM. Go!")), '["Ask Dr. Lee.","It is 7:30 PM.","Go!"]');
+console.log("PASS max: 50 of 50 sentences match, sample for sample");

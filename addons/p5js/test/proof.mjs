@@ -6,7 +6,7 @@ import { P5Kanti, KantiEmptyTextError, SAMPLE_RATE, DEFAULT_SEED } from "../p5.k
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "../..");
-const wasmBytes = fs.readFileSync(path.join(repoRoot, "core/wasm/build/kanti.wasm"));
+const wasmBytes = fs.readFileSync(path.join(repoRoot, "p5js/wasm/kanti.wasm"));
 const kanti = await P5Kanti.load(wasmBytes);
 
 assert.equal(kanti.sampleRate, SAMPLE_RATE);
