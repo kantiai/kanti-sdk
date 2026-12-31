@@ -1,0 +1,52 @@
+{
+  "name": "kanti-tts-angular",
+  "version": "1.0.0",
+  "description": "Read aloud in Angular with one component or one function with signals. The voice runs in the browser: no server, no API key, no cost per word.",
+  "keywords": [
+    "angular",
+    "ng",
+    "angular-component",
+    "signals",
+    "read-aloud",
+    "listen-button",
+    "tts",
+    "text-to-speech",
+    "speech",
+    "speech-synthesis",
+    "voice",
+    "offline",
+    "accessibility",
+    "a11y",
+    "wasm",
+    "kanti"
+  ],
+  "homepage": "https://kantiai.com/?utm_source=npm_angular&utm_medium=listing",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kantiai/kanti-sdk.git",
+    "directory": "angular"
+  },
+  "bugs": "https://github.com/kantiai/kanti-sdk/issues",
+  "author": "Kanti AI (https://kantiai.com)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "ng-packagr -p ng-package.json"
+  },
+  "sideEffects": false,
+  "peerDependencies": {
+    "@angular/core": ">=20.0.0"
+  },
+  "dependencies": {
+    "kanti-tts-player": "^1.0.0",
+    "tslib": "^2.8.0"
+  },
+  "devDependencies": {
+    "@angular/compiler": "^20.3.0",
+    "@angular/compiler-cli": "^20.3.0",
+    "@angular/core": "^20.3.0",
+    "ng-packagr": "^20.3.0",
+    "rxjs": "^7.8.0",
+    "typescript": "~5.9.0"
+  }
+}
