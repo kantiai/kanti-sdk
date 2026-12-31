@@ -14,6 +14,8 @@ fn main() {
         .flag("-fno-strict-aliasing")
         .flag("-fno-fast-math")
         .flag("-ffp-contract=off")
+        // GCC for bare Arm makes small enums one byte. Rust reads the status as a C int.
+        .flag("-fno-short-enums")
         .warnings(false);
     if env::var_os("CARGO_FEATURE_COMPACT").is_some() {
         c.define("KANTI_COMPACT", None);
