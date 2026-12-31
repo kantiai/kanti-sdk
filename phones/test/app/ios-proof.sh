@@ -9,11 +9,14 @@ xcrun simctl install "$device" "$1"
 log="$(mktemp)"
 xcrun simctl spawn "$device" log stream --style compact --predicate 'eventMessage CONTAINS "KANTI"' >"$log" 2>&1 &
 sleep 5
-xcrun simctl launch --stdout="$log.out" --stderr="$log.err" "$device" "$2"
-for _ in $(seq 60); do
+# A terminal of its own, because Capacitor prints to stdout and a plain file would get the lines late or never.
+xcrun simctl launch --console-pty "$device" "$2" >"$log.out" 2>&1 </dev/null &
+trap 'kill $(jobs -p) 2>/dev/null' EXIT
+line=""
+for _ in $(seq 120); do
   sleep 5
-  line="$(cat "$log" "$log.out" "$log.err" 2>/dev/null | grep -o 'KANTI-PROOF.*' | tail -1 || true)"
+  line="$(cat "$log" "$log.out" 2>/dev/null | grep -o 'KANTI-PROOF.*' | tail -1 || true)"
   [[ -n "$line" ]] && break
 done
-cat "$log" "$log.out" "$log.err" | grep KANTI | tail -40 || true
+cat "$log" "$log.out" | grep KANTI | tail -40 || tail -40 "$log.out"
 [[ "$line" == "KANTI-PROOF 50 of 50"* ]]

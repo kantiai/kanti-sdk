@@ -16,7 +16,7 @@ jobs:
         with: {nix_path: 'nixpkgs=channel:nixos-unstable'}
       - name: nixpkgs package file
         run: |
-          nix-build -L -E 'with import <nixpkgs> {}; callPackage ./languages/packaging/nixpkgs/package.nix {}'
+          nix-build -E 'with import <nixpkgs> {}; callPackage ./languages/packaging/nixpkgs/package.nix {}'
           ./result/bin/kanti 'Hello from Nix.' hello.wav && ls -l hello.wav
           nix run nixpkgs#nixfmt -- --check languages/packaging/nixpkgs/package.nix
       - name: Flake
