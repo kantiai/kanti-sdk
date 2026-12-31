@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<package schemaVersion="1.7.36" xmlns:xs="http://www.w3.org/2001/XMLSchema-instance" xs:noNamespaceSchemaLocation="https://raw.githubusercontent.com/Open-CMSIS-Pack/Open-CMSIS-Pack-Spec/v1.7.36/schema/PACK.xsd">
+  <vendor>KantiAI</vendor>
+  <name>Kanti_TTS</name>
+  <description overview="README.md">Text to speech on the chip: a small English voice, engine included, no network</description>
+  <url>https://github.com/kantiai/kanti-tts-stm32/releases/latest/download/</url>
+  <supportContact>https://github.com/kantiai/kanti-tts-stm32/issues</supportContact>
+  <license>LICENSE</license>
+  <repository type="git">https://github.com/kantiai/kanti-tts-stm32.git</repository>
+  <releases>
+    <release version="1.0.1" date="2026-12-31" tag="v1.0.1" url="https://github.com/kantiai/kanti-tts-stm32/releases/download/v1.0.1/KantiAI.Kanti_TTS.1.0.1.pack">First pack</release>
+  </releases>
+  <keywords>
+    <keyword>text to speech</keyword>
+    <keyword>TTS</keyword>
+    <keyword>speech synthesis</keyword>
+    <keyword>voice</keyword>
+    <keyword>STM32</keyword>
+  </keywords>
+  <conditions>
+    <condition id="Large Cortex-M">
+      <description>Cortex-M4 or newer with at least 300 KB of RAM</description>
+      <accept Dcore="Cortex-M4"/>
+      <accept Dcore="Cortex-M7"/>
+      <accept Dcore="Cortex-M33"/>
+      <accept Dcore="Cortex-M55"/>
+      <accept Dcore="Cortex-M85"/>
+    </condition>
+  </conditions>
+  <components>
+    <component Cclass="Machine Learning" Cgroup="Text to Speech" Csub="Kanti Tiny" Cversion="1.0.1" condition="Large Cortex-M">
+      <description>English voice, 24 kHz mono 16-bit</description>
+      <RTE_Components_h>#define RTE_ML_KANTI_TTS</RTE_Components_h>
+      <files>
+        <file category="doc" name="README.md"/>
+        <file category="include" name="src/"/>
+        <file category="header" name="src/kanti.h"/>
+        <file category="source" name="src/kanti.c"/>
+        <file category="source" name="src/voice.c"/>
+        <file category="source" name="src/engine/g2p.c"/>
+        <file category="source" attr="template" select="Speak over a UART with the STM32 HAL" name="example/hello.c"/>
+      </files>
+    </component>
+  </components>
+</package>

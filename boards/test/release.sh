@@ -13,7 +13,7 @@ for pkg in kanti-tts-embedded-sys kanti-tts-embedded; do
   for file in LICENSE NOTICE CMUDICT-LICENSE; do cmp "$file" "dist/rust/$pkg/$file"; done
 done
 test/run.sh
-for pkg in esp-idf platformio pico teensy stm32 zephyr micropython esphome mbed nuttx riot; do
+for pkg in esp-idf platformio pico teensy stm32 zephyr micropython esphome mbed riot; do
   echo "Checking $pkg"
   diff -qr arduino/KantiTTS/src "dist/$pkg/src"
   case "$pkg" in

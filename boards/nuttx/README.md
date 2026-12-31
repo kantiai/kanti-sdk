@@ -1,20 +1,40 @@
-# Kanti Tiny for NuttX
+# Kanti TTS for Apache NuttX
 
-Run `engine/package.sh nuttx`. Copy dist/nuttx to apps/examples/kanti.
-Enable CONFIG_EXAMPLES_KANTI and a writable filesystem. Use a target with 270 KB free
-for static data and a 12 KiB task stack. Run `kanti /mnt/hello.pcm` from NSH.
+**`say` for NuttX.** Text to speech (TTS) on the board itself: the engine and a small English voice are in the library. No network and no files.
+
+[![Type a sentence and hear it made in your browser](https://raw.githubusercontent.com/kantiai/kanti-tts/main/assets/card.png)](https://kantiai.com/?utm_source=nuttx&utm_medium=listing)
+
+Copy this folder into your NuttX apps tree and turn it on:
+
+```sh
+git clone https://github.com/kantiai/kanti-sdk
+cp -R kanti-sdk/boards/nuttx apps/audioutils/kantitts
+cd nuttx
+kconfig-tweak --enable CONFIG_AUDIOUTILS_KANTITTS
+make olddefconfig
+make
+```
+
+In NSH:
+
+```
+nsh> say /mnt/hello.wav "The kettle is ready."
+33792 samples
+```
+
+Play the file with `nxplayer`, or call the voice from your own program:
 
 ```c
 #include "kanti.h"
+
 static int16_t pcm[48000];
-int announce(void) {
-    return kanti_say("Hello.", KANTI_SEED, pcm, 48000).status;
+
+int announce(void)
+{
+  return kanti_say("Hello.", KANTI_SEED, pcm, 48000).status;
 }
 ```
 
-| Example | NUCLEO-H743ZI2 | Connect to |
-|---|---|---|
-| NSH PCM writer | ST-LINK USB | Computer serial console |
+It needs about 340 KB of flash, 270 KB of RAM and a 12 KB stack for the task that calls it.
 
-Build the archive in dist/nuttx with `make -j1 CC=arm-none-eabi-gcc AR=arm-none-eabi-ar CFLAGS="-mcpu=cortex-m7 -mthumb"`.
-Match CPU and float ABI to the firmware. Rebuild the configured NuttX tree with `make -j1`.
+Tested in the NuttX simulator (`sim:nsh`): 50 of 50 reference sentences match, sample for sample. `boards/test/nuttx_sim.py path/to/nuttx` repeats the test on a simulator build with `CONFIG_FS_HOSTFS` and `CONFIG_SIM_HOSTFS`.

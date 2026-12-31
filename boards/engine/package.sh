@@ -14,7 +14,7 @@ mkdir "$dst"
 git ls-files -z -- "$pkg" | tar -cf - --null -T - | tar xf - -C "$dst" --strip-components 1
 cp LICENSE NOTICE CMUDICT-LICENSE "$dst/"
 case "$pkg" in
-  circuitpython) ;;
+  circuitpython|nuttx) ;;
   *)
     git ls-files -z -- arduino/KantiTTS/src | tar -cf - --null -T - | tar xf - -C "$dst" --strip-components 2
     cp test/{sentences.txt,expected.txt,check.cpp,run.sh} "$dst/test/"

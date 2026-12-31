@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 : "${RIOTBASE:?Path to RIOT 2026.10}"
 d=$(mktemp -d "${TMPDIR:?}/modules.XXXXXXXX")
 trap 'rm -rf "$d"' EXIT
-if [ "$#" -eq 0 ]; then set -- mbed nuttx riot; fi
+if [ "$#" -eq 0 ]; then set -- mbed riot; fi
 for pkg in "$@"; do
   engine/package.sh "$pkg"
   p=$PWD/dist/$pkg
@@ -15,13 +15,6 @@ for pkg in "$@"; do
       objs=("$d/build/libkanti_tts.a")
       c++ -std=c++14 -I"$p/src" "$p/example/main.cpp" "${objs[@]}" -o "$d/app"
       "$d/app" ;;
-    nuttx)
-      cp -R "$p" "$d/nuttx"
-      make -C "$d/nuttx" -j1
-      objs=("$d/nuttx/libkanti.a")
-      cc -I"$p/src" "$p/example/hello.c" "${objs[@]}" -o "$d/app"
-      "$d/app" "$d/hello.pcm"
-      test "$(wc -c < "$d/hello.pcm" | tr -d ' ')" = 79104 ;;
     riot)
       # Exercise the module compile rules in isolation on the host.
       RIOTMAKE="$RIOTBASE/makefiles" __RIOTBUILD_FLAG=1 BINDIR="$d/bin" CFLAGS="-O2" \
