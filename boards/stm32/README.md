@@ -34,7 +34,7 @@ void hello(void) {
 
 ## Chips
 
-The voice needs about 340 KB of flash, 266 KB of RAM for `.bss` and a 12 KB stack. That fits STM32H7, for example the NUCLEO-H743ZI2: put `.bss` in AXI SRAM at `0x24000000`.
+The voice needs about 340 KB of flash, 266 KB of RAM for `.bss` and 3 KB of stack. That fits STM32H7, for example the NUCLEO-H743ZI2: put `.bss` in AXI SRAM at `0x24000000`.
 
 ## Test
 

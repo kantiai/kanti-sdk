@@ -3,7 +3,9 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 KMP_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
-REPO_ROOT="$(cd "${KMP_DIR}/.." && pwd)"
+# The reference sentences: next to this script in the package's own repository, one folder up in kanti-sdk.
+TEST_DIR="${SCRIPT_DIR}"
+[[ -f "${TEST_DIR}/sentences.txt" ]] || TEST_DIR="$(cd "${KMP_DIR}/../test" && pwd)"
 
 : "${ANDROID_HOME:=${ANDROID_SDK_ROOT:-}}"
 if [[ -z "${ANDROID_HOME}" || ! -d "${ANDROID_HOME}" ]]; then
@@ -60,4 +62,5 @@ cd "${KMP_DIR}"
   :jvmTest \
   :assembleRelease \
   -Pkanti.hostOnly=true \
-  -Dkanti.test.dir="${REPO_ROOT}/test"
+  -Pkanti.test.dir="${TEST_DIR}" \
+  -Dkanti.test.dir="${TEST_DIR}"
