@@ -1,0 +1,12 @@
+{
+  "ID": "75DE9DB5-D134-4A50-887C-79AA2A58BDE4",
+  "ActionKeyword": "say",
+  "Name": "Kanti Voice",
+  "Description": "Type say and a sentence, and hear it. Reads the clipboard aloud, saves WAV files. Small offline English voice, no account.",
+  "Author": "Kanti AI",
+  "Version": "1.0.1",
+  "Language": "python",
+  "Website": "https://github.com/kantiai/Flow.Launcher.Plugin.KantiVoice",
+  "ExecuteFileName": "main.py",
+  "IcoPath": "icon.png"
+}

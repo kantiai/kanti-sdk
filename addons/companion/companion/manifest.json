@@ -1,0 +1,24 @@
+{
+	"$schema": "../node_modules/@companion-module/base/assets/manifest.schema.json",
+	"type": "connection",
+	"id": "kantiai-voice",
+	"name": "kantiai-voice",
+	"shortname": "voice",
+	"description": "A button that speaks: type a line, or use a variable, and the Companion computer says it. Offline, no account.",
+	"version": "0.0.0",
+	"license": "MIT",
+	"repository": "git+https://github.com/kantiai/companion-module-kantiai-voice.git",
+	"bugs": "https://github.com/kantiai/companion-module-kantiai-voice/issues",
+	"maintainers": [{ "name": "Kanti AI", "email": "desk@kantiai.com" }],
+	"runtime": {
+		"type": "node26",
+		"api": "nodejs-ipc",
+		"apiVersion": "0.0.0",
+		"entrypoint": "../src/main.js",
+		"permissions": { "child-process": true, "filesystem": true }
+	},
+	"legacyIds": [],
+	"manufacturer": "Kanti AI",
+	"products": ["Kanti Tiny voice"],
+	"keywords": ["Text to speech", "Audio", "Voice"]
+}

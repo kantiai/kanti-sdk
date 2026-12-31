@@ -60,6 +60,10 @@ tasks {
             into(rootProject.name)
         }
     }
+    runIde {
+        jvmArgs("-Didea.trust.all.projects=true", "-Djb.consents.confirmation.enabled=false", "-Djb.privacy.policy.text=<!--999.999-->",
+            "-Dide.show.tips.on.startup.default.value=false", "-Didea.initially.ask.config=never")
+    }
     test {
         systemProperty("kanti.sentences", file("test/sentences.txt").path)
         systemProperty("kanti.expected", file("test/expected.txt").path)

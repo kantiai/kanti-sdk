@@ -1,0 +1,20 @@
+name: Pictures of the plugin in the real IDE
+on: workflow_dispatch
+jobs:
+  picture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "9.2.1" }
+      - run: |
+          pip install -q --break-system-packages ziglang==0.14.1
+          printf '#!/bin/sh\nexec python3 -m ziglang "$@"\n' > /tmp/zig && chmod +x /tmp/zig; ZIG=/tmp/zig sh native/build.sh
+          sudo apt-get update -qq; sudo apt-get install -y -qq xvfb openbox xdotool imagemagick fonts-jetbrains-mono > /dev/null
+          mkdir -p /tmp/coffee/src out; sh test/picture.sh out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pictures, path: out }

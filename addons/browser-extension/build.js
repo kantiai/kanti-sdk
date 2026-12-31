@@ -6,8 +6,10 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 
 const dir = __dirname;
-const repoRoot = path.resolve(dir, "..");
-const srcWasm = require("../core/wasm/find.js");
+// In kanti-sdk the shared files are one folder up. In kanti-tts-browser they are here.
+const alone = fs.existsSync(path.join(dir, "assets"));
+const repoRoot = alone ? dir : path.resolve(dir, "..");
+const srcWasm = alone ? path.join(dir, "wasm", "kanti.wasm") : require("../core/wasm/find.js");
 
 fs.mkdirSync(path.join(dir, "dist"), { recursive: true });
 
@@ -28,11 +30,11 @@ function buildTarget(name, manifestFile, outExt, extraFiles) {
   for (const legal of ["LICENSE", "NOTICE", "CMUDICT-LICENSE"]) {
     fs.copyFileSync(path.join(repoRoot, legal), path.join(stage, legal));
   }
-  for (const f of ["kanti-core.js", "worker.js", "popup.html", "popup.js", ...extraFiles]) {
+  for (const f of ["kanti-core.js", "worker.js", "speaker.js", "popup.html", "popup.js", ...extraFiles]) {
     fs.copyFileSync(path.join(dir, "src", f), path.join(stage, f));
   }
 
-  const outPath = path.join(dir, "dist", `kanti-tts-${name}-1.0.1.${outExt}`);
+  const outPath = path.join(dir, "dist", `kanti-tts-${name}-1.0.2.${outExt}`);
   fs.rmSync(outPath, { force: true });
   execFileSync("zip", ["-rq", outPath, "."], { cwd: stage, stdio: "inherit" });
   console.log(`Built ${path.relative(repoRoot, outPath)} (${fs.statSync(outPath).size} bytes)`);

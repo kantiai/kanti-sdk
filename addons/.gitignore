@@ -23,3 +23,9 @@ sublime/native/
 libreoffice/ext/kanti_voice.py
 libreoffice/ext/native/
 calibre/plugin/native/
+jupyterlab/labextension/static/kanti.wasm
+jupyterlab/test/sentences.txt
+jupyterlab/test/expected.txt
+companion/voice/kanti.wasm
+companion/test/sentences.txt
+companion/test/expected.txt

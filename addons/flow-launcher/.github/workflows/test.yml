@@ -1,0 +1,33 @@
+name: Test in the real Flow Launcher
+on:
+  push: { paths-ignore: ["*.md", "*.png"] }
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: LABSN/sound-ci-helpers@v1
+      - shell: pwsh
+        run: |
+          New-Item -ItemType Directory pack, out | Out-Null
+          Copy-Item -Recurse main.py, plugin.json, kanti_voice.py, icon.png, native, LICENSE, NOTICE, CMUDICT-LICENSE, README.md pack
+          Compress-Archive pack\* out\Flow.Launcher.Plugin.KantiVoice.zip
+          python test\check.py pack; if ($LASTEXITCODE) { exit 1 }
+          choco install ffmpeg -y --no-progress | Select-Object -Last 2
+          Invoke-WebRequest https://github.com/Flow-Launcher/Flow.Launcher/releases/latest/download/Flow-Launcher-Portable.zip -OutFile flow.zip; Expand-Archive flow.zip flow
+          .\test\in_flow.ps1 out\Flow.Launcher.Plugin.KantiVoice.zip
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: flow, path: out }
+  release: # The file that the test above has just used.
+    if: github.ref_type == 'tag'
+    needs: test
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: flow, path: files }
+      - run: gh release create $GITHUB_REF_NAME files/*.zip --repo $GITHUB_REPOSITORY --title "Kanti Voice for Flow Launcher" --notes "In Flow Launcher type pm install https://github.com/$GITHUB_REPOSITORY/releases/latest/download/Flow.Launcher.Plugin.KantiVoice.zip"
+        env: { GH_TOKEN: "${{ github.token }}" }

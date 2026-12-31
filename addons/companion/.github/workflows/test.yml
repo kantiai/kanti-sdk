@@ -1,0 +1,33 @@
+name: Test in the real Companion
+on:
+  push: { paths-ignore: ["*.md", "*.png"] }
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 26 }
+      - run: |
+          npm i -g corepack --force >/dev/null; corepack enable; yarn install --no-immutable | tail -5; node test/voice.js; yarn companion-module-build; ls -l *.tgz
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq pulseaudio pulseaudio-utils libusb-1.0-0 libudev1 > /dev/null
+          pulseaudio --start --exit-idle-time=-1; pactl load-module module-null-sink sink_name=out rate=24000 channels=1 format=s16le; pactl set-default-sink out
+          U=$(curl -s "https://api.bitfocus.io/v1/product/companion/packages?branch=stable&limit=20" | python3 -c "import json,sys; d=json.load(sys.stdin); print(next(p['uri'] for p in d.get('packages', d) if p['target'] == 'linux-tgz'))"); echo $U; curl -sfL $U | tar xz -C $RUNNER_TEMP; ls $RUNNER_TEMP
+          pip install -q playwright; python -m playwright install --with-deps chromium > /dev/null
+          python test/in_companion.py $(ls *.tgz | head -1)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: companion, path: "*.tgz\n*.png\n*.log" }
+  release: # The file that the test above has just used.
+    if: github.ref_type == 'tag'
+    needs: test
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: companion, path: files }
+      - run: gh release create $GITHUB_REF_NAME files/*.tgz --repo $GITHUB_REPOSITORY --title "Kanti voice for Bitfocus Companion" --notes "In Companion open Modules, choose Import module package and pick the .tgz file. Then add the connection Kanti AI."
+        env: { GH_TOKEN: "${{ github.token }}" }

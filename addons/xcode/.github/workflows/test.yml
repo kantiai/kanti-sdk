@@ -10,6 +10,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: brew install -q xcodegen; xcodebuild -version
+      - name: This machine is thrown away after the test. Let the test script talk to Xcode, as a person would allow it.
+        run: |
+          D="$HOME/Library/Application Support/com.apple.TCC/TCC.db"
+          sqlite3 "$D" "create temp table t as select * from access where service='kTCCServiceAppleEvents' and client like '%hosted-compute-agent%' limit 1; update t set indirect_object_identifier='com.apple.dt.Xcode', indirect_object_code_identity=null, auth_value=2; insert or replace into access select * from t; select client, auth_value, indirect_object_identifier from access where service='kTCCServiceAppleEvents'"
       - run: sh test/test.sh
       - if: always()
         run: screencapture -x last.png || true

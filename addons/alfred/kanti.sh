@@ -8,7 +8,7 @@ T="${TMPDIR:-/tmp/}kanti-alfred"
 stop() { # the one that speaks now, and its player
   old="$(cat "$T.pid" 2>/dev/null)"; rm -f "$T.pid"
   case "$(ps -o command= -p "${old:-0}" 2>/dev/null)" in *kanti.sh*) pkill -P "$old"; kill "$old" ;; esac
-  rm -f "$T"-*.wav
+  rm -f "$T"-*
 }
 case "$1" in
   stop) stop ;;

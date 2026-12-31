@@ -16,7 +16,7 @@ function fnv1a(pcm) {
 }
 
 async function main() {
-  const repoRoot = path.resolve(__dirname, "../..");
+  const repoRoot = path.resolve(__dirname, fs.existsSync(path.join(__dirname, "sentences.txt")) ? ".." : "../..");
   const wasmBytes = fs.readFileSync(path.join(__dirname, "../build/chrome-edge/wasm/kanti.wasm"));
   const engine = await KantiExtensionEngine.fromBytes(wasmBytes);
   assert.equal(engine.sampleRate, SAMPLE_RATE);
@@ -34,8 +34,8 @@ async function main() {
 
   // Verify both packaged archives and manifests
   for (const [pkgFile, req] of [
-    ["dist/kanti-tts-chrome-edge-1.0.1.zip", ["manifest.json", "background.js", "offscreen.html", "wasm/kanti.wasm", "icons/icon-128.png", "LICENSE", "NOTICE", "CMUDICT-LICENSE"]],
-    ["dist/kanti-tts-firefox-1.0.1.xpi", ["manifest.json", "background-firefox.js", "wasm/kanti.wasm", "icons/icon-128.png", "LICENSE", "NOTICE", "CMUDICT-LICENSE"]],
+    ["dist/kanti-tts-chrome-edge-1.0.2.zip", ["manifest.json", "background.js", "offscreen.html", "speaker.js", "wasm/kanti.wasm", "icons/icon-128.png", "LICENSE", "NOTICE", "CMUDICT-LICENSE"]],
+    ["dist/kanti-tts-firefox-1.0.2.xpi", ["manifest.json", "background-firefox.js", "speaker.js", "wasm/kanti.wasm", "icons/icon-128.png", "LICENSE", "NOTICE", "CMUDICT-LICENSE"]],
   ]) {
     const full = path.join(__dirname, "..", pkgFile);
     assert.ok(fs.existsSync(full), `Missing ${pkgFile}`);

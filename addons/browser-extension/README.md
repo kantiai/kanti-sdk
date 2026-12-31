@@ -1,30 +1,46 @@
-# Kanti Tiny for Chrome, Edge, and Firefox
+# Select text on any page. Hear it.
 
-This extension reads selected web text aloud in Chrome, Edge and Firefox. It uses one Manifest V3 codebase, and the voice runs in a WebAssembly worker. It makes no network requests and asks for no host permissions.
+![Selected text being read aloud](preview.png)
 
-## Install
+A small English voice for Firefox, Chrome and Edge. It speaks offline, and your pages stay yours.
 
-Build it with Node:
+**[Hear it](https://kantiai.com/?utm_source=browser-extension&utm_medium=listing)**: type a sentence and listen.
+
+## Start
+
+**Chrome, Edge, Brave, Opera**
+
+1. Download `kanti-tts-chrome-edge-1.0.2.zip` from the [latest release](https://github.com/kantiai/kanti-tts-browser/releases/latest) and unpack it.
+2. Open `chrome://extensions`, turn on **Developer mode**, press **Load unpacked** and choose the folder.
+
+**Firefox**
+
+1. Download `kanti-tts-firefox-1.0.2.xpi` from the same page.
+2. Open `about:debugging#/runtime/this-firefox`, press **Load Temporary Add-on** and pick the file. It stays until you close Firefox.
+
+Then select text on any page and press `Alt+Shift+K`, or right-click and choose **Read with Kanti Tiny**.
+
+The toolbar button opens a small window. Type a line there, hear it, and save it as a WAV file.
+
+![The small window](popup.png)
+
+## Good to know
+
+- The first words come at once, also for a long article.
+- The voice is inside the extension: 254 KB. No account, no key, no network requests.
+- It can read a page only after you ask it to.
+- English. Good for long articles, proofreading and tired eyes.
+
+## How it is tested
+
+Every change runs in the real Firefox and in Chromium with a window: the keys are pressed, the menu is opened, and the sound card is recorded. [test/in_browsers.py](test/in_browsers.py)
+
+## Build
 
 ```sh
-git clone https://github.com/kantiai/kanti-sdk
-cd kanti-sdk/addons
-node browser-extension/build.js
+node build.js && node test/proof.js
 ```
 
-- In Chrome or Edge, open the Extensions page, turn on developer mode, choose **Load unpacked** and select `browser-extension/build/chrome-edge`.
-- In Firefox, open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on** and select `browser-extension/build/firefox/manifest.json`.
+A voice made for your product: [kantiai.com/for-products](https://kantiai.com/for-products/)
 
-## Example
-
-Select text on any page, right-click **Read with Kanti Tiny**, or press `Alt+Shift+K`. Or use the toolbar popup to type text and download a 24 kHz WAV file.
-
-## Build from source
-
-```sh
-./core/wasm/build.sh && node browser-extension/build.js && node browser-extension/test/proof.js
-```
-
-## Licence
-
-Apache-2.0. Includes `NOTICE` and `CMUDICT-LICENSE`.
+Apache-2.0. See `NOTICE` and `CMUDICT-LICENSE`.

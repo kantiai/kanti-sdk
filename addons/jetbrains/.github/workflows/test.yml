@@ -1,5 +1,7 @@
 name: Test in the real IDE
-on: [push, workflow_dispatch]
+on:
+  push: { paths-ignore: ["*.md", "*.png", "test/picture.sh", ".github/workflows/picture.yml"] }
+  workflow_dispatch:
 jobs:
   test:
     runs-on: ubuntu-24.04

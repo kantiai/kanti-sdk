@@ -1,0 +1,56 @@
+name: Test on Windows
+on:
+  push: { paths-ignore: ["*.md", "*.png"] }
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: LABSN/sound-ci-helpers@v1
+      - shell: pwsh
+        run: |
+          pip install -q pillow
+          .\build.ps1
+      - uses: actions/upload-artifact@v4
+        with: { name: app, path: build/*.msixbundle }
+      - name: Install it, use it, listen to it
+        shell: pwsh
+        run: |
+          choco install ffmpeg -y --no-progress | Select-Object -Last 2
+          .\test\in_windows.ps1
+      - name: Microsoft's own check for the Store
+        shell: pwsh
+        run: |
+          $kit = "${env:ProgramFiles(x86)}\Windows Kits\10\App Certification Kit\appcert.exe"
+          & $kit reset | Out-Null
+          & $kit test -appxpackagepath "$pwd\build\signed.msixbundle" -reportoutputpath "$pwd\out\appcert.xml" | Select-Object -Last 5
+          [xml]$r = Get-Content out\appcert.xml
+          "Overall: $($r.REPORT.OVERALL_RESULT)"
+          $r.REPORT.REQUIREMENTS.REQUIREMENT.TEST | ForEach-Object { "$($_.RESULT.InnerText)  $($_.NAME)"; if ($_.RESULT.InnerText -ne 'PASS') { $_.MESSAGES.MESSAGE | ForEach-Object { "      $($_.TEXT)" } } }
+          if ($r.REPORT.OVERALL_RESULT -eq 'FAIL') { throw 'the Store check failed' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: use, path: out }
+  arm:
+    needs: build
+    runs-on: windows-11-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: app, path: build }
+      - shell: pwsh
+        run: .\test\in_windows.ps1 -Silent
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: arm, path: out }
+  release: # The file that the tests above have just used.
+    if: github.ref_type == 'tag'
+    needs: [build, arm]
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: app, path: files }
+      - run: gh release create $GITHUB_REF_NAME files/* --repo $GITHUB_REPOSITORY --title "Kanti Reader for Windows 1.0.1" --notes "The package for the Microsoft Store, for Intel, AMD and ARM computers. The Store signs it. To run the app today, build it with build.ps1."
+        env: { GH_TOKEN: "${{ github.token }}" }

@@ -25,7 +25,7 @@ go() { osascript -l JavaScript "$R/test/xcode.js" "$APP" "$PWD/CoffeeApp.xcodepr
 go build; tail -1 "$W/said" | grep -qx "Coffee App is built."
 go test; tail -1 "$W/said" | grep -qx "Coffee App passed its tests."
 sed -i '' 's/cups(3), 4/cups(3), 5/' Tests/CoffeeTests.swift; sleep 3
-go test; tail -1 "$W/said" | grep -qx "Coffee App failed its tests."; screencapture -x "$R/xcode.png" || true
+go test; tail -1 "$W/said" | grep -qx "Coffee App failed its tests."; open -a "$APP" Tests/CoffeeTests.swift; sleep 5; screencapture -x "$R/xcode.png" || true
 echo 'let broken: Int = "tea"' >> App/Coffee.swift; sleep 3
 go build; tail -1 "$W/said" | grep -qx "Coffee App does not build."
 grep -i "^Xcode" "$W/env" | cut -c1-120

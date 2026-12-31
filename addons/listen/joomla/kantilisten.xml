@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="plugin" group="content" method="upgrade">
+	<name>plg_content_kantilisten</name>
+	<author>Kanti AI</author>
+	<creationDate>2026-12</creationDate>
+	<copyright>(C) 2026 Kanti AI</copyright>
+	<license>GPL-2.0-or-later</license>
+	<authorEmail>desk@kantiai.com</authorEmail>
+	<authorUrl>https://kantiai.com/?utm_source=joomla&amp;utm_medium=listing</authorUrl>
+	<version>1.0.1</version>
+	<description>PLG_CONTENT_KANTILISTEN_DESC</description>
+	<namespace path="src">KantiAI\Plugin\Content\Kantilisten</namespace>
+	<files>
+		<folder plugin="kantilisten">services</folder>
+		<folder>src</folder>
+		<filename>LICENSE</filename>
+		<filename>LICENSE-VOICE</filename>
+		<filename>NOTICE</filename>
+		<filename>CMUDICT-LICENSE</filename>
+	</files>
+	<media destination="plg_content_kantilisten" folder="media">
+		<folder>js</folder>
+		<folder>css</folder>
+	</media>
+	<languages folder="language">
+		<language tag="en-GB">en-GB/plg_content_kantilisten.ini</language>
+		<language tag="en-GB">en-GB/plg_content_kantilisten.sys.ini</language>
+	</languages>
+	<config>
+		<fields name="params">
+			<fieldset name="basic">
+				<field name="button" type="text" label="PLG_CONTENT_KANTILISTEN_BUTTON" default="Listen to this article" filter="string"/>
+				<field name="place" type="list" label="PLG_CONTENT_KANTILISTEN_PLACE" default="top" validate="options">
+					<option value="top">PLG_CONTENT_KANTILISTEN_TOP</option>
+					<option value="bottom">PLG_CONTENT_KANTILISTEN_BOTTOM</option>
+				</field>
+				<field name="catid" type="category" label="PLG_CONTENT_KANTILISTEN_CATEGORIES" extension="com_content" multiple="true" layout="joomla.form.field.list-fancy-select" filter="intarray"/>
+			</fieldset>
+		</fields>
+	</config>
+</extension>
