@@ -16,7 +16,7 @@ play a complete phrase through an I2S amplifier and write a WAV to microSD.
 | Arduino and PlatformIO | [Arduino](arduino), [PlatformIO](platformio), [Teensy 4.1](teensy) |
 | Vendor SDKs | [ESP-IDF](esp-idf), [Pico 2 PIO](pico), [STM32 HAL](stm32) |
 | Connected devices | [ESPHome and Home Assistant](esphome), [Zephyr](zephyr) |
-| Code and recipes | [MicroPython](micropython), [Rust](rust), [CircuitPython playback](circuitpython), [TinyGo serial](tinygo) |
+| Code and recipes | [MicroPython](micropython), [Rust](rust), [CircuitPython playback](circuitpython), [TinyGo](tinygo) |
 | RTOS integration | [Mbed OS](mbed), [NuttX](nuttx), [RIOT](riot) |
 
 ## C interface

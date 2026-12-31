@@ -1,22 +1,48 @@
+// A Raspberry Pi Pico 2 that says one sentence every five seconds.
+//
+//	GP9  -> DIN   of a MAX98357A amplifier
+//	GP10 -> BCLK
+//	GP11 -> LRC
 package main
 
 import (
-    "machine"
-    "time"
+	"machine"
+	"time"
+
+	kantitts "github.com/kantiai/kanti-tts-tinygo"
+	pio "github.com/tinygo-org/pio/rp2-pio"
+	"github.com/tinygo-org/pio/rp2-pio/piolib"
 )
 
+var pcm [96000]int16 // four seconds
+
 func main() {
-    uart := machine.UART0
-    if err := uart.Configure(machine.UARTConfig{BaudRate: 921600, TX: machine.GP0, RX: machine.GP1}); err != nil {
-        panic(err)
-    }
-    if err := uart.WriteByte(1); err != nil { panic(err) }
-    deadline := time.Now().Add(60 * time.Second)
-    count := 0
-    for count < 79104 && time.Now().Before(deadline) {
-        if uart.Buffered() > 0 {
-            if _, err := uart.ReadByte(); err == nil { count++ }
-        }
-    }
-    println(count)
+	sm, err := pio.PIO0.ClaimStateMachine()
+	if err != nil {
+		panic(err)
+	}
+	i2s, err := piolib.NewI2S(sm, machine.GP9, machine.GP10)
+	if err != nil {
+		panic(err)
+	}
+	i2s.SetSampleFrequency(kantitts.SampleRate)
+
+	n, err := kantitts.Say("Hello. I am the voice inside this board.", pcm[:])
+	if err != nil {
+		panic(err)
+	}
+	block := make([]uint32, 192)
+	for {
+		for from := 0; from < n; from += len(block) {
+			for i := range block {
+				block[i] = 0
+				if from+i < n {
+					s := uint32(uint16(pcm[from+i]))
+					block[i] = s<<16 | s // the same sound left and right
+				}
+			}
+			i2s.WriteStereo(block)
+		}
+		time.Sleep(5 * time.Second)
+	}
 }

@@ -1,0 +1,7 @@
+{
+	"inherits": ["cortex-m4"],
+	"build-tags": ["qemu", "kanti_fpu"],
+	"linkerscript": "test/qemu/mps2.ld",
+	"default-stack-size": 16384,
+	"extra-files": ["targets/cortex-m-qemu.s"]
+}

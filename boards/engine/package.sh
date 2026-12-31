@@ -14,11 +14,11 @@ mkdir "$dst"
 git ls-files -z -- "$pkg" | tar -cf - --null -T - | tar xf - -C "$dst" --strip-components 1
 cp LICENSE NOTICE CMUDICT-LICENSE "$dst/"
 case "$pkg" in
-  circuitpython|tinygo) ;;
+  circuitpython) ;;
   *)
     git ls-files -z -- arduino/KantiTTS/src | tar -cf - --null -T - | tar xf - -C "$dst" --strip-components 2
     cp test/{sentences.txt,expected.txt,check.cpp,run.sh} "$dst/test/"
-    if [ "$pkg" != micropython ]; then cp test/run.sh "$dst/test/check.sh"; fi ;;
+    case "$pkg" in micropython|tinygo) ;; *) cp test/run.sh "$dst/test/check.sh" ;; esac ;;
 esac
 if [ "$pkg" = teensy ]; then
   cp arduino/KantiTTS/library.properties "$dst/"
