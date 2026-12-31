@@ -15,7 +15,7 @@ One line of JavaScript to speak, one to stop, and a value that moves a mouth. **
 </script>
 ```
 
-Save that as a file, open it, press the button. In a project:
+Save that as a file, open it in Chrome, Edge or Firefox, and press the button. Safari wants the page from a web server. In a project:
 
 ```sh
 npm install kanti-tts-player
@@ -61,7 +61,7 @@ const voice = createVoice({
 - English only.
 - Browsers play sound only after a click, a tap or a key press. Speak the first line from one of those. After that, lines can follow on their own.
 - A long text starts after its first sentence. Put an empty line between paragraphs.
-- Checked in Chromium and in WebKit, the engine of Safari. The same 50 sentences give the same samples, bit for bit, as our reference.
+- Checked in Chromium, in Firefox and in WebKit, the engine of Safari. The same 50 sentences give the same samples, bit for bit, in all three.
 - If you set a content security policy, allow `worker-src blob:` and `script-src 'wasm-unsafe-eval'`.
 
 ## More

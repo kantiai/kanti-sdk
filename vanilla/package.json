@@ -1,6 +1,6 @@
 {
   "name": "kanti-tts-player",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Any web page can talk. Speak, stop and a value for the mouth, with a small English voice that runs in the browser. No server, no API key.",
   "keywords": ["tts", "text-to-speech", "speech", "speech-synthesis", "read-aloud", "voice", "lip-sync", "offline", "wasm", "web-audio", "accessibility", "a11y", "browser", "kanti"],
   "homepage": "https://kantiai.com/?utm_source=npm_player&utm_medium=listing",
