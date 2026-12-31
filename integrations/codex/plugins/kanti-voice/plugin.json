@@ -1,0 +1,34 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "kanti-voice",
+  "version": "1.0.0",
+  "description": "Codex says out loud when it is done or needs you, with a small offline English voice. No API key.",
+  "author": {"name": "Kanti AI", "email": "desk@kantiai.com", "url": "https://kantiai.com/?utm_source=codex&utm_medium=listing"},
+  "homepage": "https://kantiai.com/?utm_source=codex&utm_medium=listing",
+  "repository": "https://github.com/kantiai/codex-plugins",
+  "license": "Apache-2.0",
+  "keywords": ["tts", "text-to-speech", "voice", "speech", "offline", "notification", "accessibility"],
+  "extensions": {
+    "com.openai": {
+      "hooks": "./hooks/hooks.json",
+      "interface": {
+        "displayName": "Kanti Voice",
+        "shortDescription": "Hear when your task is done",
+        "longDescription": "Start a long task, walk away, and hear \"Codex finished. All 212 tests pass.\" from the next room. Kanti Voice speaks when Codex finishes, has a question or needs your permission, and whenever you ask it to say something. The voice is 254 KB and part of the plugin: it runs on your computer, needs no API key, and sends nothing anywhere. English only. Needs Node.js 18 or later.",
+        "developerName": "Kanti AI",
+        "category": "Productivity",
+        "capabilities": ["Speak out loud", "Save speech as WAV"],
+        "websiteURL": "https://kantiai.com/?utm_source=codex&utm_medium=listing",
+        "supportURL": "https://github.com/kantiai/codex-plugins/issues",
+        "defaultPrompt": [
+          "Run the tests and tell me out loud when they are done.",
+          "Read me a one-sentence summary of this change out loud.",
+          "Save this paragraph as intro.wav."
+        ],
+        "brandColor": "#C96F00",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      }
+    }
+  }
+}

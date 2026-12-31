@@ -1,0 +1,10 @@
+{
+  "hooks": {
+    "Stop": [
+      {"hooks": [{"type": "command", "command": "node \"${PLUGIN_ROOT}/scripts/kanti-agent-hook.mjs\" --tool Codex --background"}]}
+    ],
+    "PermissionRequest": [
+      {"hooks": [{"type": "command", "command": "node \"${PLUGIN_ROOT}/scripts/kanti-agent-hook.mjs\" --tool Codex --background"}]}
+    ]
+  }
+}

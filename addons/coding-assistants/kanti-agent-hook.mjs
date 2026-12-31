@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { KantiWasmEngine, KantiEmptyTextError, DEFAULT_SEED, SAMPLE_RATE } from "./kanti-wasm.mjs";
 
@@ -48,13 +48,21 @@ export function formatAgentEvent(payload, toolName = "Assistant") {
     return msg || "Claude sent a notification.";
   }
 
+  // Claude Code and Codex share these event names. Without --tool it is Claude Code.
+  const who = toolName === "Assistant" ? "Claude" : toolName;
   if (event === "Stop") {
     const summary = summarizeAssistantText(payload.last_assistant_message || "");
-    return summary ? `Claude finished. ${summary}` : "Claude finished the task.";
+    if (summary.endsWith("?")) return `${who} has a question. ${summary}`;
+    return summary ? `${who} finished. ${summary}` : `${who} finished the task.`;
   }
 
   if (event === "SubagentStop") {
-    return "Claude subagent finished.";
+    return `${who} subagent finished.`;
+  }
+
+  if (event === "PermissionRequest") {
+    const reason = summarizeAssistantText(payload.tool_input?.description || "");
+    return reason ? `${who} needs permission. ${reason}` : `${who} needs your permission.`;
   }
 
   // OpenAI Codex CLI notify payload: { "type": "agent-turn-complete", "last-assistant-message": "..." }
@@ -139,16 +147,20 @@ async function main() {
   let dryRun = false;
   let outWav = null;
   let jsonArg = null;
+  let text = null;
+  let background = false;
 
   for (let i = 0; i < args.length; i++) {
     if (args[i] === "--tool" && args[i + 1]) toolName = args[++i];
     else if (args[i] === "--dry-run") dryRun = true;
+    else if (args[i] === "--background") background = true;
+    else if (args[i] === "--say" && args[i + 1]) text = args[++i];
     else if ((args[i] === "-o" || args[i] === "--wav") && args[i + 1]) outWav = args[++i];
     else if (!jsonArg) jsonArg = args[i];
   }
 
   let raw = jsonArg || "";
-  if (!raw && !process.stdin.isTTY) {
+  if (!raw && text === null && !process.stdin.isTTY) {
     raw = fs.readFileSync(0, "utf8").trim();
   }
   let payload = {};
@@ -160,9 +172,14 @@ async function main() {
     }
   }
 
-  const spoken = formatAgentEvent(payload, toolName);
+  const spoken = text ?? formatAgentEvent(payload, toolName);
   if (dryRun) {
     process.stdout.write(spoken + "\n");
+    return;
+  }
+  if (background) {
+    // The assistant goes on at once, and the sentence is spoken even if the assistant closes.
+    spawn(process.execPath, [fileURLToPath(import.meta.url), "--say", spoken], { detached: true, stdio: "ignore" }).unref();
     return;
   }
   const wav = await sayWav(spoken);

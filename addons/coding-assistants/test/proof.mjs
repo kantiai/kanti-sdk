@@ -25,6 +25,19 @@ assert.equal(
   "Codex finished. Migration completed cleanly."
 );
 
+assert.equal(
+  formatAgentEvent({ hook_event_name: "Stop", last_assistant_message: "All 212 tests pass." }, "Codex"),
+  "Codex finished. All 212 tests pass."
+);
+assert.equal(
+  formatAgentEvent({ hook_event_name: "Stop", last_assistant_message: "Should I push it?" }, "Codex"),
+  "Codex has a question. Should I push it?"
+);
+assert.equal(
+  formatAgentEvent({ hook_event_name: "PermissionRequest", tool_input: { command: "npm i", description: "Install the packages?" } }, "Codex"),
+  "Codex needs permission. Install the packages?"
+);
+
 // Reject empty text
 await assert.rejects(() => say("  \n "), KantiEmptyTextError);
 

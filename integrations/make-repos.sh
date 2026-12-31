@@ -18,11 +18,17 @@ copy integrations/comfyui ComfyUI-Kanti
 copy integrations/sillytavern SillyTavern-Kanti
 copy integrations/home-assistant home-assistant-apps
 copy integrations/home-servers home-server-apps
+copy integrations/codex codex-plugins
 
 # SillyTavern lists an extension only when the source of its WebAssembly is in the same repository.
 source=$out/SillyTavern-Kanti/source
 mkdir -p "$source"
 (cd "$root" && git archive HEAD engine bridge npm/build.sh npm/embed.mjs npm/src test/sentences.txt test/expected.txt \
   LICENSE NOTICE CMUDICT-LICENSE SHA256SUMS) | tar -x -C "$source"
+
+# The voice travels inside the Codex plugin.
+scripts=$out/codex-plugins/plugins/kanti-voice/scripts
+mkdir -p "$scripts"
+(cd "$root/addons/coding-assistants" && git archive HEAD kanti-agent-hook.mjs kanti-wasm.mjs wasm LICENSE NOTICE CMUDICT-LICENSE) | tar -x -C "$scripts"
 
 ls "$out"
