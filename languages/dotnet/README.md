@@ -9,8 +9,7 @@
 ## Install
 
 ```sh
-dotnet nuget add source https://raw.githubusercontent.com/kantiai/kanti-tts-dotnet/main/feed/index.json --name kanti
-dotnet add package Kanti.Tts --version 1.0.1
+dotnet add package Kanti.Net
 ```
 
 It needs .NET 8 or later and carries the library for Windows, macOS and Linux (also Alpine), on x64 and Arm. To use your own build set `KANTI_LIB` to its full path.

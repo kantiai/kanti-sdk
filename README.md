@@ -55,7 +55,7 @@ Each folder has a guide with its own install steps.
 | Windows command line | Scoop, in two commands | [Open](https://github.com/kantiai/scoop-bucket) |
 | GitHub Actions | `uses: kantiai/kanti-tts-action@v1` | [Open](https://github.com/kantiai/kanti-tts-action) |
 | C and C++ | CMake or vcpkg | [Open](https://github.com/kantiai/kanti-tts-c) |
-| C# | NuGet package, from our feed | [Open](https://github.com/kantiai/kanti-tts-dotnet) |
+| C# | `dotnet add package Kanti.Net` | [Open](https://www.nuget.org/packages/Kanti.Net) |
 | Go | `go get github.com/kantiai/kanti-sdk/languages/go@v1.0.1` | [Open](https://pkg.go.dev/github.com/kantiai/kanti-sdk/languages/go) |
 | Rust | `cargo add kanti-tts --git ...` | [Open](https://github.com/kantiai/kanti-tts-rust) |
 | Java and Kotlin | Maven or Gradle, through JitPack | [Open](https://github.com/kantiai/kanti-tts-java) |

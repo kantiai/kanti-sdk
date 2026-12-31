@@ -15,7 +15,7 @@ Each guide starts from a clone of this repository, and its commands run from the
 - [`cpp/`](cpp/README.md): C++17 header-only wrapper (`kanti.hpp`) with RAII buffers and `std::future` async helpers.
 - [`rust/`](rust/README.md): `kanti-tts-sys` (`no_std`) and `kanti-tts` (`std`) Cargo workspace.
 - [`go/`](go/README.md): Go module with cgo backend and pure-Go `wazero` WebAssembly fallback when `CGO_ENABLED=0`.
-- [`dotnet/`](dotnet/README.md): C# / .NET 8 library (`Kanti.Tts`).
+- [`dotnet/`](dotnet/README.md): C# / .NET 8 library (`Kanti.Net` on nuget.org).
 - [`java/`](java/README.md): Java library (`com.kantiai.kanti`) with JNI (Java 8+) and FFM (Java 22+) bindings.
 - [`ruby/`](ruby/README.md): Ruby native C extension gem (`kanti-tts`) with GVL release.
 - [`php/`](php/README.md): PHP 8.1+ FFI package (`kantiai/kanti-tts`).
