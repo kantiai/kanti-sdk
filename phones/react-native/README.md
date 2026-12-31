@@ -1,20 +1,19 @@
-# Kanti Tiny for React Native and Expo
+# A small English voice that speaks offline, 254 KB
 
-This package speaks English text in React Native and Expo apps. The engine and the voice are plain C99, take 254 KB and make 24 kHz mono 16-bit PCM.
+Hear it: https://kantiai.com/?utm_source=npm&utm_medium=listing
 
-It works with the New Architecture (TurboModule), the Old Architecture and Expo Modules, and it links itself.
-
-## Install
-
-Pack the module from a clone and install the file in your app:
+Text to speech, tts, offline, speech, voice, accessibility. English only, 24 kHz mono, engine included, no network call. A custom voice is at https://kantiai.com/for-products/.
 
 ```sh
-git clone https://github.com/kantiai/kanti-sdk ../kanti-sdk
-npm pack ../kanti-sdk/phones/react-native
-npm install ./kantiai-react-native-kanti-tts-1.0.1.tgz
+npm install @kantiai/react-native-kanti-tts
 ```
 
-Then build the app again with `npx expo run:ios` or `npx expo run:android`. In a bare React Native app, run `pod install` in `ios` first. Expo Go cannot load it, because it contains native code.
+```ts
+import { say } from "@kantiai/react-native-kanti-tts";
+const samples = await say("Your coffee is ready.");
+```
+
+The phone's own voice (react-native-tts, expo-speech) can be missing, online, or different on every device. This package ships the voice inside the app. It works with the New Architecture (TurboModule), the Old Architecture and Expo Modules, and it links itself. Build the app again with `npx expo run:ios` or `npx expo run:android`. In a bare React Native app, run `pod install` in `ios` first. Expo Go cannot load it, because it contains native code.
 
 ## Example
 

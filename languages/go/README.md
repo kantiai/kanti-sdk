@@ -1,6 +1,10 @@
 # kanti-tts for Go
 
-The Go module contains the 254 KB engine and voice, and it has two backends:
+A small English voice that speaks offline, 254 KB. Text to speech (TTS) for Go programs, with no server, no API key and no download while it runs.
+
+[Hear it at kantiai.com](https://kantiai.com/?utm_source=pkg.go.dev&utm_medium=listing)
+
+The module contains the engine and the voice, and it has two backends:
 
 - With `CGO_ENABLED=1` (the default) it compiles the Kanti Tiny C99 engine through cgo.
 - With `CGO_ENABLED=0` it runs the embedded `kanti.wasm` through `wazero`, so no C compiler is needed.
@@ -8,7 +12,7 @@ The Go module contains the 254 KB engine and voice, and it has two backends:
 ## Install
 
 ```sh
-go get github.com/kantiai/kanti-sdk/languages/go@main
+go get github.com/kantiai/kanti-sdk/languages/go@latest
 ```
 
 ## Example
@@ -43,3 +47,11 @@ CGO_ENABLED=0 go test ./...
 ## Licence
 
 Apache-2.0. Keep `LICENSE`, `NOTICE`, and `CMUDICT-LICENSE` with every distribution.
+
+## A voice of your own
+
+Kanti AI also makes [custom voices for products](https://kantiai.com/for-products/).
+
+## Licence
+
+Apache-2.0 for the code and the voice. Keep [NOTICE](NOTICE) and [CMUDICT-LICENSE](CMUDICT-LICENSE) with it.
