@@ -4,7 +4,10 @@
  "VersionName":"1.0.1",
  "FriendlyName":"Kanti Tiny",
  "CreatedBy":"Kanti AI",
- "Description":"Local speech for talking characters.",
+ "CreatedByURL":"https://kantiai.com/?utm_source=unreal",
+ "DocsURL":"https://github.com/kantiai/kanti-tts-unreal",
+ "SupportURL":"https://github.com/kantiai/kanti-tts-unreal/issues",
+ "Description":"Your characters say any English line you type. Offline, no API key.",
  "Category":"Audio",
  "CanContainContent":false,
  "Modules":[{"Name":"Kanti","Type":"Runtime","LoadingPhase":"Default","PlatformAllowList":["Win64","Linux","Mac"]}]
