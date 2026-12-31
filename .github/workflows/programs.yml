@@ -59,3 +59,56 @@ jobs:
       - run: pip install ./integrations/${{ matrix.name }} pytest ${{ matrix.with }}
       - run: python -m pytest -q test
         working-directory: integrations/${{ matrix.name }}
+
+  ros:
+    if: github.repository == 'kantiai/kanti-sdk'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [humble, jazzy, lyrical]
+    container: ros:${{ matrix.distro }}
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: |
+          git config --global --add safe.directory '*'
+          sh integrations/make-repos.sh /repos
+          mkdir -p /ws/src && mv /repos/kanti_tts_ros /ws/src/
+          cd /ws
+          apt-get update
+          rosdep update
+          rosdep install --from-paths src --ignore-src -y
+          source /opt/ros/${{ matrix.distro }}/setup.bash
+          colcon build
+          source install/setup.bash
+          colcon test --event-handlers console_direct+
+          colcon test-result --verbose
+
+  iobroker:
+    if: github.repository == 'kantiai/kanti-sdk'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install && npm test
+        working-directory: integrations/iobroker
+
+  pinokio:
+    if: github.repository == 'kantiai/kanti-sdk'
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install && npm test
+        working-directory: integrations/pinokio

@@ -1,0 +1,5 @@
+{
+  "run": [
+    {"method": "shell.run", "params": {"message": "npm install --omit=dev"}}
+  ]
+}

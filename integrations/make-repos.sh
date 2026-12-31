@@ -31,4 +31,12 @@ scripts=$out/codex-plugins/plugins/kanti-voice/scripts
 mkdir -p "$scripts"
 (cd "$root/addons/coding-assistants" && git archive HEAD kanti-agent-hook.mjs kanti-wasm.mjs wasm LICENSE NOTICE CMUDICT-LICENSE) | tar -x -C "$scripts"
 
+copy integrations/pinokio kanti-pinokio
+copy integrations/iobroker ioBroker.kanti-tts
+
+copy integrations/ros2 kanti_tts_ros
+vendor=$out/kanti_tts_ros/vendor
+mkdir -p "$vendor"
+(cd "$root/languages" && git archive HEAD engine c/include c/src NOTICE CMUDICT-LICENSE) | tar -x -C "$vendor"
+
 ls "$out"

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kanti</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23FFBD66'/%3E%3Ccircle cx='11' cy='13' r='1.6'/%3E%3Ccircle cx='21' cy='13' r='1.6'/%3E%3Cpath d='M12.5 19h7v5h-7z'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#FBF6EC;color:#232136;font:18px/1.45 system-ui,sans-serif}
+main{width:100%;max-width:560px;text-align:center}
+#face{position:relative;width:150px;height:150px;margin:0 auto 22px;border-radius:50%;background:#FFBD66}
+#face i{position:absolute;top:38%;width:13px;height:13px;border-radius:50%;background:#232136}
+#face i:nth-child(1){left:30%}
+#face i:nth-child(2){right:30%}
+#mouth{position:absolute;left:39%;top:60%;width:22%;height:21px;border-radius:3px;background:#232136;transform:scaleY(.18)}
+textarea,button,code{font:inherit;width:100%;border-radius:14px}
+textarea{padding:16px;border:2px solid #232136;background:#fff;color:inherit;resize:vertical}
+button{margin:12px 0;padding:15px;border:0;background:#232136;color:#fff;font-weight:600;cursor:pointer}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #FF8A00;outline-offset:2px}
+p{margin:10px 0}
+#say{min-height:1.45em}
+section{margin-top:26px;padding-top:18px;border-top:2px solid #EADFC9;text-align:left}
+code{display:block;padding:12px 16px;background:#fff;font-family:ui-monospace,Menlo,monospace;font-size:16px;overflow-wrap:anywhere;user-select:all}
+a{color:inherit}
+</style>
+<main>
+<div id="face"><i></i><i></i><div id="mouth"></div></div>
+<form>
+<textarea rows="3" aria-label="Text to say" maxlength="20000">Hello! I live on your own server, and I fit in 254 kilobytes.</textarea>
+<button>Speak</button>
+</form>
+<p id="say" role="status"></p>
+<section>
+<p>Any app that takes an OpenAI speech address can use this voice. Paste this as the API base URL, with any API key:</p>
+<code></code>
+<p>Want a voice of your own? <a href="https://kantiai.com/for-products/?utm_source=kanti-server&utm_medium=app">Kanti AI makes them</a>.</p>
+</section>
+</main>
+<script>
+const $ = q => document.querySelector(q), sound = new Audio(), still = matchMedia('(prefers-reduced-motion: reduce)').matches
+let context, meter
+$('code').textContent = location.origin + '/v1'
+
+function move() {
+  const wave = new Uint8Array(meter.fftSize)
+  meter.getByteTimeDomainData(wave)
+  const loud = Math.max(...wave) - 128
+  $('#mouth').style.transform = `scaleY(${sound.paused ? .18 : Math.min(1.6, .18 + loud / 45)})`
+  if (!sound.paused) requestAnimationFrame(move)
+}
+
+$('form').onsubmit = async event => {
+  event.preventDefault()
+  $('#say').textContent = ''
+  const answer = await fetch('v1/audio/speech', {method: 'POST', body: JSON.stringify({input: $('textarea').value})}).catch(() => null)
+  if (!answer?.ok) {
+    $('#say').textContent = answer ? 'Kanti can say English words and numbers. Type some and press Speak.' : 'The server does not answer.'
+    return
+  }
+  URL.revokeObjectURL(sound.src)
+  sound.src = URL.createObjectURL(await answer.blob())
+  const save = document.createElement('a')
+  save.href = sound.src
+  save.download = 'kanti.wav'
+  save.textContent = 'Save as WAV'
+  $('#say').replaceChildren(save)
+  if (!context && !still) {
+    context = new AudioContext()
+    meter = context.createAnalyser()
+    context.createMediaElementSource(sound).connect(meter).connect(context.destination)
+  }
+  await context?.resume()
+  await sound.play()
+  if (meter) move()
+}
+$('textarea').onkeydown = event => {
+  if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) $('form').requestSubmit()
+}
+</script>
+</html>
