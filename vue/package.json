@@ -1,0 +1,55 @@
+{
+  "name": "kanti-tts-vue",
+  "version": "1.0.0",
+  "description": "Read aloud in Vue 3 with one button or one composable. The voice runs in the browser: no server, no API key, no cost per word.",
+  "keywords": [
+    "vue",
+    "vue3",
+    "vuejs",
+    "composable",
+    "vue-component",
+    "read-aloud",
+    "listen-button",
+    "tts",
+    "text-to-speech",
+    "speech",
+    "speech-synthesis",
+    "voice",
+    "offline",
+    "accessibility",
+    "a11y",
+    "wasm",
+    "kanti"
+  ],
+  "homepage": "https://kantiai.com/?utm_source=npm_vue&utm_medium=listing",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kantiai/kanti-sdk.git",
+    "directory": "vue"
+  },
+  "bugs": "https://github.com/kantiai/kanti-sdk/issues",
+  "author": "Kanti AI (https://kantiai.com)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "picture.svg"
+  ],
+  "peerDependencies": {
+    "vue": ">=3.3.0"
+  },
+  "dependencies": {
+    "kanti-tts-player": "^1.0.0"
+  }
+}
