@@ -2,7 +2,7 @@
 
 ![A face reads a line aloud, next to the code KantiSay text](https://cdn.jsdelivr.net/npm/kanti-tts-vue@1/picture.svg)
 
-One button or one composable, for Vue 3. **[Hear the voice](https://kantiai.com/?utm_source=npm_vue&utm_medium=listing)**: type a line and listen.
+One button or one composable, for Vue 3. **[Hear the voice](https://kantiai.com/?utm_source=npm_vue&utm_medium=listing)**: type a line and listen. **[Try it in the Vue playground](https://play.vuejs.org/#eNp1U01vnDAU/CvT10vSLpDdbtMIAUl7qapW6iE5+uKyXiBrbMs2ZCPEf68M7LZR2gPCfm9m/D4HcrZMPhsT952glDJX2sZ4OOE7UzDVtEZbjwFW7DFib3ULRn0nGP3l/M6Vb+758wqdE9PlD/YQrpH3LlpYpVbOw4ujRx5kLxh91XqHVlvVqCrGQ904GF4JlFzBc3mIGV2eiK3ufL0wN2frAK+rSooVnBH80KhqBWGtthiRn6O6GKDVD9ELmUKGH/JiFox7LjuBHBu8x3qLd4t/vGQqS+aiFEwxlXnRGsm9KJgCMtdXeGp2vs4Zra+vGKFvxNMXfcwZXeEK6830MZrgQFY2tpQCZQBM+PL5dLI5o4/XjLBvpMwZvd3vd+vrYEj+xd5uTuztzcKesS9Qn27+g1oUhZSNca8CupkCOk5ZMUJqg3Gq1JmcJa6v5pMpstBPbgVHH7V6J0L8wRRU9JPLGX0I0lqG4zbUI0tOlCJLzKzzq/NeK9yVsikPQWHq6UUAXjIqhuHcXdyC0b3XJgQHRg9cHhhhHLNkFjkFNgzzHNzGrXAuDFXAmKmXQPYmivDT4rELI1k3LkUUzdTTTE+TmjP6Bt7C1wJW8N0zWr4TmJ+Kl5KEjM6zQSua1yNquYkfnVaU0hCU2eJwjFIMcxterUnIqfbeuDRJhGtjVycvEHfrW3H0wiou82WvgJGpkcbfDpc8Lg==)**: press Talk.
 
 ```sh
 npm install kanti-tts-vue

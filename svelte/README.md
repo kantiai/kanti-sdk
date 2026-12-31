@@ -2,7 +2,7 @@
 
 ![A face reads a line aloud, next to the code KantiSay text](https://cdn.jsdelivr.net/npm/kanti-tts-svelte@1/picture.svg)
 
-One button or one function, for Svelte 5 and SvelteKit. **[Hear the voice](https://kantiai.com/?utm_source=npm_svelte&utm_medium=listing)**: type a line and listen.
+One button or one function, for Svelte 5 and SvelteKit. **[Hear the voice](https://kantiai.com/?utm_source=npm_svelte&utm_medium=listing)**: type a line and listen. **[Try it in the Svelte playground](https://svelte.dev/playground/untitled#H4sIAAAAAAAAE3WTTY_TMBCG_8owcGihH9tSllWUdAUXhBaJw-4FYQ7eZJqaOrZlT_qhKP8d2WkX0MLBsj0zzzvjsd2hkQ1hht9s6-F-T5oJpHPgSVYBpLZthRNkqfRBmQqzjdSBJrhRmgJm3zvkk4t8NODkovbBuVlIYjjBRxnoX_bSGibDATPMQ-mV47UwAKpx1jN0cCcNq3t5mkDpSTKlPfSw8bYBgbu4nTKH6aAoMNKaGJiODAW8CiyZRgI_WVtBY71Rpp7Bw1YFcLImKKUBlno3Ezi-sI1tefsbXiZHaU1gSAmh-LOaUQfWfKE96Qx0nKBYP0ks4Q0sVvD67OnHwuTzp4MKk4d9DQdV8bYQuLi-Egh7RYeP9lgIvIIrWCzTEJj6kpfKl5qgjO4UXZ4uK18IfHctEDZK60Lgy82mWlxHw_w5u1pe2NXNmR0i_4p6f_OfqKRHWisXnhVzk4o5pvPE1anoUjf6xOXzsK_j7NZ5vCPpScKjMlW2l7qloovGHrw9hELg2yhqdVyuYg_y-YVZ53MXZR5bZmvAmlKrcld0o3Fsf7qmGdu61jSKyLhfd4MxOJI7ZWq4BYH3bJ1AyEDgg9Q7gX0-HxSHEs8MeW_97ayhEGRN_ZBamPzFdApfPfxsAwNvVchgOo3g5dWmV1gI_AyyAd5S-lEnaGRFMKSZndsZ_xcdGTP2LfU_-l9nJLnDlAMAAA)**: press Talk.
 
 ```sh
 npm install kanti-tts-svelte

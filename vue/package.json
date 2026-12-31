@@ -1,6 +1,6 @@
 {
   "name": "kanti-tts-vue",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Read aloud in Vue 3 with one button or one composable. The voice runs in the browser: no server, no API key, no cost per word.",
   "keywords": [
     "vue",
@@ -50,6 +50,6 @@
     "vue": ">=3.3.0"
   },
   "dependencies": {
-    "kanti-tts-player": "^1.0.0"
+    "kanti-tts-player": "^1.0.2"
   }
 }

@@ -54,6 +54,6 @@
     "three": ">=0.160.0"
   },
   "dependencies": {
-    "kanti-tts-player": "^1.0.0"
+    "kanti-tts-player": "^1.0.2"
   }
 }

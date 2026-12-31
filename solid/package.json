@@ -50,6 +50,6 @@
     "solid-js": "^1.8.0 || ^2.0.0"
   },
   "dependencies": {
-    "kanti-tts-player": "^1.0.0"
+    "kanti-tts-player": "^1.0.2"
   }
 }

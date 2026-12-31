@@ -1,6 +1,6 @@
 {
   "name": "kanti-tts-svelte",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Read aloud in Svelte 5 and SvelteKit with one button or one function. The voice runs in the browser: no server, no API key, no cost per word.",
   "keywords": [
     "svelte",
@@ -53,7 +53,7 @@
     "svelte": "^5.0.0"
   },
   "dependencies": {
-    "kanti-tts-player": "^1.0.0"
+    "kanti-tts-player": "^1.0.2"
   },
   "svelte": "./index.js"
 }
