@@ -22,7 +22,9 @@ jobs:
             c="python3 -m ziglang cc -target $1 -O3 -std=c99 -ffp-contract=off -s -shared -Ic/include -Iengine $5"
             src="c/src/kanti_lib.c engine/kt.c engine/g2p.c"
             $c '-DKT_WEIGHTS="kt_weights.h"' $src -lm $6 -o "out/$2/$3"
-            $c '-DKT_WEIGHTS="kt_weights.h"' -I"$RUNNER_TEMP/jni" java/native/kanti_jni.c $src -lm $6 -o "outjni/$2/$4"
+            # The Linux jni_md.h does not export functions from a Windows DLL.
+            j=""; case "$1" in *windows*) j='-DJNIEXPORT=__declspec(dllexport)' ;; esac
+            $c '-DKT_WEIGHTS="kt_weights.h"' $j -I"$RUNNER_TEMP/jni" java/native/kanti_jni.c $src -lm $6 -o "outjni/$2/$4"
           }
           u="-fPIC -fvisibility=hidden"
           one x86_64-linux-gnu.2.17 linux-x64 libkanti.so libkanti_jni.so "$u" -lpthread
