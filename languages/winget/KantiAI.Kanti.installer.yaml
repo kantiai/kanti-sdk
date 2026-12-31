@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.9.0.schema.json
+PackageIdentifier: KantiAI.Kanti
+PackageVersion: 1.0.1
+InstallerType: zip
+NestedInstallerType: portable
+Commands:
+- kanti
+ReleaseDate: 2026-12-31
+Installers:
+- Architecture: x64
+  NestedInstallerFiles:
+  - RelativeFilePath: kanti-1.0.1-windows-x64\kanti.exe
+    PortableCommandAlias: kanti
+  InstallerUrl: https://github.com/kantiai/kanti-sdk/releases/download/cli-v1.0.1/kanti-1.0.1-windows-x64.zip
+  InstallerSha256: E98B79DC8C7EDE9BD8E61B2286BEE9046048B5D4E07831E666B863A85853CC5A
+- Architecture: arm64
+  NestedInstallerFiles:
+  - RelativeFilePath: kanti-1.0.1-windows-arm64\kanti.exe
+    PortableCommandAlias: kanti
+  InstallerUrl: https://github.com/kantiai/kanti-sdk/releases/download/cli-v1.0.1/kanti-1.0.1-windows-arm64.zip
+  InstallerSha256: 5690BA7BE05E663186DCC690D90249E28DEEBACA25FB4C71B98D23E1D023E515
+ManifestType: installer
+ManifestVersion: 1.9.0

@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.9.0.schema.json
+PackageIdentifier: KantiAI.Kanti
+PackageVersion: 1.0.1
+PackageLocale: en-US
+Publisher: Kanti AI
+PublisherUrl: https://kantiai.com/?utm_source=winget&utm_medium=listing
+PublisherSupportUrl: https://github.com/kantiai/kanti-sdk/issues
+PackageName: Kanti
+PackageUrl: https://github.com/kantiai/kanti-sdk
+License: Apache-2.0
+LicenseUrl: https://github.com/kantiai/kanti-sdk/blob/main/LICENSE
+ShortDescription: Type a line and your computer says it out loud. A small offline English voice in one file.
+Description: |-
+  Text to speech without the cloud. Kanti turns a line of English into speech on your own computer, with no account, no key and no internet. It plays through the speakers or writes a WAV file.
+Moniker: kanti
+Tags:
+- accessibility
+- cli
+- offline
+- speech
+- speech-synthesis
+- text-to-speech
+- tts
+- voice
+ReleaseNotesUrl: https://github.com/kantiai/kanti-sdk/releases/tag/cli-v1.0.1
+ManifestType: defaultLocale
+ManifestVersion: 1.9.0
