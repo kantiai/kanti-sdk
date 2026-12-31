@@ -1,6 +1,6 @@
 # Your Tauri app speaks
 
-![A face says a line, next to the code app.kanti().speak(...)](https://cdn.jsdelivr.net/npm/tauri-plugin-kanti-tts-api@1/picture.svg)
+![A face says a line, next to the code app.kanti().speak(...)](https://raw.githubusercontent.com/kantiai/kanti-sdk/main/tauri/picture.svg)
 
 "Your tea is ready." "The build failed." "Three new orders." One line of Rust or JavaScript says it out loud, even while the window is hidden. **[Hear the voice](https://kantiai.com/?utm_source=npm_tauri&utm_medium=listing)**: type a line and listen.
 
