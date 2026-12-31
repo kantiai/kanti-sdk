@@ -71,7 +71,9 @@ def main():
     try:
         line = proc.stdout.readline()
         m = re.search(r":(\d+)", line)
-        assert m, f"failed to parse port from: {line!r}"
+        if not m:
+            proc.kill()
+            sys.exit(f"the server did not start: {line!r}\n{proc.communicate()[1]}")
         port = int(m.group(1))
 
         # Home Assistant is told where the voice is

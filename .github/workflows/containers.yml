@@ -63,6 +63,13 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Download the published images
+        run: |
+          # In the first minutes after an upload the registry sometimes says 404 for a part that is there.
+          for name in kanti-tts kanti-tts-wyoming; do
+            for try in 1 2 3 4 5 6; do docker pull "ghcr.io/kantiai/$name:1.0.1" && break; sleep 15; done
+            docker image inspect --format '{{.RepoDigests}} {{.Architecture}}' "ghcr.io/kantiai/$name:1.0.1"
+          done
       - name: 50 reference sentences from the published images
         run: |
           printf '#!/bin/sh\nexec docker run --rm --network host --entrypoint /kanti-server ghcr.io/kantiai/kanti-tts:1.0.1 "$@"\n' > server.sh
