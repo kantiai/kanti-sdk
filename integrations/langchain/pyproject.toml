@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "langchain-kanti"
+version = "1.0.0"
+description = "Let your LangChain agent speak. Offline English text to speech in 254 KB, no API key."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "Kanti AI", email = "desk@kantiai.com" }]
+keywords = ["text-to-speech", "tts", "voice", "offline", "speech", "langchain", "langgraph", "agent", "tool"]
+classifiers = [
+    "Intended Audience :: Developers",
+    "Natural Language :: English",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+dependencies = [
+    "kanti-tts>=1.0.1",
+    "langchain-core>=1.0,<2",
+]
+
+[project.urls]
+Homepage = "https://kantiai.com/?utm_source=langchain&utm_medium=listing"
+Documentation = "https://github.com/kantiai/kanti-sdk/tree/main/integrations/langchain"
+Source = "https://github.com/kantiai/kanti-sdk"
+Issues = "https://github.com/kantiai/kanti-sdk/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["langchain_kanti"]
+
+[tool.hatch.build.targets.sdist]
+exclude = ["/assets"]

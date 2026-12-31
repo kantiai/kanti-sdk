@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "llama-index-tools-kanti"
+version = "1.0.0"
+description = "Let your LlamaIndex agent speak. Offline English text to speech in 254 KB, no API key."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "Kanti AI", email = "desk@kantiai.com" }]
+keywords = ["text-to-speech", "tts", "voice", "offline", "speech", "llama-index", "agent", "tool"]
+classifiers = [
+    "Intended Audience :: Developers",
+    "Natural Language :: English",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+dependencies = [
+    "kanti-tts>=1.0.1",
+    "llama-index-core>=0.13.0,<0.15",
+]
+
+[project.urls]
+Homepage = "https://kantiai.com/?utm_source=llamaindex&utm_medium=listing"
+Documentation = "https://github.com/kantiai/kanti-sdk/tree/main/integrations/llamaindex"
+Source = "https://github.com/kantiai/kanti-sdk"
+Issues = "https://github.com/kantiai/kanti-sdk/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["llama_index"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/llama_index", "/test"]
+
+[tool.llamahub]
+contains_example = false
+import_path = "llama_index.tools.kanti"
+
+[tool.llamahub.class_authors]
+KantiToolSpec = "kantiai"

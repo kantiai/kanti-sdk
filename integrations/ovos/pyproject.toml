@@ -1,0 +1,45 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ovos-tts-plugin-kanti"
+version = "1.0.0"
+description = "A 254 KB English voice for OpenVoiceOS and Neon. Runs on the device, no API key."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Kanti AI", email = "desk@kantiai.com" }]
+keywords = ["text-to-speech", "tts", "voice", "offline", "speech", "ovos", "openvoiceos", "neon", "mycroft", "voice-assistant"]
+classifiers = [
+    "Intended Audience :: Developers",
+    "Natural Language :: English",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+dependencies = [
+    "kanti-tts>=1.0.1",
+    "ovos-plugin-manager>=2.2.0,<3",
+]
+
+[project.urls]
+Homepage = "https://kantiai.com/?utm_source=openvoiceos&utm_medium=listing"
+Documentation = "https://github.com/kantiai/kanti-sdk/tree/main/integrations/ovos"
+Source = "https://github.com/kantiai/kanti-sdk"
+Issues = "https://github.com/kantiai/kanti-sdk/issues"
+
+[project.entry-points."opm.tts"]
+ovos-tts-plugin-kanti = "ovos_tts_plugin_kanti:KantiTTSPlugin"
+
+[project.entry-points."opm.tts.config"]
+"ovos-tts-plugin-kanti.config" = "ovos_tts_plugin_kanti:KantiTTSPluginConfig"
+
+[tool.hatch.build.targets.wheel]
+packages = ["ovos_tts_plugin_kanti"]
+
+[tool.hatch.build.targets.sdist]
+exclude = ["/assets"]
