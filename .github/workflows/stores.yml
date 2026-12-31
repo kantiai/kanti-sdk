@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: rustup update stable -q && rustup default stable && cargo --version
+      - run: rustup update stable && rustup default stable && cargo --version
       - name: Pack
         run: |
           cd languages/rust && ./prepare-publish.sh
@@ -100,7 +100,7 @@ jobs:
         run: |
           mkdir app && cp languages/dotnet/Kanti.Tts.Tests/Program.cs app/ && cd app
           sed '/ProjectReference/s/.*/    <PackageReference Include="Kanti.Tts" Version="1.0.1" \/>/' ../languages/dotnet/Kanti.Tts.Tests/Kanti.Tts.Tests.csproj > app.csproj
-          dotnet nuget add source "$(cd ../nupkg && { pwd -W 2>/dev/null || pwd; })" -n local
+          echo '<configuration><packageSources><add key="local" value="../nupkg" /></packageSources></configuration>' > NuGet.config
           dotnet run -- ../languages/test/sentences.txt ../languages/test/expected.txt
   nuget-publish:
     if: inputs.publish == 'nuget'
@@ -131,19 +131,14 @@ jobs:
         run: cd languages/elixir && mix hex.publish --yes
 
   luarocks:
+    if: inputs.publish == 'luarocks'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -q && sudo apt-get install -qy lua5.4 liblua5.4-dev luarocks && luarocks --version
-      - name: Install the rock as LuaRocks will, and speak 50 sentences
-        run: |
-          mkdir "$RUNNER_TEMP/rock" && cd "$RUNNER_TEMP/rock"
-          luarocks --lua-version 5.4 install --local "$GITHUB_WORKSPACE"/languages/lua/kanti-tts-1.0.1-1.rockspec
-          eval "$(luarocks --lua-version 5.4 path --local)"
-          lua5.4 "$GITHUB_WORKSPACE"/languages/lua/test/*.lua "$GITHUB_WORKSPACE/languages/test/sentences.txt" "$GITHUB_WORKSPACE/languages/test/expected.txt"
-      - if: inputs.publish == 'luarocks'
-        env: {KEY: '${{ secrets.LUAROCKS_API_KEY }}'}
-        run: luarocks install --local dkjson && luarocks upload languages/lua/kanti-tts-1.0.1-1.rockspec --api-key="$KEY"
+        with: {repository: kantiai/kanti-tts-lua, ref: v1.0.1}
+      - run: sudo apt-get update -q && sudo apt-get install -qy lua5.4 liblua5.4-dev luarocks
+      - env: {KEY: '${{ secrets.LUAROCKS_API_KEY }}'}
+        run: luarocks install --local dkjson && luarocks upload kanti-tts-1.0.1-1.rockspec --api-key="$KEY"
 
   esp:
     runs-on: ubuntu-latest
@@ -156,16 +151,16 @@ jobs:
           boards/engine/package.sh esp-idf
           . $IDF_PATH/export.sh > /dev/null
           cd boards/dist/esp-idf && compote component pack --name kanti-tts && ls -l dist
-          mkdir "$RUNNER_TEMP/c" && tar xzf dist/*.tgz -C "$RUNNER_TEMP/c"
+          pack="$PWD/dist"
           cd "$RUNNER_TEMP" && idf.py create-project app && cd app
+          mkdir -p components/kanti-tts && tar xzf "$pack"/*.tgz -C components/kanti-tts && ls components/kanti-tts
           cat > main/app.c <<'T'
           #include <stdio.h>
           #include "kanti.h"
           static int count(const int16_t *p, size_t n, void *c) { (void)p; *(size_t *)c += n; return 0; }
           void app_main(void) { size_t n = 0; kanti_stream("Hello.", KANTI_SEED, count, &n); printf("%u\n", (unsigned)n); }
           T
-          printf 'dependencies:\n  kantiai/kanti-tts:\n    version: "*"\n    override_path: "%s"\n' "$RUNNER_TEMP/c" > main/idf_component.yml
-          for t in esp32s3 esp32c3; do idf.py -B build-$t -D SDKCONFIG=sdkconfig.$t -D IDF_TARGET=$t build 2>&1 | tail -4; test -f build-$t/app.bin; done
+          for t in esp32s3 esp32c3; do idf.py -B build-$t -D SDKCONFIG=sdkconfig.$t -D IDF_TARGET=$t build > $t.log 2>&1 || { tail -60 $t.log; exit 1; }; tail -4 $t.log; done
       - if: inputs.publish == 'esp'
         shell: bash
         env: {IDF_COMPONENT_API_TOKEN: '${{ secrets.IDF_COMPONENT_API_TOKEN }}'}

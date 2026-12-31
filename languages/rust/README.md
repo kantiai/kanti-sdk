@@ -1,18 +1,18 @@
-# kanti-tts for Rust
+# Kanti TTS for Rust
 
-The workspace has two crates:
+**A small English voice that speaks offline, 254 KB.** Text to speech (TTS) for Rust with the engine and the voice in the crate. No API key, no server and no model to download.
 
-- `kanti-tts-sys` is a `#![no_std]` FFI crate that compiles `engine/kt.c` and `engine/g2p.c`, which hold the engine and the voice in 254 KB.
-- `kanti-tts` is the safe `std` crate. It serialises engine calls behind a mutex.
+[![Type a sentence and hear it made in your browser](https://raw.githubusercontent.com/kantiai/kanti-tts/main/assets/card.png)](https://kantiai.com/?utm_source=crates&utm_medium=listing)
+
+[Hear it at kantiai.com](https://kantiai.com/?utm_source=crates&utm_medium=listing) · [All toolkits](https://github.com/kantiai/kanti-sdk) · [A voice of your own](https://kantiai.com/for-products/)
 
 ## Install
 
-Add the crate from GitHub. Cargo finds it inside the repository and builds the C sources with your C compiler.
-
-```toml
-[dependencies]
-kanti-tts = { git = "https://github.com/kantiai/kanti-sdk" }
+```sh
+cargo add kanti-tts
 ```
+
+It needs a C compiler. `kanti-tts` is the safe crate. `kanti-tts-sys` is the `no_std` crate under it.
 
 ## Example
 
