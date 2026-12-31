@@ -31,7 +31,8 @@ def main():
     exp_path = sys.argv[4]
 
     proc = subprocess.Popen(
-        [sys.executable, script, "--lib", lib_path],
+        # "-" as the library path tests the engine inside the kanti-tts package
+        [sys.executable, script] + ([] if lib_path == "-" else ["--lib", lib_path]),
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -41,6 +42,8 @@ def main():
         # 1) initialize & tools/list
         r = rpc(proc, 1, "initialize", {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "test", "version": "1"}})
         assert r["result"]["serverInfo"]["name"] == "kanti-tts-mcp"
+
+        proc.stdin.write('{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":1}}\n')
 
         r = rpc(proc, 2, "tools/list")
         names = {t["name"] for t in r["result"]["tools"]}

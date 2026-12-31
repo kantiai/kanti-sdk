@@ -1,0 +1,20 @@
+name: MCP registry
+on:
+  workflow_dispatch:
+  push:
+    paths: [languages/mcp-server/server.json]
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  publish:
+    if: github.repository == 'kantiai/kanti-sdk'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish server.json
+        working-directory: languages/mcp-server
+        run: |
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz -C "$RUNNER_TEMP" mcp-publisher
+          "$RUNNER_TEMP/mcp-publisher" login github-oidc
+          "$RUNNER_TEMP/mcp-publisher" publish
