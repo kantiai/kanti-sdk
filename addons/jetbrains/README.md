@@ -2,6 +2,8 @@
 
 Hear your build, your errors and your text. A small English voice that speaks offline, 254 KB.
 
+![The actions of Kanti Tiny in IntelliJ IDEA](preview.png)
+
 **[Hear it](https://kantiai.com/?utm_source=jetbrains&utm_medium=listing)**: type a sentence and listen in your browser.
 
 The voice runs on your computer. There is no account, no API key and no network request when it speaks.

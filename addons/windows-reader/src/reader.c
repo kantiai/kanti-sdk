@@ -29,6 +29,18 @@ static HFONT font, big;
 static HANDLE thread;
 static volatile LONG stopping;
 
+/* "Dr. Lee" is one sentence, and so is "J. Smith". */
+static int title(const wchar_t *t, int from, int dot)
+{
+	static const wchar_t *const known[] = { L"Mr", L"Mrs", L"Ms", L"Dr", L"Prof", L"St", L"Mt", L"Rev" };
+	int a = dot;
+	while (a > from && iswalnum(t[a - 1])) a--;
+	if (dot - a == 1) return iswupper(t[a]) != 0;
+	for (int i = 0; i < 8; i++)
+		if ((int)wcslen(known[i]) == dot - a && !wcsncmp(known[i], t + a, dot - a)) return 1;
+	return 0;
+}
+
 /* Sentences. A new line always ends one. */
 static int split(const wchar_t *t, Piece *out, int max)
 {
@@ -42,7 +54,7 @@ static int split(const wchar_t *t, Piece *out, int max)
 			if (iswspace(t[i])) {
 				int k = i - 1;
 				while (k > from && wcschr(L"\"')]\x201D\x2019", t[k])) k--;
-				if (wcschr(L".!?\x2026", t[k]) && i + 1 < len && (iswupper(t[i + 1]) || iswdigit(t[i + 1]) || wcschr(L"\"'(\x201C\x2018", t[i + 1]))) break;
+				if (wcschr(L".!?\x2026", t[k]) && !(t[k] == L'.' && title(t, from, k)) && i + 1 < len && (iswupper(t[i + 1]) || iswdigit(t[i + 1]) || wcschr(L"\"'(\x201C\x2018", t[i + 1]))) break;
 				space = i;
 			}
 			if (i - from >= LONGEST) { if (space > from) i = space; break; }

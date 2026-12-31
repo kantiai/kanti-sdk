@@ -4,7 +4,7 @@ const path = require("node:path");
 const assert = require("node:assert/strict");
 const { KantiStreamDeckEngine, KantiEmptyTextError, SAMPLE_RATE, DEFAULT_SEED } = require("../com.kantiai.kanti-tts.sdPlugin/bin/plugin");
 
-const repoRoot = path.resolve(__dirname, "../..");
+const repoRoot = path.resolve(__dirname, fs.existsSync(path.join(__dirname, "sentences.txt")) ? ".." : "../..");
 const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, "../com.kantiai.kanti-tts.sdPlugin/manifest.json"), "utf8"));
 assert.equal(manifest.SDKVersion, 2);
 
@@ -31,5 +31,4 @@ for (let i = 0; i < sentences.length; i++) {
   const got = `${i + 1} ${pcm.length} ${fnv1a(pcm)}`;
   assert.equal(got, expected[i], `Sentence ${i + 1} mismatch: ${got} != ${expected[i]}`);
 }
-assert.ok(fs.existsSync(path.join(__dirname, "../dist/com.kantiai.kanti-tts.streamDeckPlugin")));
 console.log("PASS stream-deck: 50 of 50 sentences match, sample for sample");

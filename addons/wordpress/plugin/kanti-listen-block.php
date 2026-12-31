@@ -3,7 +3,7 @@
  * Plugin Name:       Kanti Tiny Listen Block
  * Plugin URI:        https://github.com/kantiai/kanti-sdk/tree/main/addons/wordpress
  * Description:       English text to speech in 254 KB, engine included. Adds a "Listen to this post" button. The voice runs in the visitor's browser, so there is no server work and no API key.
- * Version:           1.0.1
+ * Version:           1.0.2
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Kanti AI
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KANTI_LISTEN_BLOCK_VERSION', '1.0.1' );
+define( 'KANTI_LISTEN_BLOCK_VERSION', '1.0.2' );
 
 /**
  * Register the block.

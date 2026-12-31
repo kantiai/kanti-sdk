@@ -33,7 +33,7 @@
       const clean = line.replace(/\s+/g, " ").trim();
       if (!clean) continue;
       let piece = "";
-      for (const sentence of clean.split(/(?<=[.!?]["')\]\u201d\u2019]?) /)) {
+      for (const sentence of clean.split(/(?<=[.!?]["')\]\u201d\u2019]?)(?<!\b(?:Mr|Mrs|Ms|Dr|Prof|St|Mt|Rev|[A-Z])\.) /)) {
         for (let rest = sentence; rest; ) {
           let part = rest;
           if (rest.length > MAX_CHARS) {

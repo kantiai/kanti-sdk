@@ -19,7 +19,7 @@ async function main() {
   const blockJson = JSON.parse(fs.readFileSync(path.join(__dirname, "../plugin/block/block.json"), "utf8"));
   assert.equal(blockJson.name, "kantiai/listen-post");
 
-  const zipPath = path.join(__dirname, "../dist/kanti-listen-block-1.0.1.zip");
+  const zipPath = path.join(__dirname, "../dist/kanti-listen-block-1.0.2.zip");
   assert.ok(fs.existsSync(zipPath), "Missing WordPress plugin ZIP");
   const entries = execFileSync("unzip", ["-Z1", zipPath], { encoding: "utf8" }).split(/\r?\n/);
   for (const req of [

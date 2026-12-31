@@ -4,7 +4,7 @@
   "Name": "Kanti Voice",
   "Description": "Type say and a sentence, and hear it. Reads the clipboard aloud, saves WAV files. Small offline English voice, no account.",
   "Author": "Kanti AI",
-  "Version": "1.0.1",
+  "Version": "1.0.2",
   "Language": "python",
   "Website": "https://github.com/kantiai/Flow.Launcher.Plugin.KantiVoice",
   "ExecuteFileName": "main.py",

@@ -10,17 +10,16 @@
   </style>
 </head>
 <body>
-  <label for="phrase">Phrase to speak offline:</label>
-  <textarea id="phrase" placeholder="Starting stream in five minutes."></textarea>
+  <label for="phrase">What the key says</label>
+  <textarea id="phrase" ></textarea>
   <script>
     let ws = null, ctx = null;
     function connectElgatoStreamDeckSocket(port, uuid, registerEvent, info, actionInfo) {
       ctx = uuid;
       const parsed = JSON.parse(actionInfo || "{}");
       const el = document.getElementById("phrase");
-      if (parsed.payload && parsed.payload.settings && parsed.payload.settings.phrase) {
-        el.value = parsed.payload.settings.phrase;
-      }
+      const settings = (parsed.payload && parsed.payload.settings) || {};
+      el.value = settings.phrase === undefined ? "Be right back in five minutes." : settings.phrase;
       ws = new WebSocket("ws://127.0.0.1:" + port);
       ws.onopen = () => ws.send(JSON.stringify({ event: registerEvent, uuid }));
       el.addEventListener("input", () => {

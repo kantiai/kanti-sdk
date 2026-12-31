@@ -1,0 +1,24 @@
+name: Test in the real WordPress
+on:
+  push: { paths-ignore: ["*.md", "*.png"] }
+  workflow_dispatch:
+jobs:
+  check: # The checks that WordPress.org runs on every new plugin.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p build out; rsync -a --exclude .git --exclude .github --exclude build --exclude out --exclude README.md --exclude "*.png" ./ build/kanti-listen-block/; cd build; zip -qr ../out/kanti-listen-block-1.0.2.zip kanti-listen-block
+      - uses: actions/upload-artifact@v4
+        with: { name: zip, path: out }
+      - uses: WordPress/plugin-check-action@v1
+        with: { build-dir: ./build/kanti-listen-block, slug: kanti-listen-block }
+  release: # The file that the check above has just used.
+    if: github.ref_type == 'tag'
+    needs: check
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: zip, path: files }
+      - run: gh release create $GITHUB_REF_NAME files/*.zip --repo $GITHUB_REPOSITORY --title "Listen to this post 1.0.2" --notes "Titles such as Dr. and St. are read in one breath with the name."
+        env: { GH_TOKEN: "${{ github.token }}" }

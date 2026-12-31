@@ -45,7 +45,7 @@ wires = {"K1": "S1", "K2": "S2", "K3": "S3", "U1": "S1", "H1": "S1", "S3": "N1"}
 places = {"K1": (30, 30), "U1": (30, 160), "H1": (30, 290), "S1": (280, 160), "K2": (30, 420), "S2": (280, 420), "K3": (30, 550), "S3": (280, 550), "N1": (510, 550)}
 plist = {
     "bundleid": "com.kantiai.alfred", "category": "Tools", "createdby": "Kanti AI", "description": "Read any text aloud with a small offline voice",
-    "disabled": False, "name": "Kanti Tiny", "readme": README, "version": "1.0.2", "webaddress": "https://kantiai.com/?utm_source=alfred&utm_medium=listing",
+    "disabled": False, "name": "Kanti Tiny", "readme": README, "version": "1.0.3", "webaddress": "https://kantiai.com/?utm_source=alfred&utm_medium=listing",
     "objects": objects, "connections": {a: [{"destinationuid": b, "modifiers": 0, "modifiersubtext": "", "vitoclose": False}] for a, b in wires.items()},
     "uidata": {k: {"xpos": x, "ypos": y} for k, (x, y) in places.items()}, "variables": {}, "variablesdontexport": [],
     "userconfigurationconfig": [setting("say_keyword", "Keyword: read aloud", "kanti"), setting("stop_keyword", "Keyword: stop", "kantistop"), setting("wav_keyword", "Keyword: save as WAV", "kantiwav")],

@@ -12,7 +12,7 @@ cd kanti-sdk/addons
 node wordpress/build.js
 ```
 
-Upload `wordpress/dist/kanti-listen-block-1.0.1.zip` in **WordPress Admin > Plugins > Add New > Upload Plugin** and activate it.
+Upload `wordpress/dist/kanti-listen-block-1.0.2.zip` in **WordPress Admin > Plugins > Add New > Upload Plugin** and activate it.
 
 ## Example
 

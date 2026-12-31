@@ -25,7 +25,7 @@ const stage = path.join(dir, "build/kanti-listen-block");
 fs.rmSync(path.join(dir, "build"), { recursive: true, force: true });
 fs.cpSync(pluginDir, stage, { recursive: true });
 
-const zipPath = path.join(dir, "dist/kanti-listen-block-1.0.1.zip");
+const zipPath = path.join(dir, "dist/kanti-listen-block-1.0.2.zip");
 fs.rmSync(zipPath, { force: true });
 execFileSync("zip", ["-rq", zipPath, "kanti-listen-block"], { cwd: path.join(dir, "build"), stdio: "inherit" });
 console.log(`Built ${path.relative(repoRoot, zipPath)} (${fs.statSync(zipPath).size} bytes)`);

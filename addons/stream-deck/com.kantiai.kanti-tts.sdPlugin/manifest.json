@@ -1,14 +1,14 @@
 {
   "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
   "UUID": "com.kantiai.kanti-tts",
-  "Name": "Kanti Tiny TTS",
-  "Version": "1.0.1.0",
+  "Name": "Kanti Voice",
+  "Version": "1.0.2.0",
   "Author": "Kanti AI",
-  "Description": "English text to speech in 254 KB, engine included. Speak custom phrases or alert files offline on button press.",
-  "Category": "Kanti Tiny",
-  "CategoryIcon": "imgs/category-icon",
-  "Icon": "imgs/plugin-icon",
-  "URL": "https://kantiai.com",
+  "Description": "Press a key, and your computer says your sentence. A small English voice that works offline, without an account.",
+  "Category": "Kanti Voice",
+  "CategoryIcon": "imgs/category",
+  "Icon": "imgs/plugin",
+  "URL": "https://kantiai.com/?utm_source=streamdeck&utm_medium=listing",
   "CodePath": "bin/plugin.js",
   "SDKVersion": 2,
   "Nodejs": {
@@ -16,8 +16,14 @@
     "Debug": "disabled"
   },
   "OS": [
-    { "Platform": "mac", "MinimumVersion": "12" },
-    { "Platform": "windows", "MinimumVersion": "10" }
+    {
+      "Platform": "mac",
+      "MinimumVersion": "12"
+    },
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
   ],
   "Software": {
     "MinimumVersion": "6.5"
@@ -25,21 +31,27 @@
   "Actions": [
     {
       "UUID": "com.kantiai.kanti-tts.speak-phrase",
-      "Name": "Speak Phrase",
-      "Tooltip": "Speak a custom phrase offline with Kanti Tiny",
-      "Icon": "imgs/action-icon",
+      "Name": "Say a Sentence",
+      "Tooltip": "Says your sentence out loud",
+      "Icon": "imgs/say",
       "PropertyInspectorPath": "ui/speak-phrase.html",
       "States": [
-        { "Image": "imgs/key-icon", "TitleAlignment": "bottom" }
+        {
+          "Image": "imgs/say-key",
+          "TitleAlignment": "bottom"
+        }
       ]
     },
     {
       "UUID": "com.kantiai.kanti-tts.stop",
-      "Name": "Stop Speech",
-      "Tooltip": "Stop active Kanti Tiny playback",
-      "Icon": "imgs/action-icon",
+      "Name": "Stop Speaking",
+      "Tooltip": "Quiet at once",
+      "Icon": "imgs/stop",
       "States": [
-        { "Image": "imgs/key-icon", "TitleAlignment": "bottom" }
+        {
+          "Image": "imgs/stop-key",
+          "TitleAlignment": "bottom"
+        }
       ]
     }
   ]

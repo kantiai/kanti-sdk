@@ -13,15 +13,8 @@ fs.mkdirSync(path.join(pluginDir, "imgs"), { recursive: true });
 fs.mkdirSync(path.join(dir, "dist"), { recursive: true });
 
 fs.copyFileSync(require("../core/wasm/find.js"), path.join(pluginDir, "wasm/kanti.wasm"));
-// Official Kanti icon sizes matching Elgato Stream Deck Marketplace specs
-fs.copyFileSync(path.join(repoRoot, "assets/icons/icon-256.png"), path.join(pluginDir, "imgs/plugin-icon.png"));
-fs.copyFileSync(path.join(repoRoot, "assets/icons/icon-512.png"), path.join(pluginDir, "imgs/plugin-icon@2x.png"));
-fs.copyFileSync(path.join(repoRoot, "assets/icons/icon-72.png"), path.join(pluginDir, "imgs/key-icon.png"));
-fs.copyFileSync(path.join(repoRoot, "assets/icons/icon-144.png"), path.join(pluginDir, "imgs/key-icon@2x.png"));
-fs.copyFileSync(path.join(repoRoot, "assets/icons/icon-24.png"), path.join(pluginDir, "imgs/action-icon.png"));
-fs.copyFileSync(path.join(repoRoot, "assets/icons/icon-40.png"), path.join(pluginDir, "imgs/action-icon@2x.png"));
-fs.copyFileSync(path.join(repoRoot, "assets/icons/icon-32.png"), path.join(pluginDir, "imgs/category-icon.png"));
-fs.copyFileSync(path.join(repoRoot, "assets/icons/icon-64.png"), path.join(pluginDir, "imgs/category-icon@2x.png"));
+fs.copyFileSync(path.join(repoRoot, "assets/icons/icon-256.png"), path.join(pluginDir, "imgs/plugin.png"));
+fs.copyFileSync(path.join(repoRoot, "assets/icons/icon-512.png"), path.join(pluginDir, "imgs/plugin@2x.png"));
 
 for (const legal of ["LICENSE", "NOTICE", "CMUDICT-LICENSE"]) {
   fs.copyFileSync(path.join(repoRoot, legal), path.join(pluginDir, legal));

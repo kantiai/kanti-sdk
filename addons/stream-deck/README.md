@@ -1,29 +1,27 @@
-# Kanti Tiny for Elgato Stream Deck
+# Kanti Voice for Stream Deck
 
-This Stream Deck SDK v2 plugin speaks a phrase when you press a key. The voice runs on your computer in WebAssembly.
+Press a key, and your computer says your sentence. On stream, in a meeting, or across the room.
 
-## Install
+![Two Stream Deck keys: Say a Sentence, and Stop Speaking](preview.png)
 
-Build the plugin with Node:
+**[Hear it](https://kantiai.com/?utm_source=streamdeck&utm_medium=listing)**: type a sentence and listen in your browser.
 
-```sh
-git clone https://github.com/kantiai/kanti-sdk
-cd kanti-sdk/addons
-node stream-deck/build.js
-```
+## Quick start
 
-Then open `stream-deck/dist/com.kantiai.kanti-tts.streamDeckPlugin`, and the Stream Deck app installs it.
+1. Download the file from the [latest release](https://github.com/kantiai/kanti-voice-stream-deck/releases/latest) and open it. The Stream Deck app installs it.
+2. Drag **Say a Sentence** to a key and write your sentence.
+3. Press the key.
 
-## Example
+**Stop Speaking** is the second action. A new sentence ends the one before.
 
-Drag **Speak Phrase** onto any Stream Deck key, enter `"Be right back in five minutes."`, and press the key to speak offline.
+## Good to know
 
-## Build from source
+- The voice speaks English. It is in the plugin and runs on your computer, so there is no account and no network request.
+- Your viewers hear it when your stream program takes the desktop sound.
+- Windows 10 or newer, or macOS 12 or newer, with Stream Deck 6.5 or newer.
 
-```sh
-./core/wasm/build.sh && node stream-deck/build.js && node stream-deck/test/proof.js
-```
+## How it is tested
 
-## Licence
+Each change goes through Elgato's own check. Then a script plays the Stream Deck app on Windows and on a Mac: it starts the plugin, presses keys, and on Windows it records the sound card. The real Stream Deck app for Windows starts the plugin as well. It has not been pressed on a real deck by us yet.
 
-Apache-2.0. Includes `NOTICE` and `CMUDICT-LICENSE`.
+Apache License 2.0. The pronunciations use the CMU Pronouncing Dictionary, see `CMUDICT-LICENSE`.

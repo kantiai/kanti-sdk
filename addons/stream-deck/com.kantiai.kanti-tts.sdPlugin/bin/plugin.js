@@ -12,6 +12,7 @@ const { spawn } = require("node:child_process");
 
 const SAMPLE_RATE = 24000;
 const DEFAULT_SEED = 0x5EED1234;
+const FIRST_PHRASE = "Be right back in five minutes."; // Also in ui/speak-phrase.html.
 
 class KantiEmptyTextError extends Error {
   constructor(msg = "Text to speak must not be empty.") {
@@ -65,6 +66,7 @@ class KantiStreamDeckEngine {
     this._textCap = this._exp.kanti_text_cap();
     this._exp.kanti_init();
     this._proc = null;
+    this._kept = new Map();
   }
 
   say(text, seed = DEFAULT_SEED) {
@@ -109,48 +111,72 @@ class KantiStreamDeckEngine {
     }
   }
 
+  /** Keeps the last sentences, so that a key that is pressed often answers at once. */
   sayWav(text, seed = DEFAULT_SEED) {
-    return encodeWav(this.say(text, seed));
+    const key = seed + " " + text;
+    const wav = this._kept.get(key) || encodeWav(this.say(text, seed));
+    this._kept.delete(key);
+    this._kept.set(key, wav);
+    if (this._kept.size > 64) this._kept.delete(this._kept.keys().next().value);
+    return wav;
   }
 
+  /** Ends the sentence that is playing. */
   stop() {
-    if (this._proc) {
-      try { this._proc.kill("SIGTERM"); } catch (_) {}
-      this._proc = null;
-    }
+    this._turn = (this._turn || 0) + 1;
+    if (this._windows) this._windows.stdin.write("\n");
+    else if (this._proc) this._proc.kill();
+    this._proc = null;
   }
 
-  speak(text, seed = DEFAULT_SEED) {
+  /** Plays the text. A new text ends the one before. */
+  speak(text, failed = () => {}) {
     this.stop();
-    const wav = this.sayWav(text, seed);
-    const tmp = path.join(os.tmpdir(), `kanti-sd-${Date.now()}.wav`);
-    fs.writeFileSync(tmp, wav);
-    const [cmd, args] = process.env.KANTI_AUDIO_PLAYER
-      ? [process.env.KANTI_AUDIO_PLAYER, [tmp]]
-      : process.platform === "darwin"
-        ? ["afplay", [tmp]]
-        : ["powershell", ["-NoProfile", "-Command", `(New-Object System.Media.SoundPlayer '${tmp.replace(/'/g, "''")}').PlaySync()`]];
-    const proc = spawn(cmd, args, { stdio: "ignore" });
+    const turn = this._turn;
+    const file = path.join(os.tmpdir(), `kanti-sd-${process.pid}-${turn % 4}.wav`);
+    fs.writeFileSync(file, this.sayWav(text));
+    if (process.platform === "win32" && !process.env.KANTI_AUDIO_PLAYER) {
+      // One player for all sentences: starting PowerShell for each would add a second before the first word.
+      this._player(failed).stdin.write(file + "\n");
+      return;
+    }
+    const proc = spawn(process.env.KANTI_AUDIO_PLAYER || "/usr/bin/afplay", [file], { stdio: "ignore" });
     this._proc = proc;
-    const cleanup = () => {
-      if (this._proc === proc) this._proc = null;
-      try { fs.unlinkSync(tmp); } catch (_) {}
-    };
-    proc.on("exit", cleanup);
-    proc.on("error", cleanup);
+    proc.on("error", failed);
+    proc.on("exit", () => { if (this._proc === proc) this._proc = null; });
+  }
+
+  _player(failed = () => {}) {
+    if (!this._windows) {
+      const loop = "[Console]::InputEncoding=[Text.Encoding]::UTF8; $p=New-Object Media.SoundPlayer; while($null -ne ($f=[Console]::In.ReadLine())){ $p.Stop(); if($f){ $p.SoundLocation=$f; $p.Load(); $p.Play() } }";
+      this._windows = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", loop], { stdio: ["pipe", "ignore", "ignore"], windowsHide: true });
+      this._windows.on("error", failed);
+      this._windows.on("exit", () => { this._windows = null; });
+      this._windows.stdin.on("error", () => {});
+    }
+    return this._windows;
+  }
+
+  close() {
+    this.stop();
+    if (this._windows) this._windows.stdin.end();
+    for (let i = 0; i < 4; i++) fs.rmSync(path.join(os.tmpdir(), `kanti-sd-${process.pid}-${i}.wav`), { force: true });
   }
 }
 
 /** Minimal zero-dependency RFC 6455 loopback client so Node 20 (Stream Deck 6.5+) works without global WebSocket. */
-function connectWsLoopback(port, onOpen, onMessage) {
+function connectWsLoopback(port, onOpen, onMessage, onEnd) {
   if (typeof WebSocket !== "undefined") {
     const ws = new WebSocket(`ws://127.0.0.1:${port}`);
     ws.addEventListener("open", () => onOpen((txt) => ws.send(txt)));
     ws.addEventListener("message", (ev) => onMessage(String(ev.data)));
+    ws.addEventListener("close", onEnd);
     return;
   }
   const key = crypto.randomBytes(16).toString("base64");
   const sock = net.createConnection({ host: "127.0.0.1", port: Number(port) });
+  sock.on("close", onEnd);
+  sock.on("error", () => {});
   let upgraded = false;
   let buf = Buffer.alloc(0);
 
@@ -236,23 +262,33 @@ function connectStreamDeck() {
   }
   if (!port || !uuid || !registerEvent) return;
   const engine = new KantiStreamDeckEngine();
+  if (process.platform === "win32") engine._player();
+  let send = () => {};
+  const soon = {};
   connectWsLoopback(
     port,
-    (send) => {
-      send(JSON.stringify({ event: registerEvent, uuid }));
+    (s) => {
+      send = (m) => s(JSON.stringify(m));
+      send({ event: registerEvent, uuid });
     },
     (data) => {
-      let msg;
-      try { msg = JSON.parse(data); } catch (_) { return; }
-      if (msg.event === "keyDown") {
-        if (msg.action === "com.kantiai.kanti-tts.stop") {
-          engine.stop();
-        } else if (msg.action === "com.kantiai.kanti-tts.speak-phrase") {
-          const phrase = (msg.payload && msg.payload.settings && msg.payload.settings.phrase) || "Mic check, live on air.";
-          try { engine.speak(phrase); } catch (_) {}
-        }
+      const msg = JSON.parse(data);
+      if (msg.action === "com.kantiai.kanti-tts.speak-phrase" && (msg.event === "willAppear" || msg.event === "didReceiveSettings")) {
+        // Make the sound before the key is pressed. Wait for the end of the typing.
+        clearTimeout(soon[msg.context]);
+        soon[msg.context] = setTimeout(() => {
+          const { phrase = FIRST_PHRASE } = (msg.payload && msg.payload.settings) || {};
+          if (phrase.trim()) engine.sayWav(phrase);
+        }, 400);
       }
-    }
+      if (msg.event !== "keyDown") return;
+      if (msg.action === "com.kantiai.kanti-tts.stop") engine.stop();
+      if (msg.action !== "com.kantiai.kanti-tts.speak-phrase") return;
+      const { phrase = FIRST_PHRASE } = (msg.payload && msg.payload.settings) || {};
+      const alert = () => send({ event: "showAlert", context: msg.context }); // The yellow triangle on the key.
+      try { engine.speak(phrase, alert); } catch (_) { alert(); }
+    },
+    () => { engine.close(); }
   );
 }
 
