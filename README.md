@@ -39,6 +39,42 @@ Each folder has a guide with its own install steps.
 - [**Games**](games/README.md): Godot 4, Unity 6, Unreal Engine 5, Roblox, UEFN, a voice line baker, GameMaker, Construct 3, GDevelop, RPG Maker MZ, Phaser, PlayCanvas, Cocos Creator, Solar2D, LÖVE, Defold, Ren'Py, pygame, Bevy, raylib, SDL3, MonoGame, libGDX, Minecraft Fabric and Garry's Mod.
 - [**Boards**](boards/README.md): Arduino, ESP-IDF, PlatformIO, Raspberry Pi Pico 2, Teensy 4.1, STM32 H743, Zephyr, MicroPython, CircuitPython, ESPHome, Rust `no_std`, TinyGo, Mbed, NuttX and RIOT.
 
+## Get it from your package manager
+
+| For | Install | Page |
+|---|---|---|
+| React Native | `npm install @kantiai/react-native-kanti-tts` | [Open](https://www.npmjs.com/package/@kantiai/react-native-kanti-tts) |
+| Capacitor and Ionic | `npm install @kantiai/capacitor-kanti-tts` | [Open](https://www.npmjs.com/package/@kantiai/capacitor-kanti-tts) |
+| Flutter | four lines in `pubspec.yaml` | [Open](https://github.com/kantiai/kanti-tts-flutter) |
+| Swift | add the link in Xcode | [Open](https://github.com/kantiai/kanti-tts-swift) |
+| Android | one Gradle line | [Open](https://github.com/kantiai/kanti-tts-android) |
+| Claude, Cursor, VS Code, Gemini CLI | `npx -y kanti-tts-mcp` | [Open](https://github.com/kantiai/kanti-tts-mcp) |
+| Claude Code | `/plugin marketplace add kantiai/claude-plugins` | [Open](https://github.com/kantiai/claude-plugins) |
+| Mac and Linux command line | `brew install kantiai/tap/kanti-tts` | [Open](https://github.com/kantiai/homebrew-tap) |
+| Windows command line | Scoop, in two commands | [Open](https://github.com/kantiai/scoop-bucket) |
+| GitHub Actions | `uses: kantiai/kanti-tts-action@v1` | [Open](https://github.com/kantiai/kanti-tts-action) |
+| C and C++ | CMake or vcpkg | [Open](https://github.com/kantiai/kanti-tts-c) |
+| C# | `dotnet add package Kanti.Tts` | [Open](https://github.com/kantiai/kanti-tts-dotnet) |
+| Go | `go get github.com/kantiai/kanti-sdk/languages/go@v1.0.1` | [Open](https://pkg.go.dev/github.com/kantiai/kanti-sdk/languages/go) |
+| Rust | `cargo add kanti-tts --git ...` | [Open](https://github.com/kantiai/kanti-tts-rust) |
+| Java and Kotlin | Maven or Gradle, through JitPack | [Open](https://github.com/kantiai/kanti-tts-java) |
+| Ruby | `gem install kanti-tts` | [Open](https://rubygems.org/gems/kanti-tts) |
+| PHP | Composer | [Open](https://github.com/kantiai/kanti-tts-php) |
+| Elixir | one line in `mix.exs` | [Open](https://github.com/kantiai/kanti-tts-elixir) |
+| Lua | LuaRocks | [Open](https://github.com/kantiai/kanti-tts-lua) |
+| Perl | `cpanm` | [Open](https://github.com/kantiai/kanti-tts-perl) |
+| Julia | `Pkg.add(url=...)` | [Open](https://github.com/kantiai/kanti-tts-julia) |
+| OCaml | `opam pin` | [Open](https://github.com/kantiai/kanti-tts-ocaml) |
+| Nim | `nimble install kanti_tts` | [Open](https://github.com/kantiai/kanti-tts-nim) |
+| Zig | `zig fetch` | [Open](https://github.com/kantiai/kanti-tts-zig) |
+| Arduino | Library Manager, `KantiTTS` | [Open](https://github.com/kantiai/KantiTTS) |
+| PlatformIO | `kantiai/kanti-tts` | [Open](https://registry.platformio.org/libraries/kantiai/kanti-tts) |
+| ESP-IDF | `idf.py add-dependency` | [Open](https://github.com/kantiai/kanti-tts-esp-idf) |
+| ESPHome | `external_components` | [Open](https://github.com/kantiai/kanti-tts-esphome) |
+| MicroPython | ready firmware for Pico 2 and ESP32 | [Open](https://github.com/kantiai/kanti-tts-micropython) |
+| Zephyr | `west` | [Open](https://github.com/kantiai/kanti-tts-zephyr) |
+| Home Assistant | HACS custom repository | [Open](https://github.com/kantiai/kanti-tts-homeassistant) |
+
 <!-- companion repositories -->
 
 ## Examples
