@@ -1,0 +1,61 @@
+name: In the real programs
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'stores/**']
+    paths: [.github/workflows/programs.yml, 'integrations/**', 'languages/server/**', 'languages/home-assistant/**']
+permissions:
+  contents: read
+jobs:
+  home-assistant:
+    if: github.repository == 'kantiai/kanti-sdk'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f languages/home-assistant/Dockerfile -t kanti-wyoming languages
+      - run: |
+          docker network create home
+          docker run -d --name kanti --network home kanti-wyoming
+          docker run -d --name ha --network home -p 8123:8123 ghcr.io/home-assistant/home-assistant:stable
+          python3 languages/home-assistant/test/in_home_assistant.py http://127.0.0.1:8123 kanti languages/test/sentences.txt languages/test/expected.txt
+      - if: failure()
+        run: docker logs ha; docker logs kanti
+
+  open-webui:
+    if: github.repository == 'kantiai/kanti-sdk'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f languages/docker/Dockerfile -t kanti-server languages
+      - run: |
+          docker network create home
+          docker run -d --name kanti --network home -p 8254:8080 kanti-server
+          docker run -d --name chat --network home -p 3000:8080 \
+            -e AUDIO_TTS_ENGINE=openai -e AUDIO_TTS_OPENAI_API_BASE_URL=http://kanti:8080/v1 -e AUDIO_TTS_OPENAI_API_KEY=kanti \
+            -e AUDIO_TTS_MODEL=kanti-tiny -e AUDIO_TTS_VOICE=kanti-tiny ghcr.io/open-webui/open-webui:main-slim
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8254/ | grep -q v1/audio/speech
+          python3 languages/server/test/in_open_webui.py http://127.0.0.1:3000 languages/test/sentences.txt languages/test/expected.txt
+      - if: failure()
+        run: docker logs chat; docker logs kanti
+
+  frameworks:
+    if: github.repository == 'kantiai/kanti-sdk'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+        name: [pipecat, livekit, langchain, llamaindex, ovos]
+        include:
+          - {name: langchain, with: langchain langchain-tests pytest-asyncio}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install ./integrations/${{ matrix.name }} pytest ${{ matrix.with }}
+      - run: python -m pytest -q test
+        working-directory: integrations/${{ matrix.name }}
