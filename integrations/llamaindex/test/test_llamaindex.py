@@ -1,5 +1,6 @@
 """A real LlamaIndex agent that calls the tool. No key and no network."""
 
+import asyncio
 import re
 import wave
 
@@ -33,7 +34,7 @@ def test_tool_call_speaks_the_reference_sentences(tmp_path):
     assert got == EXPECTED
 
 
-async def test_agent_speaks(tmp_path):
+def test_agent_speaks(tmp_path):
     def script(messages, **_):
         """A model that follows a script, so the test needs no key."""
         if messages[-1].role == "tool":
@@ -47,7 +48,11 @@ async def test_agent_speaks(tmp_path):
         tools=KantiToolSpec(folder=tmp_path).to_tool_list(),
         llm=MockFunctionCallingLLM(response_generator=script),
     )
-    answer = await agent.run("Read this out.")
+
+    async def ask():
+        return await agent.run("Read this out.")
+
+    answer = asyncio.run(ask())
     assert str(answer) == "I said it."
     (wav,) = tmp_path.glob("*.wav")
     assert line(1, pcm(wav)) == EXPECTED[0]

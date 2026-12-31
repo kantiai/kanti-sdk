@@ -6,7 +6,7 @@ import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 
 const root = new URL('../', import.meta.url)
-const lines = name => readFileSync(new URL('test/' + name, root), 'utf8').trim().split('\n')
+const lines = name => readFileSync(new URL('test/' + name, root), 'utf8').trim().split(/\r?\n/)
 const server = spawn(process.execPath, ['server.mjs'], {cwd: fileURLToPath(root), env: {...process.env, PORT: '0'}, stdio: ['ignore', 'pipe', 'inherit']})
 try {
   const [text] = await once(server.stdout, 'data')

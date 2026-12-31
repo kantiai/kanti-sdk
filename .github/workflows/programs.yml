@@ -123,8 +123,11 @@ jobs:
           gh run download "$run" -n libkanti-jni -D "$RUNNER_TEMP/natives"
       - run: sh integrations/openhab/build.sh "$RUNNER_TEMP/natives"
       - run: |
-          mkdir addons && cp integrations/openhab/build/*.jar addons/ && chmod -R a+rwX addons
-          docker run -d --name openhab -p 8080:8080 -v "$PWD/addons:/openhab/addons" "openhab/openhab:${{ matrix.image }}"
+          addons="$RUNNER_TEMP/openhab-addons"  # not ./addons: this repository has a folder of that name
+          mkdir "$addons"
+          cp integrations/openhab/build/*.jar "$addons/"
+          chmod -R a+rwX "$addons"
+          docker run -d --name openhab -p 8080:8080 -v "$addons:/openhab/addons" "openhab/openhab:${{ matrix.image }}"
           python3 integrations/openhab/test/in_openhab.py http://localhost:8080
       - if: always()
         run: docker logs openhab | tail -50
@@ -147,6 +150,7 @@ jobs:
   pinokio:
     if: github.repository == 'kantiai/kanti-sdk'
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}

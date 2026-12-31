@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 
 const lines = (name) =>
-	readFileSync(new URL(name, import.meta.url), 'utf8').trim().split('\n');
+	readFileSync(new URL(name, import.meta.url), 'utf8').trim().split(/\r?\n/);
 const code = `
 const expected = ${JSON.stringify(lines('expected.txt'))};
 const items = $input.all();

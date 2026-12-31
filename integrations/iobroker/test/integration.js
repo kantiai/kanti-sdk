@@ -4,7 +4,7 @@ const {readFileSync} = require('node:fs')
 const path = require('node:path')
 const {tests} = require('@iobroker/testing')
 
-const lines = name => readFileSync(path.join(__dirname, name), 'utf8').trim().split('\n')
+const lines = name => readFileSync(path.join(__dirname, name), 'utf8').trim().split(/\r?\n/)
 
 function sum(pcm) {
   let value = 2166136261

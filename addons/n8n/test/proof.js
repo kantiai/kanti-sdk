@@ -5,7 +5,7 @@ const { readFileSync } = require('node:fs');
 const { KantiTts } = require('../dist/nodes/KantiTts/KantiTts.node.js');
 const { split } = require('../dist/nodes/KantiTts/engine.js');
 
-const lines = (name) => readFileSync(`${__dirname}/${name}`, 'utf8').trim().split('\n');
+const lines = (name) => readFileSync(`${__dirname}/${name}`, 'utf8').trim().split(/\r?\n/);
 
 function sum(pcm) {
 	let value = 2166136261;
