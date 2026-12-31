@@ -4,6 +4,8 @@
 
 [![Type a sentence and hear it made in your browser](https://raw.githubusercontent.com/kantiai/kanti-tts/main/assets/card.png)](https://kantiai.com/?utm_source=esp-registry&utm_medium=listing)
 
+[![Play the film with sound: a real ESP32-C3 speaks](https://raw.githubusercontent.com/kantiai/kanti-tts/main/assets/film.jpg)](https://kantiai.com/?utm_source=esp-registry&utm_medium=listing#board)
+
 [Hear it at kantiai.com](https://kantiai.com/?utm_source=esp-registry&utm_medium=listing) · [All toolkits](https://github.com/kantiai/kanti-sdk) · [A voice of your own](https://kantiai.com/for-products/)
 
 ## Start
