@@ -28,7 +28,7 @@ make -C core/native test
 ## Included integrations
 
 ### IDEs and Editors
-- [vscode/](vscode/README.md): VS Code, Cursor, and Windsurf extension (WebAssembly)
+- [vscode/](vscode/README.md): VS Code, Cursor, and Windsurf extension (WebAssembly), [in the VS Code store](https://marketplace.visualstudio.com/items?itemName=kantiai.kanti-tts)
 - [jetbrains/](jetbrains/README.md): JetBrains plugin for IntelliJ IDEA, PyCharm, WebStorm, and Android Studio (Kotlin, Gradle, JNI)
 - [neovim/](neovim/README.md): Neovim (Lua) and Vim (Vimscript) plugin
 - [emacs/](emacs/README.md): Emacs Lisp package (`kanti-tts.el`)

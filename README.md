@@ -49,6 +49,7 @@ Each folder has a guide with its own install steps.
 | Flutter | four lines in `pubspec.yaml` | [Open](https://github.com/kantiai/kanti-tts-flutter) |
 | Swift | add the link in Xcode | [Open](https://github.com/kantiai/kanti-tts-swift) |
 | Android | one Gradle line | [Open](https://github.com/kantiai/kanti-tts-android) |
+| VS Code | `code --install-extension kantiai.kanti-tts` | [Open](https://marketplace.visualstudio.com/items?itemName=kantiai.kanti-tts) |
 | Claude, Cursor, VS Code, Gemini CLI | `npx -y kanti-tts-mcp` | [Open](https://github.com/kantiai/kanti-tts-mcp) |
 | Claude Code | `/plugin marketplace add kantiai/claude-plugins` | [Open](https://github.com/kantiai/claude-plugins) |
 | Mac and Linux command line | `brew install kantiai/tap/kanti-tts` | [Open](https://github.com/kantiai/homebrew-tap) |
