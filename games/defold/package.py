@@ -17,5 +17,18 @@ with zipfile.ZipFile('defold/kanti-tts.zip','w',zipfile.ZIP_DEFLATED) as z:
     z.writestr(lib+'src/kanti.cpp',b'#define KANTI_DEFOLD\n'+Path('native/lua.cpp').read_bytes())
     for f in Path('engine').iterdir():
         if f.suffix in ['.h','.inc']:z.write(f,lib+'src/'+f.name)
-    for f in ['engine/kt.c','engine/g2p.c','native/voice.c']:
-        z.writestr(lib+'src/'+Path(f).name,b'#define KT_WEIGHTS "kt_weights.h"\n'+Path(f).read_bytes())
+    # Defold compiles .c files as C++. These edits change types and linkage only, never the sound.
+    cplusplus = {
+        'engine/kt.c': [('const kt_job *q = arg;', 'const kt_job *q = (const kt_job *)arg;')],
+        'engine/g2p.c': [('G2P_LATIN1[64]', 'G2P_LATIN1[65]')],
+        'native/voice.c': [('API void voice_init(void)', '#ifdef __cplusplus\nextern "C" {\n#endif\nAPI void voice_init(void)')],
+    }
+    for f, edits in cplusplus.items():
+        text = Path(f).read_text()
+        for before, after in edits:
+            if text.count(before) != 1:
+                raise SystemExit(f'{f}: expected one "{before}"')
+            text = text.replace(before, after)
+        if f == 'native/voice.c':
+            text += '#ifdef __cplusplus\n}\n#endif\n'
+        z.writestr(lib+'src/'+Path(f).name, '#define KT_WEIGHTS "kt_weights.h"\n'+text)

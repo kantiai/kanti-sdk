@@ -1,34 +1,39 @@
 # kanti-tts for Ruby
 
+**A small English voice that speaks offline, 254 KB.** Text to speech (TTS) for Ruby with the engine and the voice inside the gem. No server, no API key, and no download while it runs.
+
+[Hear it at kantiai.com](https://kantiai.com/?utm_source=rubygems.org&utm_medium=listing) · [All toolkits](https://github.com/kantiai/kanti-sdk) · [A voice of your own](https://kantiai.com/for-products/)
+
 This gem is a C extension that contains the Kanti Tiny engine and voice (254 KB). It releases the GVL while it speaks, so background threads keep running.
 
 ## Install
 
-Build the gem from a clone and install it:
-
 ```sh
-git clone https://github.com/kantiai/kanti-sdk
-make -C kanti-sdk/languages/ruby gem
-gem install --local kanti-sdk/languages/ruby/kanti-tts-1.0.1.gem
+gem install kanti-tts
 ```
 
-With Bundler, add this line to your `Gemfile`:
+Or add it to your `Gemfile`:
 
 ```ruby
-gem "kanti-tts", git: "https://github.com/kantiai/kanti-sdk", glob: "languages/ruby/*.gemspec"
+gem "kanti-tts"
 ```
+
+The gem compiles its C source while it installs, so it needs a C compiler and the Ruby headers.
 
 ## Example
 
 ```ruby
 require "kanti_tts"
 
-KantiTts.wav_to_file("Your coffee is ready.", "kanti.wav")
+KantiTts.wav_to_file("Your coffee is ready.", "kanti.wav") # write a 24 kHz WAV
+KantiTts.speak("Your coffee is ready.").join              # say it out loud
 ```
 
 ## Build from source and test
 
 ```sh
+git clone https://github.com/kantiai/kanti-sdk
+cd kanti-sdk
 make -C languages/ruby test
 ```
 

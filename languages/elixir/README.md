@@ -1,23 +1,20 @@
-# kanti-tts for Elixir
+# Kanti TTS for Elixir
 
-`KantiTts` is a NIF that compiles the Kanti Tiny C99 engine and voice (254 KB) into your release. Synthesis runs on the BEAM's dirty CPU schedulers, so the normal schedulers stay responsive.
+**A small English voice that speaks offline, 254 KB.** Text to speech (TTS) for Elixir and Phoenix, with the engine and the voice compiled into your release. No API key, no server and no model to download.
+
+[![Type a sentence and hear it made in your browser](https://raw.githubusercontent.com/kantiai/kanti-tts/main/assets/card.png)](https://kantiai.com/?utm_source=hex&utm_medium=listing)
+
+[Hear it at kantiai.com](https://kantiai.com/?utm_source=hex&utm_medium=listing) · [All toolkits](https://github.com/kantiai/kanti-sdk) · [A voice of your own](https://kantiai.com/for-products/)
 
 ## Install
 
-Clone the repository next to your project and build the NIF:
-
-```sh
-git clone https://github.com/kantiai/kanti-sdk ../kanti-sdk
-make -C ../kanti-sdk/languages/elixir
-```
-
-Then add it to `mix.exs` as a path dependency:
-
 ```elixir
 def deps do
-  [{:kanti_tts, path: "../kanti-sdk/languages/elixir"}]
+  [{:kanti_tts, github: "kantiai/kanti-tts-elixir", tag: "v1.0.1"}]
 end
 ```
+
+Mix builds the C code, so it needs `make` and a C compiler. The voice works on the dirty CPU schedulers, so your other processes stay quick.
 
 ## Example
 

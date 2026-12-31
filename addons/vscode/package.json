@@ -1,7 +1,7 @@
 {
   "name": "kanti-tts",
   "displayName": "Kanti Tiny - Offline Text to Speech",
-  "description": "English text to speech in 254 KB, engine included. Read selections, error lines, and long build or test completions aloud offline with WebAssembly.",
+  "description": "A small English voice that speaks offline, 254 KB. Hear finished builds, errors and selected text. Text to speech with no API key.",
   "version": "1.0.1",
   "publisher": "kantiai",
   "license": "Apache-2.0",
@@ -16,7 +16,8 @@
   },
   "keywords": [
     "tts",
-    "text-to-speech",
+    "text to speech",
+    "speech",
     "voice",
     "offline",
     "wasm",

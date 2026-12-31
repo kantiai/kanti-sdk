@@ -1,0 +1,59 @@
+{
+  "name": "kanti-tts-phaser",
+  "version": "1.0.1",
+  "description": "Your Phaser characters speak. A small English voice that runs offline in the browser, 254 KB, with a loudness value for the mouth.",
+  "keywords": [
+    "phaser",
+    "phaser3",
+    "phaser4",
+    "phaser-plugin",
+    "html5-game",
+    "tts",
+    "text-to-speech",
+    "speech",
+    "speech-synthesis",
+    "voice",
+    "dialogue",
+    "npc",
+    "offline",
+    "wasm",
+    "accessibility",
+    "game",
+    "kanti"
+  ],
+  "homepage": "https://kantiai.com/?utm_source=npm&utm_medium=listing",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kantiai/kanti-sdk.git",
+    "directory": "games/phaser"
+  },
+  "bugs": "https://github.com/kantiai/kanti-sdk/issues",
+  "author": "Kanti AI (https://kantiai.com)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./index.js",
+  "module": "./index.js",
+  "types": "./index.d.ts",
+  "unpkg": "./KantiTiny.js",
+  "jsdelivr": "./KantiTiny.js",
+  "sideEffects": true,
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./KantiTiny.js": "./KantiTiny.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "KantiTiny.js",
+    "LICENSE",
+    "NOTICE",
+    "CMUDICT-LICENSE"
+  ],
+  "peerDependencies": {
+    "phaser": ">=3.60.0"
+  }
+}

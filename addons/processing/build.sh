@@ -9,7 +9,7 @@ ZIG="${ZIG:-$(command -v zig 2>/dev/null || true)}"
 mkdir -p "$DIR/build/classes" "$DIR/build/test-classes" "$DIR/library"
 
 SRCS="$DIR/native/kanti_processing_jni.c $REPO_ROOT/core/native/kanti_lib.c $REPO_ROOT/engine/kt.c $REPO_ROOT/engine/g2p.c"
-BASE_FLAGS="-O3 -std=c99 -ffp-contract=off -fno-fast-math -DKT_WEIGHTS=\"kt_weights.h\" -I$REPO_ROOT/engine -I$REPO_ROOT/core/native -I$JAVA_HOME/include"
+BASE_FLAGS="-O3 -std=c99 -ffp-contract=off -fno-fast-math -ffile-prefix-map=$REPO_ROOT=. -DKT_WEIGHTS=\"kt_weights.h\" -I$REPO_ROOT/engine -I$REPO_ROOT/core/native -I$JAVA_HOME/include"
 
 if [ -n "$ZIG" ] && [ -x "$ZIG" ]; then
   build_jni() {
@@ -21,10 +21,10 @@ if [ -n "$ZIG" ] && [ -x "$ZIG" ]; then
     extra_libs="$6"
     mkdir -p "$DIR/library/$plat"
     # shellcheck disable=SC2086
-    "$ZIG" cc -target "$target" $BASE_FLAGS -I"$md_inc" $shared_flags $SRCS $extra_libs -o "$DIR/library/$plat/$out_name"
+    "$ZIG" cc -target "$target" -s $BASE_FLAGS -I"$md_inc" $shared_flags $SRCS $extra_libs -o "$DIR/library/$plat/$out_name"
   }
-  build_jni "macos-aarch64" "aarch64-macos"        "libkanti_processing_jni.dylib" "$JAVA_HOME/include/darwin" "-fPIC -dynamiclib" "-lpthread"
-  build_jni "macos-x86_64"  "x86_64-macos"         "libkanti_processing_jni.dylib" "$JAVA_HOME/include/darwin" "-fPIC -dynamiclib" "-lpthread"
+  build_jni "macos-aarch64" "aarch64-macos"        "libkanti_processing_jni.dylib" "$JAVA_HOME/include/darwin" "-fPIC -dynamiclib -Wl,-install_name,@rpath/libkanti_processing_jni.dylib" "-lpthread"
+  build_jni "macos-x86_64"  "x86_64-macos"         "libkanti_processing_jni.dylib" "$JAVA_HOME/include/darwin" "-fPIC -dynamiclib -Wl,-install_name,@rpath/libkanti_processing_jni.dylib" "-lpthread"
   build_jni "linux-amd64"   "x86_64-linux-gnu.2.28"  "libkanti_processing_jni.so"  "$JAVA_HOME/include/darwin" "-fPIC -shared"     "-lpthread -lm"
   build_jni "linux-aarch64" "aarch64-linux-gnu.2.28" "libkanti_processing_jni.so"  "$JAVA_HOME/include/darwin" "-fPIC -shared"     "-lpthread -lm"
   build_jni "windows-amd64" "x86_64-windows-gnu"   "kanti_processing_jni.dll"      "$REPO_ROOT/core/native/jni_win" "-shared -DKANTI_STATIC" ""

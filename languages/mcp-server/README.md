@@ -1,40 +1,58 @@
-# Kanti Tiny MCP Server
+# kanti-tts-mcp
 
-This Model Context Protocol server runs over stdio and lets an AI assistant speak aloud on your computer or write a 24 kHz mono WAV. It uses `libkanti` and only the Python standard library.
+**A small English voice that speaks offline, 254 KB.** This MCP server lets Claude, Cursor, VS Code and other AI assistants say things out loud on your computer or save them as a WAV. Text to speech (TTS) with no API key, no account and no cloud.
+
+[Hear it at kantiai.com](https://kantiai.com/?utm_source=mcp&utm_medium=listing) · [All toolkits](https://github.com/kantiai/kanti-sdk) · [A voice of your own](https://kantiai.com/for-products/)
 
 ## Install
 
-```sh
-git clone https://github.com/kantiai/kanti-sdk
-make -C kanti-sdk/languages/c
-```
-
-Then add the server to your MCP client config with the full path of your clone. The same file is in `example/claude_desktop_config.json`. On Linux the library is `libkanti.so`.
+With Node 18 or later, in Claude Code run `claude mcp add kanti-tts -- npx -y kanti-tts-mcp`. For other assistants add this to the MCP settings:
 
 ```json
 {
   "mcpServers": {
-    "kanti-tts": {
-      "command": "python3",
-      "args": ["/path/to/kanti-sdk/languages/mcp-server/kanti_mcp.py"],
-      "env": { "KANTI_LIB": "/path/to/kanti-sdk/languages/c/build/libkanti.dylib" }
-    }
+    "kanti-tts": { "command": "npx", "args": ["-y", "kanti-tts-mcp"] }
   }
 }
 ```
 
+With [uv](https://docs.astral.sh/uv/) instead of Node, add this to the MCP settings of your assistant:
+
+```json
+{
+  "mcpServers": {
+    "kanti-tts": { "command": "uvx", "args": ["kanti-tts-mcp"] }
+  }
+}
+```
+
+In Claude Code, run `claude mcp add kanti-tts -- uvx kanti-tts-mcp`.
+
+Without uv, run `pip install kanti-tts-mcp` and use `kanti-tts-mcp` as the command. It needs Python 3.10 or later on macOS, Linux or Windows.
+
+Then ask: "Say out loud when the tests are done."
+
 ## Tools
 
-- `speak(text, seed?, dry_run?)`: synthesizes speech and plays it through the local audio player (`afplay`, `paplay`, or `aplay`).
-- `synthesize_wav(text, output_path?, seed?)`: writes a 24 kHz mono WAV file or returns base64 WAV bytes.
-- `voice_info()`: returns voice name, sample rate (`24000`), version, and default seed.
+- `speak(text, seed?, dry_run?)` says the text through your speakers (`afplay`, `paplay`, `aplay` or Windows sound).
+- `synthesize_wav(text, output_path?, seed?)` writes a 24 kHz mono WAV, or returns it as base64.
+- `voice_info()` returns the voice name, version, sample rate (`24000`) and default seed.
 
-## Test
+The voice speaks English only.
+
+## Build from source and test
 
 ```sh
-python3 languages/mcp-server/test/test_mcp.py languages/mcp-server/kanti_mcp.py languages/c/build/libkanti.dylib languages/test/sentences.txt languages/test/expected.txt
+git clone https://github.com/kantiai/kanti-tts-mcp
+cd kanti-tts-mcp
+pip install .
+python test/test_mcp.py kanti_mcp.py - test/sentences.txt test/expected.txt
 ```
+
+The test speaks 50 sentences and compares every sample. The C source of the engine and the voice is in [kanti-tts](https://github.com/kantiai/kanti-tts).
 
 ## Licence
 
 Apache-2.0. Keep `LICENSE`, `NOTICE`, and `CMUDICT-LICENSE` with every distribution.
+
+<!-- mcp-name: io.github.kantiai/kanti-tts -->

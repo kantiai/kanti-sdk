@@ -1,0 +1,6 @@
+{
+  "name": "KantiTiny.Demo",
+  "rootNamespace": "KantiTiny.Demo",
+  "references": ["KantiTiny"],
+  "autoReferenced": false
+}

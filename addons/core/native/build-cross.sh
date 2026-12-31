@@ -39,8 +39,8 @@ build_target() {
   "$ZIG" cc -target "$zig_target" $COMMON_FLAGS -DKANTI_STATIC "$NATIVE_DIR/kanti_cli.c" $SRCS $extra_libs -o "$dir/$cli_name"
 }
 
-build_target "darwin-arm64"  "aarch64-macos"        "libkanti.dylib" "kanti-tts"     "-fPIC -dynamiclib" "-lpthread"
-build_target "darwin-x86_64" "x86_64-macos"         "libkanti.dylib" "kanti-tts"     "-fPIC -dynamiclib" "-lpthread"
+build_target "darwin-arm64"  "aarch64-macos"        "libkanti.dylib" "kanti-tts"     "-fPIC -dynamiclib -Wl,-install_name,@rpath/libkanti.dylib" "-lpthread"
+build_target "darwin-x86_64" "x86_64-macos"         "libkanti.dylib" "kanti-tts"     "-fPIC -dynamiclib -Wl,-install_name,@rpath/libkanti.dylib" "-lpthread"
 build_target "linux-x86_64"  "x86_64-linux-gnu.2.28"  "libkanti.so"  "kanti-tts"     "-fPIC -shared"     "-lpthread -lm"
 build_target "linux-aarch64" "aarch64-linux-gnu.2.28" "libkanti.so"  "kanti-tts"     "-fPIC -shared"     "-lpthread -lm"
 build_target "windows-x86_64" "x86_64-windows-gnu"  "kanti.dll"      "kanti-tts.exe" "-shared -DKANTI_BUILD_DLL" ""

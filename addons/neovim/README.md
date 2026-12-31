@@ -11,26 +11,23 @@ This plugin gives Neovim (Lua) and Vim (Vimscript) a voice that runs on your com
 
 ## Install
 
-Build the command line voice and put it on your `PATH`:
+Install the command that makes the speech, then the plugin. For Neovim the plugin has its own repository, [kanti-tts.nvim](https://github.com/kantiai/kanti-tts.nvim):
+
+```sh
+npm install -g kanti-tts
+```
+
+```lua
+{ "kantiai/kanti-tts.nvim", main = "kanti", opts = {} }
+```
+
+For Vim, build the command from C instead, because the Vim script needs its `--stdin` option:
 
 ```sh
 git clone https://github.com/kantiai/kanti-sdk
 cd kanti-sdk/addons
 make -C core/native cli
 sudo install core/native/build/kanti-tts /usr/local/bin/
-```
-
-The plugin is a folder inside this repository. With lazy.nvim, add that folder to the runtime path:
-
-```lua
-{
-  "kantiai/kanti-sdk",
-  config = function(plugin)
-    vim.opt.rtp:append(plugin.dir .. "/addons/neovim")
-    require("kanti").setup({ cli = "kanti-tts", min_build_seconds = 5 })
-    vim.cmd("runtime! plugin/kanti.lua")
-  end,
-}
 ```
 
 With vim-plug, use `Plug 'kantiai/kanti-sdk', { 'rtp': 'addons/neovim' }`.
@@ -48,6 +45,7 @@ kanti.say("Hello from Neovim.", "neovim.wav")
 
 ```sh
 make -C core/native all && lua neovim/test/proof.lua
+KANTI_CLI=core/native/build/kanti-tts nvim --headless --clean -l neovim/test/nvim.lua test/sentences.txt test/expected.txt
 ```
 
 ## Licence

@@ -8,6 +8,7 @@ M.config = {
   seed = M.default_seed,
   min_build_seconds = 5,
   announce_builds = true,
+  player = nil, -- for example { "mpv", "--no-video" }; found by itself when nil
 }
 
 local state = {
@@ -23,7 +24,17 @@ local function trim(s)
   return s:match("^%s*(.-)%s*$")
 end
 
+local function now_ms()
+  -- hrtime, not uv.now: uv.now stands still while :make blocks the editor.
+  return (vim.uv or vim.loop).hrtime() / 1e6
+end
+
+local function warn(msg)
+  vim.schedule(function() vim.notify("Kanti Tiny: " .. msg, vim.log.levels.ERROR) end)
+end
+
 local function detect_player()
+  if M.config.player then return M.config.player end
   if vim.fn.has("mac") == 1 then
     return { "afplay" }
   elseif vim.fn.has("win32") == 1 then
@@ -70,33 +81,66 @@ local function resolve_cli()
   return M.config.cli
 end
 
+-- Two commands are called kanti-tts. The one built from C reads text from
+-- standard input. The one from npm takes the text and the file as arguments.
+local speaks_stdin = {}
+
+local function command_for(text, wav, seed)
+  local cli = resolve_cli()
+  if vim.fn.executable(cli) ~= 1 then
+    return nil, cli .. " was not found. Install it with: npm install -g kanti-tts"
+  end
+  if speaks_stdin[cli] == nil then
+    vim.fn.system({ cli, "--version" })
+    speaks_stdin[cli] = vim.v.shell_error == 0
+  end
+  if speaks_stdin[cli] then
+    return { cli, "--stdin", "-o", wav, "--seed", string.format("0x%X", seed) }, nil, text
+  end
+  return { cli, text, wav }
+end
+
 local function next_in_queue()
   if state.speaking or #state.queue == 0 then return end
   local item = table.remove(state.queue, 1)
-  state.speaking = true
   local wav = vim.fn.tempname() .. ".wav"
+  local cmd, problem, stdin = command_for(item.text, wav, item.seed or M.config.seed)
+  if not cmd then
+    state.queue = {}
+    warn(problem)
+    return
+  end
+  state.speaking = true
   state.tmp_wav = wav
 
-  local seed = item.seed or M.config.seed
-  local cmd = { resolve_cli(), "--stdin", "-o", wav, "--seed", string.format("0x%X", seed) }
-  local synth_job = vim.fn.jobstart(cmd, {
+  local job
+  local stderr = {}
+  local function finish()
+    pcall(os.remove, wav)
+    -- After a stop, a newer line may already be speaking: leave its state alone.
+    if state.job_id ~= job then return end
+    state.job_id = nil
+    if state.tmp_wav == wav then state.tmp_wav = nil end
+    state.speaking = false
+    vim.schedule(next_in_queue)
+  end
+
+  job = vim.fn.jobstart(cmd, {
+    stderr_buffered = true,
+    on_stderr = function(_, data) stderr = data or {} end,
     on_exit = function(_, code)
-      if code ~= 0 then
-        state.job_id = nil
-        state.speaking = false
+      if state.job_id ~= job then
         pcall(os.remove, wav)
-        if state.tmp_wav == wav then state.tmp_wav = nil end
-        vim.schedule(next_in_queue)
         return
+      end
+      if code ~= 0 then
+        warn("could not make speech. " .. trim(table.concat(stderr, " ")))
+        return finish()
       end
       local player = detect_player()
       if not player then
-        state.job_id = nil
-        state.speaking = false
-        pcall(os.remove, wav)
-        if state.tmp_wav == wav then state.tmp_wav = nil end
-        vim.schedule(next_in_queue)
-        return
+        warn("no sound player found. Install paplay, aplay, pw-play or ffplay, or set player in setup().")
+        return finish()
       end
       local play_cmd = vim.deepcopy(player)
       if play_cmd[1] == "powershell" then
@@ -105,38 +149,24 @@ local function next_in_queue()
       else
         table.insert(play_cmd, wav)
       end
-      local play_job = vim.fn.jobstart(play_cmd, {
-        on_exit = function()
-          state.job_id = nil
-          pcall(os.remove, wav)
-          if state.tmp_wav == wav then state.tmp_wav = nil end
-          state.speaking = false
-          vim.schedule(next_in_queue)
-        end,
-      })
-      if play_job <= 0 then
-        state.job_id = nil
-        pcall(os.remove, wav)
-        if state.tmp_wav == wav then state.tmp_wav = nil end
-        state.speaking = false
-        vim.schedule(next_in_queue)
-      else
-        state.job_id = play_job
+      job = vim.fn.jobstart(play_cmd, { on_exit = finish })
+      state.job_id = job
+      if job <= 0 then
+        warn("could not start " .. play_cmd[1])
+        finish()
       end
     end,
   })
-  if synth_job <= 0 then
-    state.job_id = nil
-    state.speaking = false
-    pcall(os.remove, wav)
-    if state.tmp_wav == wav then state.tmp_wav = nil end
-    vim.notify("Kanti Tiny: could not start " .. tostring(cmd[1]), vim.log.levels.ERROR)
-    vim.schedule(next_in_queue)
+  state.job_id = job
+  if job <= 0 then
+    warn("could not start " .. cmd[1])
+    finish()
     return
   end
-  state.job_id = synth_job
-  vim.fn.chansend(synth_job, item.text)
-  vim.fn.chanclose(synth_job, "stdin")
+  if stdin then
+    vim.fn.chansend(job, stdin)
+  end
+  vim.fn.chanclose(job, "stdin")
 end
 
 function M.speak(text, opts)
@@ -154,7 +184,11 @@ function M.say(text, out_wav, opts)
     error("KantiEmptyTextError: text to speak must not be empty")
   end
   local seed = (opts and opts.seed) or M.config.seed
-  local res = vim.fn.system({ resolve_cli(), "--stdin", "-o", out_wav, "--seed", string.format("0x%X", seed) }, cleaned)
+  local cmd, problem, stdin = command_for(cleaned, out_wav, seed)
+  if not cmd then
+    error("KantiSynthesisError: " .. problem)
+  end
+  local res = vim.fn.system(cmd, stdin)
   if vim.v.shell_error ~= 0 then
     error("KantiSynthesisError: " .. tostring(res))
   end
@@ -193,12 +227,12 @@ function M.read_error_line()
 end
 
 function M.on_quickfix_start()
-  state.build_started = vim.uv and vim.uv.now() or os.time() * 1000
+  state.build_started = now_ms()
 end
 
 function M.on_quickfix_end()
   if not M.config.announce_builds or not state.build_started then return end
-  local now = vim.uv and vim.uv.now() or os.time() * 1000
+  local now = now_ms()
   local elapsed = (now - state.build_started) / 1000.0
   state.build_started = nil
   if elapsed < M.config.min_build_seconds then return end

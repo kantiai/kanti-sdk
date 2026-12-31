@@ -21,8 +21,8 @@ api:
   actions:
     - action: speak
       variables:
-        text: string
+        message: string
       then:
         - lambda: |-
-            auto status = id(voice).speak(text);
+            auto status = id(voice).speak(message);
             if (status != KANTI_OK) ESP_LOGW("kanti", "Request rejected (%d)", status);

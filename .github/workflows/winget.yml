@@ -1,0 +1,26 @@
+name: winget manifest
+on:
+  workflow_dispatch:
+  push:
+    paths: ['languages/winget/**', '.github/workflows/winget.yml']
+permissions: {contents: read}
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix: {os: [windows-2025]}
+    runs-on: ${{ matrix.os }}
+    defaults: {run: {shell: pwsh}}
+    steps:
+      - uses: actions/checkout@v4
+      - run: winget --version
+      - run: winget validate --manifest languages/winget
+      - run: |
+          winget settings --enable LocalManifestFiles
+          winget install --manifest languages/winget --accept-package-agreements --accept-source-agreements --disable-interactivity
+      - name: Speak with the installed command
+        run: |
+          $env:Path = [Environment]::GetEnvironmentVariable('Path','User') + ';' + [Environment]::GetEnvironmentVariable('Path','Machine')
+          Get-Command kanti | Format-List Source
+          kanti "Hello from winget." hello.wav
+          $n = (Get-Item hello.wav).Length; "$n bytes"; if ($n -lt 20000) { exit 1 }

@@ -20,11 +20,10 @@ build = {
          sources = {
             "languages/lua/src/kanti_lua.c",
             "languages/c/src/kanti_lib.c",
-            "engine/kt.c",
+            "languages/lua/src/engine.c",
             "engine/g2p.c",
          },
          incdirs = { "languages/c/include", "engine" },
-         defines = { 'KT_WEIGHTS="kt_weights.h"' },
          libraries = { "m", "pthread" },
       },
    },

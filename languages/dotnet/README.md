@@ -1,18 +1,21 @@
-# kanti-tts for C# / .NET (`Kanti.Tts`)
+# Kanti TTS for .NET
 
-This is a .NET 8 P/Invoke binding (`Kanti.Tts`) over `libkanti`, which holds the engine and the voice in 254 KB. It has synchronous `Say`, `Wav` and `Stream` calls, `SayAsync` with a `CancellationToken`, and typed `KantiException` errors.
+**A small English voice that speaks offline, 254 KB.** Text to speech (TTS) for C#, F# and Visual Basic, with the engine and the voice in the package. No API key, no server and no model to download.
+
+[![Type a sentence and hear it made in your browser](https://raw.githubusercontent.com/kantiai/kanti-tts/main/assets/card.png)](https://kantiai.com/?utm_source=nuget&utm_medium=listing)
+
+[Hear it at kantiai.com](https://kantiai.com/?utm_source=nuget&utm_medium=listing) · [All toolkits](https://github.com/kantiai/kanti-sdk) · [A voice of your own](https://kantiai.com/for-products/)
 
 ## Install
 
-Clone the repository next to your project, build `libkanti`, and add a project reference:
-
 ```sh
-git clone https://github.com/kantiai/kanti-sdk ../kanti-sdk
-make -C ../kanti-sdk/languages/c
-dotnet add reference ../kanti-sdk/languages/dotnet/Kanti.Tts/Kanti.Tts.csproj
+dotnet nuget add source https://raw.githubusercontent.com/kantiai/kanti-tts-dotnet/main/feed/index.json --name kanti
+dotnet add package Kanti.Tts --version 1.0.1
 ```
 
-Set `KANTI_LIB` to the full path of `languages/c/build/libkanti.so` (`libkanti.dylib` on macOS) when you run your app, or place the library beside the executable.
+It needs .NET 8 or later and carries the library for Windows, macOS and Linux (also Alpine), on x64 and Arm. To use your own build set `KANTI_LIB` to its full path.
+
+It has `Say`, `Wav`, `WavToFile` and `Stream`, and `SayAsync` with a `CancellationToken`. Errors are a typed `KantiException`.
 
 ## Example
 

@@ -4,11 +4,19 @@ defmodule KantiTts.Native do
   def load_nif do
     path =
       case System.get_env("KANTI_NIF_PATH") do
-        nil -> Path.expand("../priv/kanti_nif", __DIR__)
+        nil -> default_path()
         p -> p
       end
 
     :erlang.load_nif(String.to_charlist(path), 0)
+  end
+
+  # In a release the compiled library is in the application's priv folder.
+  defp default_path do
+    case :code.priv_dir(:kanti_tts) do
+      {:error, :bad_name} -> Path.expand("../priv/kanti_nif", __DIR__)
+      dir -> Path.join(List.to_string(dir), "kanti_nif")
+    end
   end
 
   def version, do: :erlang.nif_error(:nif_not_loaded)

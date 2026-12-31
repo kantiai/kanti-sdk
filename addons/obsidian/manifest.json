@@ -2,8 +2,8 @@
   "id": "kanti-tts",
   "name": "Kanti Tiny TTS",
   "version": "1.0.1",
-  "minAppVersion": "1.5.0",
-  "description": "English text to speech in 254 KB, engine included. Read selections and notes aloud or export WAV files offline in WebAssembly.",
+  "minAppVersion": "1.5.7",
+  "description": "Read notes aloud in a small English voice that speaks offline, and save them as audio. Text to speech with no account and no API key.",
   "author": "Kanti AI",
   "authorUrl": "https://kantiai.com",
   "isDesktopOnly": false

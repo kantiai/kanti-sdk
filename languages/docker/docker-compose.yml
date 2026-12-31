@@ -1,5 +1,6 @@
 services:
   kanti-tts:
+    image: ghcr.io/kantiai/kanti-tts:1.0.1
     build:
       context: ..
       dockerfile: docker/Dockerfile

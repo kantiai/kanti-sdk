@@ -8,7 +8,7 @@ Add the device to Home Assistant. Open Developer Tools > Actions and run
 ```yaml
 action: esphome.kanti_speak
 data:
-  text: >-
+  message: >-
     The front door
     is open.
 ```

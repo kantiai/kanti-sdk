@@ -17,7 +17,7 @@ function fnv1a(pcm) {
 
 async function main() {
   const repoRoot = path.resolve(__dirname, "../..");
-  const wasmBytes = fs.readFileSync(path.join(repoRoot, "core/wasm/build/kanti.wasm"));
+  const wasmBytes = fs.readFileSync(path.join(__dirname, "../build/chrome-edge/wasm/kanti.wasm"));
   const engine = await KantiExtensionEngine.fromBytes(wasmBytes);
   assert.equal(engine.sampleRate, SAMPLE_RATE);
   assert.equal(engine.defaultSeed, DEFAULT_SEED);

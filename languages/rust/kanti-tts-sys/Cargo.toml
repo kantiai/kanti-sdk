@@ -10,3 +10,6 @@ links = "kanti_tiny_engine"
 
 [lib]
 path = "src/lib.rs"
+
+[build-dependencies]
+cc = "1.1"

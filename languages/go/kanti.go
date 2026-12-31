@@ -1,3 +1,12 @@
+// Package kanti is offline English text to speech (TTS) in 254 KB, voice included.
+//
+// It turns text into 24 kHz mono speech on your machine, with no server, no API
+// key and no download while it runs. With cgo it compiles the C99 engine. With
+// CGO_ENABLED=0 it runs the same engine as WebAssembly through wazero.
+//
+//	err := kanti.WavToFile("Your coffee is ready.", "kanti.wav")
+//
+// Hear the voice at https://kantiai.com/?utm_source=pkg.go.dev&utm_medium=listing
 package kanti
 
 import (

@@ -1,42 +1,52 @@
-# Kanti Tiny for VS Code, Cursor, and Windsurf
+# Kanti Tiny: your editor reads to you
 
-This extension gives VS Code, Cursor and Windsurf a voice. It runs offline in WebAssembly, with no API key and no native binaries.
+A small English voice that speaks offline in VS Code, Cursor and Windsurf. 254 KB.
+
+**[Hear it](https://kantiai.com/?utm_source=vscode&utm_medium=listing)**: type a sentence and listen in your browser.
+
+Start a long build and look away. You hear when it is done, whether it passed, and the first error in the open file if it did not. The voice runs on your computer, with no account, no API key and no network request.
+
+![The editor reading an error aloud](https://raw.githubusercontent.com/kantiai/kanti-tts-vscode/main/preview.png)
+
+## Quick start
+
+1. Install the extension.
+2. Select some text and press `Ctrl+Alt+K` (`Cmd+Alt+K` on a Mac).
+3. Run a task that takes five seconds or more, and wait for the voice.
 
 ## What it does
 
-- **Read Selection Aloud** (`Ctrl+Alt+K` / `Cmd+Alt+K`): reads selected text or the current line from the editor or context menu.
-- **Long Task, Build, and Test Announcements**: watches VS Code tasks and announces when a long build or test run ends, stating pass or fail status and duration.
-- **Read Error Line** (`Ctrl+Alt+E` / `Cmd+Alt+E`): reads the active error or warning diagnostic at the cursor, or jumps to the next error in the file.
-- **Export Selection to WAV**: saves a 24 kHz mono 16-bit WAV file directly from your selection.
+| Command | Keys | What you hear |
+|---|---|---|
+| Kanti: Read Selection Aloud | `Ctrl+Alt+K` / `Cmd+Alt+K` | The selected text, or the current line |
+| Kanti: Read Error Line | `Ctrl+Alt+E` / `Cmd+Alt+E` | The error or warning at the cursor |
+| Kanti: Read Next Error in File | | Jumps to the next error and reads it |
+| Kanti: Stop Speaking | `Ctrl+Alt+X` / `Cmd+Alt+X` | Silence |
+| Kanti: Speak Text... | | Any line you type |
+| Kanti: Export Selection to WAV | | Saves a 24 kHz WAV file |
+| Kanti: Toggle Long Task Announcements | | Turns the build voice on or off |
 
-## Install
+Good for long builds, proofreading and accessibility. English only.
 
-Build the extension with Node and install the file:
+## Settings
 
-```sh
-git clone https://github.com/kantiai/kanti-sdk
-cd kanti-sdk/addons
-node vscode/build.js
-code --install-extension vscode/dist/kanti-tts-1.0.1.vsix
-```
+| Setting | Default | What it does |
+|---|---|---|
+| `kanti.announceTasks` | on | Speak when a long task ends |
+| `kanti.taskMinSeconds` | 5 | Stay quiet for shorter tasks |
+| `kanti.readErrorOnFailure` | on | Read the first error in the open file after a failed task |
+| `kanti.maxCharacters` | 12000 | The most text read at once |
 
-In Cursor use `cursor`, and in Windsurf use `windsurf`, in place of `code`.
-
-## Example (Extension API)
+## For other extensions
 
 ```js
-const ext = vscode.extensions.getExtension("kantiai.kanti-tts");
-const kanti = await ext.activate();
-const wav = await kanti.sayWav("Build finished with zero errors.");
+const kanti = await vscode.extensions.getExtension("kantiai.kanti-tts").activate();
 await kanti.speak("Tests passed in 14 seconds.");
 ```
 
-## Build from source
+## More
 
-```sh
-node vscode/build.js && node vscode/test/proof.js
-```
+- A voice made for your product: https://kantiai.com/for-products/
+- The same voice for other editors, apps, languages and game engines: https://github.com/kantiai/kanti-sdk
 
-## Licence
-
-Apache-2.0. Includes `NOTICE` and `CMUDICT-LICENSE`.
+Apache-2.0. See `NOTICE` and `CMUDICT-LICENSE`.

@@ -33,3 +33,10 @@
   color: #111827;
   border-color: #d1d5db;
 }
+.kanti-listen-btn[hidden] {
+  display: none;
+}
+.kanti-listen-btn:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}

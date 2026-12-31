@@ -1,19 +1,20 @@
-# Kanti Tiny for Capacitor and Ionic
+# A small English voice that speaks offline, 254 KB
 
-This plugin speaks English text in Capacitor and Ionic apps. The engine and the voice are plain C99, take 254 KB and make 24 kHz mono 16-bit PCM.
+Hear it: https://kantiai.com/?utm_source=npm&utm_medium=listing
 
-It supports Capacitor 6 and later on iOS (SwiftPM and CocoaPods) and Android (16 KB page-aligned native build).
-
-## Install
-
-Pack the plugin from a clone and install the file in your app:
+Text to speech, tts, offline, speech, voice, accessibility. English only, 24 kHz mono, engine included, no network call. A custom voice is at https://kantiai.com/for-products/.
 
 ```sh
-git clone https://github.com/kantiai/kanti-sdk ../kanti-sdk
-npm pack ../kanti-sdk/phones/capacitor
-npm install ./kantiai-capacitor-kanti-tts-1.0.1.tgz
+npm install @kantiai/capacitor-kanti-tts
 npx cap sync
 ```
+
+```ts
+import { KantiTts } from "@kantiai/capacitor-kanti-tts";
+const pcm = await KantiTts.say("Your coffee is ready.");
+```
+
+@capacitor-community/text-to-speech uses the device voice, which can be missing or online. This plugin ships the voice inside the app. It supports Capacitor 6 and later on iOS (SwiftPM and CocoaPods) and Android (16 KB page-aligned native build).
 
 ## Example
 

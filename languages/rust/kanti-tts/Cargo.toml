@@ -3,12 +3,12 @@ name = "kanti-tts"
 version = "1.0.1"
 edition = "2021"
 license = "Apache-2.0"
-description = "Kanti Tiny English text to speech in 254 KB, engine included (24 kHz mono)"
-homepage = "https://kantiai.com"
+description = "A small English voice that speaks offline: text to speech in 254 KB, engine and voice included"
+homepage = "https://kantiai.com/?utm_source=crates&utm_medium=listing"
 repository = "https://github.com/kantiai/kanti-sdk"
 readme = "../README.md"
-keywords = ["tts", "speech", "audio", "offline", "voice"]
-categories = ["multimedia::audio", "text-processing"]
+keywords = ["tts", "text-to-speech", "speech", "offline", "voice"]
+categories = ["multimedia::audio", "accessibility"]
 
 [dependencies]
 kanti-tts-sys = { version = "1.0.1", path = "../kanti-tts-sys" }

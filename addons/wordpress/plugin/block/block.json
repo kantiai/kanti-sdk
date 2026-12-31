@@ -6,7 +6,9 @@
   "title": "Listen to this post (Kanti Tiny)",
   "category": "media",
   "icon": "controls-volumeon",
-  "description": "Synthesize and play this post aloud in the visitor's browser using Kanti Tiny WebAssembly.",
+  "keywords": ["text to speech", "audio", "accessibility"],
+  "textdomain": "kanti-listen-block",
+  "description": "A button that reads the post aloud. The voice runs in the visitor's browser.",
   "attributes": {
     "label": { "type": "string", "default": "Listen to this post" },
     "selector": { "type": "string", "default": "article, .entry-content, main" }

@@ -4,7 +4,7 @@ This Anki add-on makes 24 kHz WAV pronunciation audio for many cards at once. It
 
 ## Install
 
-Build the add-on:
+Download it from [kanti-tts-anki](https://github.com/kantiai/kanti-tts-anki/releases/latest), or build it:
 
 ```sh
 git clone https://github.com/kantiai/kanti-sdk
@@ -23,6 +23,8 @@ Select notes in the Anki Card Browser, choose **Edit > Generate Kanti Tiny Audio
 
 ```sh
 ./core/native/build-cross.sh && ./anki/build.sh && python3 anki/test/proof.py
+# In the real Anki, with no window (pip install "aqt[qt6]"):
+QT_QPA_PLATFORM=offscreen python anki/test/anki_host.py anki/dist/kanti-tts.ankiaddon EMPTY_FOLDER
 ```
 
 ## Licence

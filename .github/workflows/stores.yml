@@ -1,0 +1,209 @@
+name: Stores
+# Packs crates.io, NuGet, Hex, LuaRocks, ESP Component Registry, JSR and pub.dev packages, installs each packed
+# file into a new project and speaks 50 sentences with it. It publishes only when it is started
+# by hand with a store chosen, and that store's key is a repository secret.
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Store to publish to (nothing is published for "none")
+        type: choice
+        default: none
+        options: [none, crates, nuget, hex, luarocks, esp, jsr]
+  push:
+    branches: ['stores/**']
+    paths: [.github/workflows/stores.yml, 'languages/rust/**', 'languages/dotnet/**', 'languages/elixir/**', 'languages/lua/**', 'boards/esp-idf/**', 'npm/**', 'phones/flutter/**']
+permissions: {contents: read}
+jobs:
+  crates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable && rustup default stable && cargo --version
+      - name: Pack
+        run: |
+          cd languages/rust && ./prepare-publish.sh
+          cargo package --workspace --allow-dirty
+          ls -l target/package/*.crate
+      - name: 50 sentences from the packed crates
+        run: |
+          mkdir "$RUNNER_TEMP/app" && cd "$RUNNER_TEMP/app"
+          for f in "$GITHUB_WORKSPACE"/languages/rust/target/package/*.crate; do tar xzf "$f"; done
+          cat > Cargo.toml <<'T'
+          [package]
+          name = "app"
+          version = "0.0.0"
+          edition = "2021"
+          [dependencies]
+          kanti-tts = "1.0.1"
+          [patch.crates-io]
+          kanti-tts = { path = "kanti-tts-1.0.1" }
+          kanti-tts-sys = { path = "kanti-tts-sys-1.0.1" }
+          T
+          mkdir src; cat > src/main.rs <<'T'
+          fn main() {
+              let dir = std::env::args().nth(1).unwrap();
+              let text = std::fs::read_to_string(format!("{dir}/sentences.txt")).unwrap();
+              let want = std::fs::read_to_string(format!("{dir}/expected.txt")).unwrap();
+              let mut n = 0;
+              for (line, row) in text.lines().zip(want.lines()) {
+                  let pcm = kanti_tts::say(line).unwrap();
+                  let sum = pcm.iter().flat_map(|s| s.to_le_bytes()).fold(2166136261u32, |h, b| (h ^ b as u32).wrapping_mul(16777619));
+                  assert_eq!(row, format!("{} {} {sum}", n + 1, pcm.len()));
+                  n += 1;
+              }
+              assert_eq!(n, 50);
+              println!("50 of 50 sentences match, sample for sample");
+          }
+          T
+          cargo run -q --release -- "$GITHUB_WORKSPACE/languages/test"
+      - if: inputs.publish == 'crates'
+        env: {CARGO_REGISTRY_TOKEN: '${{ secrets.CARGO_REGISTRY_TOKEN }}'}
+        run: cd languages/rust && cargo publish --workspace --allow-dirty
+
+  natives:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q ziglang==0.14.1
+      - run: |
+          cd languages
+          one() {
+            mkdir -p "dotnet/natives/$2"
+            python3 -m ziglang cc -target $1 -O3 -std=c99 -ffp-contract=off -s -shared -Ic/include -Iengine $4 '-DKT_WEIGHTS="kt_weights.h"' c/src/kanti_lib.c engine/kt.c engine/g2p.c -lm $5 -o "dotnet/natives/$2/$3"
+          }
+          u="-fPIC -fvisibility=hidden"
+          one x86_64-linux-gnu.2.17 linux-x64 libkanti.so "$u" -lpthread
+          one aarch64-linux-gnu.2.17 linux-arm64 libkanti.so "$u" -lpthread
+          one x86_64-linux-musl linux-musl-x64 libkanti.so "$u" ""
+          one aarch64-linux-musl linux-musl-arm64 libkanti.so "$u" ""
+          one x86_64-macos.10.15 osx-x64 libkanti.dylib "$u" ""
+          one aarch64-macos.11.0 osx-arm64 libkanti.dylib "$u" ""
+          one x86_64-windows-gnu win-x64 kanti.dll -DKANTI_BUILDING_DLL ""
+          one aarch64-windows-gnu win-arm64 kanti.dll -DKANTI_BUILDING_DLL ""
+          find dotnet/natives -name '*.pdb' -o -name '*.lib' | xargs -r rm
+          dotnet pack -c Release -o nupkg dotnet/Kanti.Tts && unzip -l nupkg/*.nupkg
+      - uses: actions/upload-artifact@v4
+        with: {name: nupkg, path: languages/nupkg}
+  nuget:
+    needs: natives
+    strategy: {fail-fast: false, matrix: {os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest]}}
+    runs-on: ${{ matrix.os }}
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '8.0.x'}
+      - uses: actions/download-artifact@v4
+        with: {name: nupkg, path: nupkg}
+      - name: 50 sentences from the packed package
+        run: |
+          mkdir app && cp languages/dotnet/Kanti.Tts.Tests/Program.cs app/ && cd app
+          sed '/ProjectReference/s/.*/    <PackageReference Include="Kanti.Tts" Version="1.0.1" \/>/' ../languages/dotnet/Kanti.Tts.Tests/Kanti.Tts.Tests.csproj > app.csproj
+          echo '<configuration><packageSources><add key="local" value="../nupkg" /></packageSources></configuration>' > NuGet.config
+          dotnet run -- ../languages/test/sentences.txt ../languages/test/expected.txt
+          dotnet publish -c Release --self-contained -o out -p:AssemblyName=speak && ./out/speak ../languages/test/sentences.txt ../languages/test/expected.txt
+  nuget-publish:
+    if: inputs.publish == 'nuget'
+    needs: nuget
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {name: nupkg, path: nupkg}
+      - env: {KEY: '${{ secrets.NUGET_API_KEY }}'}
+        run: dotnet nuget push nupkg/*.nupkg --source https://api.nuget.org/v3/index.json --api-key "$KEY"
+
+  hex:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: erlef/setup-beam@v1
+        with: {otp-version: '28', elixir-version: '1.19'}
+      - run: |
+          cd languages/elixir && ./prepare-publish.sh && mix local.hex --force && mix local.rebar --force
+          mix deps.get && mix hex.build && mkdir -p "$RUNNER_TEMP/pkg" && mix hex.build --unpack -o "$RUNNER_TEMP/pkg/kanti_tts"
+      - name: 50 sentences from the packed package
+        run: |
+          cd "$RUNNER_TEMP" && mix new app && cd app
+          sed -i "s|# {:dep_from_hexpm.*|{:kanti_tts, path: \"$RUNNER_TEMP/pkg/kanti_tts\"}|" mix.exs
+          mix deps.get && mix run "$GITHUB_WORKSPACE/languages/elixir/test/test_kanti.exs" "$GITHUB_WORKSPACE/languages/test/sentences.txt" "$GITHUB_WORKSPACE/languages/test/expected.txt"
+      - if: inputs.publish == 'hex'
+        env: {HEX_API_KEY: '${{ secrets.HEX_API_KEY }}'}
+        run: cd languages/elixir && mix hex.publish --yes
+
+  luarocks:
+    if: inputs.publish == 'luarocks'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {repository: kantiai/kanti-tts-lua, ref: v1.0.1}
+      - run: sudo apt-get update -q && sudo apt-get install -qy lua5.4 liblua5.4-dev luarocks
+      - env: {KEY: '${{ secrets.LUAROCKS_API_KEY }}'}
+        run: luarocks install --local dkjson && luarocks upload kanti-tts-1.0.1-1.rockspec --api-key="$KEY"
+
+  esp:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.1
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: |
+          git config --global --add safe.directory '*'
+          boards/engine/package.sh esp-idf
+          . $IDF_PATH/export.sh > /dev/null
+          cd boards/dist/esp-idf && compote component pack --name kanti-tts && ls -l dist
+          pack="$PWD/dist"
+          cd "$RUNNER_TEMP" && idf.py create-project app && cd app
+          mkdir -p components/kanti-tts && tar xzf "$pack"/*.tgz -C components/kanti-tts && ls components/kanti-tts
+          cat > main/app.c <<'T'
+          #include <stdio.h>
+          #include "kanti.h"
+          static int count(const int16_t *p, size_t n, void *c) { (void)p; *(size_t *)c += n; return 0; }
+          void app_main(void) { size_t n = 0; kanti_stream("Hello.", KANTI_SEED, count, &n); printf("%u\n", (unsigned)n); }
+          T
+          for t in esp32s3 esp32c3; do idf.py -B build-$t -D SDKCONFIG=sdkconfig.$t -D IDF_TARGET=$t build > $t.log 2>&1 || { tail -60 $t.log; exit 1; }; tail -4 $t.log; done
+      - if: inputs.publish == 'esp'
+        shell: bash
+        env: {IDF_COMPONENT_API_TOKEN: '${{ secrets.IDF_COMPONENT_API_TOKEN }}'}
+        run: . $IDF_PATH/export.sh > /dev/null && cd boards/dist/esp-idf && compote component upload --namespace kantiai --name kanti-tts
+
+  jsr:
+    runs-on: ubuntu-latest
+    permissions: {contents: read, id-token: write}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with: {deno-version: v2.x}
+      - name: Pack
+        run: |
+          mkdir jsr && cd jsr
+          cp ../npm/{core,play,runtime,index,voice}.js ../npm/{index,browser}.d.ts ../npm/LICENSE ../npm/NOTICE ../npm/CMUDICT-LICENSE .
+          sed 's/utm_source=npm/utm_source=jsr/g; s/npm install kanti-tts/deno add jsr:@kantiai\/kanti-tts/; s/from "kanti-tts/from "@kantiai\/kanti-tts/' ../npm/README.md > README.md
+          sed -i '1i /* @ts-self-types="./index.d.ts" */' runtime.js
+          sed -i '1i /* @ts-self-types="./browser.d.ts" */' index.js
+          echo '{"name":"@kantiai/kanti-tts","version":"1.0.1","license":"Apache-2.0","exports":{".":"./runtime.js","./browser":"./index.js"}}' > jsr.json
+          deno publish --dry-run --allow-dirty
+      - name: 50 sentences with Deno
+        run: |
+          cat > "$RUNNER_TEMP/t.js" <<'T'
+          const [pkg, dir] = Deno.args
+          const {say} = await import(pkg)
+          const text = Deno.readTextFileSync(dir + "/sentences.txt").trim().split("\n"), want = Deno.readTextFileSync(dir + "/expected.txt").trim().split("\n")
+          for (let i = 0; i < 50; i++) {
+            const pcm = await say(text[i]); let h = 2166136261
+            for (const b of new Uint8Array(pcm.buffer)) h = Math.imul(h ^ b, 16777619) >>> 0
+            if (`${i + 1} ${pcm.length} ${h}` !== want[i].trim()) throw new Error("sentence " + (i + 1))
+          }
+          console.log("50 of 50 sentences match, sample for sample")
+          T
+          deno run -A "$RUNNER_TEMP/t.js" "file://$PWD/jsr/runtime.js" "$PWD/languages/test"
+      - if: inputs.publish == 'jsr'
+        run: cd jsr && deno publish --allow-dirty
+
+  pub:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable}
+      - run: cd phones/flutter && flutter pub get && git checkout -q -- analysis_options.yaml && flutter pub publish --dry-run

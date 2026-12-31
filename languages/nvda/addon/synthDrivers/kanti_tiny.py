@@ -6,18 +6,24 @@ import os
 import queue
 import sys
 import threading
+from array import array
+from collections import OrderedDict
 from pathlib import Path
 
+import config
 import nvwave
+from logHandler import log
 from speech.commands import BreakCommand, CharacterModeCommand, IndexCommand
 from synthDriverHandler import (
     SynthDriver as BaseSynthDriver,
+    VoiceInfo,
     synthDoneSpeaking,
     synthIndexReached,
 )
 
 SAMPLE_RATE = 24000
 DEFAULT_SEED = 0x5EED1234
+VOICE_ID = "kanti_tiny"
 
 _STREAM_CB = ctypes.CFUNCTYPE(
     ctypes.c_int,
@@ -44,11 +50,22 @@ def _find_library() -> str:
     return "kanti.dll"
 
 
+def _speed_for_rate(rate: int) -> float:
+    """NVDA rate 0 to 100. 50 is the voice as made, 0 is half speed, 100 is four times."""
+    if rate <= 50:
+        return 0.5 + rate / 100.0
+    return 4.0 ** ((rate - 50) / 50.0)
+
+
 class SynthDriver(BaseSynthDriver):
     name = "kanti_tiny"
     description = "Kanti Tiny (24 kHz English)"
 
-    supportedSettings = ()
+    supportedSettings = (
+        BaseSynthDriver.VoiceSetting(),
+        BaseSynthDriver.RateSetting(),
+        BaseSynthDriver.VolumeSetting(),
+    )
     supportedCommands = {
         IndexCommand,
         CharacterModeCommand,
@@ -85,95 +102,172 @@ class SynthDriver(BaseSynthDriver):
             channels=1,
             samplesPerSec=SAMPLE_RATE,
             bitsPerSample=16,
-            outputDevice=None,
+            outputDevice=config.conf["audio"]["outputDevice"],
         )
+        self._rate = 50
+        self._volume = 100
+        self._pending = b""
+        # Each cancel starts a new generation. Work from an older one is dropped,
+        # so a cancel can never be lost between two utterances.
+        self._generation = 0
         self._queue: queue.Queue = queue.Queue()
-        self._cancel_event = threading.Event()
-        self._shutdown = threading.Event()
         self._worker = threading.Thread(target=self._worker_loop, name="kanti-nvda-worker", daemon=True)
         self._worker.start()
 
+    def _getAvailableVoices(self):
+        return OrderedDict([(VOICE_ID, VoiceInfo(VOICE_ID, "Kanti Tiny", "en_US"))])
+
+    def _get_voice(self):
+        return VOICE_ID
+
+    def _set_voice(self, value):
+        if value != VOICE_ID:
+            raise ValueError(f"unknown voice {value!r}")
+
+    def _get_rate(self):
+        return self._rate
+
+    def _set_rate(self, value):
+        self._rate = max(0, min(100, int(value)))
+
+    def _get_volume(self):
+        return self._volume
+
+    def _set_volume(self, value):
+        self._volume = max(0, min(100, int(value)))
+
     def speak(self, speechSequence):
-        self._queue.put(list(speechSequence))
+        self._queue.put((self._generation, list(speechSequence)))
 
     def cancel(self):
-        self._cancel_event.set()
-        while True:
-            try:
-                self._queue.get_nowait()
-                self._queue.task_done()
-            except queue.Empty:
-                break
+        self._generation += 1
         self._player.stop()
 
     def pause(self, switch: bool):
         self._player.pause(switch)
 
     def terminate(self):
-        self._shutdown.set()
         self.cancel()
         self._queue.put(None)
         self._worker.join(timeout=2.0)
         self._player.close()
 
     def _worker_loop(self):
-        while not self._shutdown.is_set():
+        while True:
             item = self._queue.get()
             if item is None:
-                self._queue.task_done()
-                break
+                return
+            gen, seq = item
+            if gen != self._generation:
+                continue
             try:
-                self._cancel_event.clear()
-                self._process_sequence(item)
-            finally:
-                self._queue.task_done()
+                self._process_sequence(gen, seq)
+            except Exception:
+                log.error("Kanti Tiny could not speak", exc_info=True)
 
-    def _process_sequence(self, seq):
+    def _process_sequence(self, gen, seq):
+        self._pending = b""
         text_parts: list[str] = []
         char_mode = False
 
         def flush_text():
-            if not text_parts:
-                return
             joined = " ".join(text_parts).strip()
             text_parts.clear()
-            if not joined or self._cancel_event.is_set():
-                return
-            self._speak_text(joined)
+            if joined and gen == self._generation:
+                self._speak_text(gen, joined)
 
         for item in seq:
-            if self._cancel_event.is_set():
-                break
+            if gen != self._generation:
+                return
             if isinstance(item, str):
                 s = " ".join(item) if char_mode else item
                 if s.strip():
                     text_parts.append(s)
             elif isinstance(item, IndexCommand):
                 flush_text()
-                if not self._cancel_event.is_set():
-                    synthIndexReached.notify(synth=self, index=item.index)
+                self._mark_index(gen, item.index)
             elif isinstance(item, CharacterModeCommand):
                 flush_text()
                 char_mode = bool(item.state)
             elif isinstance(item, BreakCommand):
                 flush_text()
-                if not self._cancel_event.is_set() and getattr(item, "time", 0) > 0:
-                    silence_samples = int(SAMPLE_RATE * (item.time / 1000.0))
-                    if silence_samples > 0:
-                        self._player.feed(b"\x00\x00" * silence_samples)
+                silence_samples = int(SAMPLE_RATE * (getattr(item, "time", 0) / 1000.0))
+                if silence_samples > 0:
+                    self._play(gen, bytes(2 * silence_samples))
 
         flush_text()
-        if not self._cancel_event.is_set():
+        self._feed_pending(gen)
+        if gen == self._generation:
             self._player.idle()
+        if gen == self._generation:
             synthDoneSpeaking.notify(synth=self)
 
-    def _speak_text(self, text: str):
+    def _mark_index(self, gen, index):
+        """Tell NVDA about an index when the sound before it has been heard."""
+
+        def reached():
+            if gen == self._generation:
+                synthIndexReached.notify(synth=self, index=index)
+
+        if self._pending:
+            self._feed_pending(gen, reached)
+        else:
+            # Nothing is waiting, so hang the index on one silent sample.
+            self._feed(gen, b"\x00\x00", reached)
+
+    def _play(self, gen, pcm: bytes):
+        """Hold back the newest block, so an index can be attached to it."""
+        self._feed_pending(gen)
+        self._pending = pcm
+
+    def _feed_pending(self, gen, on_done=None):
+        pcm, self._pending = self._pending, b""
+        if pcm:
+            self._feed(gen, pcm, on_done)
+
+    def _feed(self, gen, pcm: bytes, on_done=None):
+        if gen != self._generation:
+            return
+        self._player.feed(pcm, onDone=on_done)
+        if gen != self._generation:
+            # The cancel came while this block was going in: take it out again.
+            self._player.stop()
+
+    def _at_volume(self, pcm: bytes) -> bytes:
+        volume = self._volume
+        if volume == 100:
+            return pcm
+        return array("h", [s * volume // 100 for s in array("h", pcm)]).tobytes()
+
+    def _speak_text(self, gen, text: str):
+        speed = _speed_for_rate(self._rate)
+        stream = self._sonic_stream(speed) if speed != 1.0 else None
+
         def _cb(pcm_ptr, count, _user):
-            if self._cancel_event.is_set() or self._shutdown.is_set():
+            if gen != self._generation:
                 return 1
-            raw = ctypes.string_at(pcm_ptr, count * 2)
-            self._player.feed(raw)
+            if stream:
+                stream.writeShort(ctypes.cast(pcm_ptr, ctypes.POINTER(ctypes.c_short)), count)
+                raw = bytes(stream.readShort())
+            else:
+                raw = ctypes.string_at(pcm_ptr, count * 2)
+            if raw:
+                self._play(gen, self._at_volume(raw))
             return 0
 
         cb = _STREAM_CB(_cb)
         self._lib.kanti_stream(text.encode("utf-8"), ctypes.c_uint32(DEFAULT_SEED), cb, None)
+        if stream and gen == self._generation:
+            stream.flush()
+            raw = bytes(stream.readShort())
+            if raw:
+                self._play(gen, self._at_volume(raw))
+
+    def _sonic_stream(self, speed: float):
+        """A fresh stream from the Sonic library that NVDA ships since 2025.1."""
+        from synthDrivers import _sonic
+
+        _sonic.initialize()
+        stream = _sonic.SonicStream(SAMPLE_RATE, 1)
+        stream.speed = speed
+        return stream

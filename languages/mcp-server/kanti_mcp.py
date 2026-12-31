@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """MCP (Model Context Protocol) stdio server for Kanti Tiny TTS.
-Zero external dependencies: uses Python standard library + libkanti via ctypes.
+Uses the Python standard library and the engine in the kanti-tts package.
+With --lib or KANTI_LIB it uses a libkanti shared library instead.
 """
+from __future__ import annotations
+
 import argparse
 import base64
 import ctypes
+import io
 import json
 import os
 import shutil
@@ -74,7 +78,39 @@ class KantiLib:
             self.lib.kanti_free(out_ptr)
 
 
+class KantiPackage:
+    """The engine and voice inside the kanti-tts package from PyPI."""
+
+    def __init__(self):
+        import kanti_tts
+        from importlib.metadata import version
+
+        self.voice = kanti_tts
+        self.version = version("kanti-tts")
+
+    def wav(self, text: str, seed: int = DEFAULT_SEED) -> bytes:
+        if not text or not text.strip():
+            raise ValueError("text must not be empty")
+        out = io.BytesIO()
+        self.voice.write_wav(out, text, seed)
+        return out.getvalue()
+
+
+def open_engine(lib_path: str | None):
+    if lib_path or os.environ.get("KANTI_LIB"):
+        return KantiLib(lib_path or find_libkanti())
+    try:
+        return KantiPackage()
+    except ImportError:
+        return KantiLib(find_libkanti())
+
+
 def play_wav_bytes(wav_bytes: bytes) -> str:
+    if sys.platform == "win32":
+        import winsound
+
+        winsound.PlaySound(wav_bytes, winsound.SND_MEMORY)
+        return "winsound"
     with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f:
         f.write(wav_bytes)
         tmp = f.name
@@ -94,7 +130,7 @@ def play_wav_bytes(wav_bytes: bytes) -> str:
 TOOLS = [
     {
         "name": "speak",
-        "description": "Synthesize English speech with Kanti Tiny (24 kHz mono) and play it on the local audio device.",
+        "description": "Say English text out loud on this computer. Works offline with the Kanti Tiny voice.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -107,7 +143,7 @@ TOOLS = [
     },
     {
         "name": "synthesize_wav",
-        "description": "Synthesize English speech to a 24 kHz mono 16-bit WAV file or base64 payload.",
+        "description": "Turn English text into speech and save it as a 24 kHz mono WAV file, or return the WAV as base64.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -131,12 +167,12 @@ def send_msg(msg: dict):
     sys.stdout.flush()
 
 
-def handle_request(engine: KantiLib, req: dict) -> dict | None:
+def handle_request(engine: "KantiLib | KantiPackage", req: dict) -> dict | None:
     req_id = req.get("id")
     method = req.get("method")
     params = req.get("params") or {}
 
-    if method == "notifications/initialized":
+    if "id" not in req:  # a notification gets no answer
         return None
     if method == "ping":
         return {"jsonrpc": "2.0", "id": req_id, "result": {}}
@@ -236,7 +272,7 @@ def main():
     parser.add_argument("--lib", default=None, help="Path to libkanti shared library")
     args = parser.parse_args()
 
-    engine = KantiLib(args.lib or find_libkanti())
+    engine = open_engine(args.lib)
     for line in sys.stdin:
         line = line.strip()
         if not line:

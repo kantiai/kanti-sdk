@@ -5,15 +5,25 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "kanti-tts-jupyter"
 version = "1.0.1"
-description = "Kanti Tiny offline English text to speech magics (%%say and long-cell notifications) for Jupyter and IPython."
+description = "A small English voice for Jupyter that speaks offline: the %%say magic, and a spoken message when a long cell is done."
 readme = "README.md"
 license = {text = "Apache-2.0"}
 requires-python = ">=3.9"
 authors = [{name = "Kanti AI", email = "desk@kantiai.com"}]
-keywords = ["tts", "jupyter", "ipython", "offline", "kanti"]
+keywords = ["text-to-speech", "tts", "speech", "voice", "offline", "accessibility", "jupyter", "jupyterlab", "notebook", "ipython", "magic", "notification", "kanti"]
+dependencies = ["ipython"]
+classifiers = [
+  "Framework :: IPython",
+  "Framework :: Jupyter",
+  "Operating System :: MacOS",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
 
 [project.urls]
-Homepage = "https://kantiai.com"
+Homepage = "https://kantiai.com/?utm_source=pypi-jupyter&utm_medium=listing"
 Repository = "https://github.com/kantiai/kanti-sdk"
 
 [tool.setuptools.packages.find]
@@ -21,3 +31,6 @@ include = ["kanti_jupyter*"]
 
 [tool.setuptools.package-data]
 kanti_jupyter = ["native/*/*.dylib", "native/*/*.so", "native/*/*.dll"]
+
+[tool.setuptools]
+license-files = ["LICENSE", "NOTICE", "CMUDICT-LICENSE"]

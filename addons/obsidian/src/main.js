@@ -163,7 +163,7 @@ class KantiObsidianPlugin extends BasePlugin {
 
     if (!this.addCommand) return;
     this.addCommand({
-      id: "kanti-read-selection",
+      id: "read-selection",
       name: "Read selection aloud",
       editorCallback: (editor) => {
         const text = editor.getSelection() || editor.getLine(editor.getCursor().line);
@@ -171,28 +171,28 @@ class KantiObsidianPlugin extends BasePlugin {
       },
     });
     this.addCommand({
-      id: "kanti-read-note",
+      id: "read-note",
       name: "Read current note aloud",
       editorCallback: (editor) => {
         this.speak(stripMarkdownForSpeech(editor.getValue()));
       },
     });
     this.addCommand({
-      id: "kanti-export-note-wav",
+      id: "export-wav",
       name: "Export selection or note to WAV in vault",
       editorCallback: async (editor, view) => {
         const raw = editor.getSelection() || editor.getValue();
         const text = stripMarkdownForSpeech(raw);
         if (!text) return;
         const wav = await (await this.getEngine()).sayWav(text);
-        const base = (view.file ? view.file.basename : "kanti-note").replace(/[^a-zA-Z0-9_-]+/g, "_");
-        const outName = `${base}-kanti.wav`;
-        await this.app.vault.adapter.writeBinary(outName, wav.buffer);
+        const base = view.file ? view.file.basename : "Note";
+        const outName = await this.app.fileManager.getAvailablePathForAttachment(`${base} audio.wav`, view.file ? view.file.path : undefined);
+        await this.app.vault.createBinary(outName, wav.buffer);
         if (obsidianApi && obsidianApi.Notice) new obsidianApi.Notice(`Saved ${outName}`);
       },
     });
     this.addCommand({
-      id: "kanti-stop",
+      id: "stop",
       name: "Stop speaking",
       callback: () => this.stop(),
     });
@@ -241,6 +241,8 @@ class KantiObsidianPlugin extends BasePlugin {
 
   onunload() {
     this.stop();
+    if (this._audioCtx) this._audioCtx.close();
+    this._audioCtx = null;
   }
 }
 

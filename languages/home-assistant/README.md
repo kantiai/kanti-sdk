@@ -1,8 +1,21 @@
-# Kanti Tiny for Home Assistant (Wyoming Protocol)
+# Kanti TTS for Home Assistant (Wyoming)
 
-This is a local Wyoming server for Kanti Tiny. It listens on port `10200` and uses only the Python standard library and `libkanti`. Home Assistant connects to it through its built-in Wyoming Protocol integration.
+**A small English voice that speaks offline, 254 KB.** Give Assist, timers and announcements a text to speech (TTS) voice that stays in your home. No cloud and no API key.
 
-## Install and run
+[Hear it at kantiai.com](https://kantiai.com/?utm_source=home-assistant&utm_medium=listing) · [All toolkits](https://github.com/kantiai/kanti-sdk) · [A voice of your own](https://kantiai.com/for-products/)
+
+This is a Wyoming server. It listens on port `10200`, and Home Assistant connects to it through its built-in Wyoming Protocol integration.
+
+## Run it with Docker
+
+```sh
+docker run -d --restart unless-stopped -p 10200:10200 ghcr.io/kantiai/kanti-tts-wyoming
+```
+
+The server has no password, so keep it on your own network.
+
+## Run it from source
+
 
 ```sh
 git clone https://github.com/kantiai/kanti-sdk

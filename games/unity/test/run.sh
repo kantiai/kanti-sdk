@@ -14,7 +14,7 @@ echo 'm_EditorVersion: 6000.3.29f1' >"$p/ProjectSettings/ProjectVersion.txt"
 echo '{"dependencies":{"com.unity.modules.audio":"1.0.0","com.unity.modules.physics":"1.0.0","com.unity.test-framework":"1.6.0"}}' >"$p/Packages/manifest.json"
 cp -R unity/Assets/KantiTiny "$p/Assets/"
 cp unity/test/{VoiceTests.cs,Tests.asmdef} test/*.txt "$p/Assets/Tests/"
-cp unity/example/Export.cs "$p/Assets/Editor/"
+cp unity/test/Export.cs "$p/Assets/Editor/"
 export KANTI_EXPORT="$p/kanti-tts.unitypackage"
 export UPM_CACHE_ROOT="$p/Cache"
 run_editor() {

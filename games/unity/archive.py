@@ -40,7 +40,7 @@ def archive():
             package.addfile(info,io.BytesIO(data))
     with tarfile.open(base/'kanti-tts.unitypackage') as package:
         paths = [package.extractfile(x).read().decode() for x in package if x.name.endswith('pathname')]
-        for name in ['LICENSE','NOTICE','CMUDICT-LICENSE','Guide.unity','KantiSay.cs','kanti.bundle']:
+        for name in ['LICENSE','NOTICE','CMUDICT-LICENSE','KantiTinyDemo.unity','KantiSay.cs','kanti.bundle']:
             assert any(p.endswith('/'+name) for p in paths),name
         print(len(paths),'Unity assets')
     make_upm()
