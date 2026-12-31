@@ -179,7 +179,7 @@ jobs:
           cd boards/dist/esp-idf && compote component pack --name kanti-tts && ls -l dist
           pack="$PWD/dist"
           cd "$RUNNER_TEMP" && idf.py create-project app && cd app
-          mkdir -p components/kanti-tts && tar xzf "$pack"/*.tgz -C components/kanti-tts && ls components/kanti-tts
+          mkdir -p components/kanti-tts && tar xzf "$pack"/kanti-tts_*[0-9].tgz -C components/kanti-tts && ls components/kanti-tts
           cat > main/app.c <<'T'
           #include <stdio.h>
           #include "kanti.h"
