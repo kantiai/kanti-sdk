@@ -35,7 +35,7 @@ jobs:
         with: {name: kanti-cli, path: out}
       - run: |
           cd out
-          case "${{ matrix.file }}" in *.zip) unzip -q "kanti-1.0.1-${{ matrix.file }}" ;; *) tar xzf "kanti-1.0.1-${{ matrix.file }}" ;; esac
+          case "${{ matrix.file }}" in *.zip) python -m zipfile -e "kanti-1.0.1-${{ matrix.file }}" . ;; *) tar xzf "kanti-1.0.1-${{ matrix.file }}" ;; esac
           exe=$(ls -d kanti-1.0.1-*/kanti*)
           "$exe" --lines ../languages/test/sentences.txt | tr -d '\r' > got.txt
           tr -d '\r' < ../languages/test/expected.txt | cmp - got.txt && echo "50 of 50 sentences match, sample for sample"
