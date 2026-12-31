@@ -1,0 +1,6 @@
+name: kanti-tiny
+backend: kanti
+parameters:
+  model: kanti-tiny
+known_usecases:
+  - tts

@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""Kanti Tiny as a LocalAI voice. LocalAI starts this program itself and passes --addr."""
+
+import argparse
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import grpc
+import kanti_tts
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+messages, services = grpc.protos_and_services("backend.proto")
+
+
+class Voice(services.BackendServicer):
+    def Health(self, request, context):
+        return messages.Reply(message=b"OK")
+
+    def LoadModel(self, request, context):
+        return messages.Result(success=True, message="Kanti is ready")
+
+    def Status(self, request, context):
+        return messages.StatusResponse(state=messages.StatusResponse.READY)
+
+    def TTS(self, request, context):
+        try:
+            kanti_tts.write_wav(request.dst, request.text)
+        except ValueError as error:
+            return messages.Result(success=False, message=str(error))
+        return messages.Result(success=True)
+
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--addr", default="localhost:50051")
+server = grpc.server(ThreadPoolExecutor(max_workers=4))
+services.add_BackendServicer_to_server(Voice(), server)
+server.add_insecure_port(parser.parse_known_args()[0].addr)
+server.start()
+server.wait_for_termination()

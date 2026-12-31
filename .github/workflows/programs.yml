@@ -86,6 +86,52 @@ jobs:
           colcon test --event-handlers console_direct+
           colcon test-result --verbose
 
+  localai:
+    if: github.repository == 'kantiai/kanti-sdk'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: |
+          pip install -q 'kanti-tts>=1.0.1' grpcio-tools
+          curl -fsSL -o local-ai https://github.com/mudler/LocalAI/releases/download/v5.3.1/local-ai-v5.3.1-linux-amd64
+          chmod +x local-ai && mkdir models && cp integrations/localai/kanti-tiny.yaml models/
+          ./local-ai run --models-path models --external-grpc-backends "kanti:$PWD/integrations/localai/kanti-backend" &
+          for i in $(seq 60); do curl -fs http://localhost:8080/readyz && break; sleep 1; done
+          python3 integrations/localai/test/test_localai.py http://localhost:8080
+
+  openhab:
+    if: github.repository == 'kantiai/kanti-sdk'
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['5.3.0-debian', '5.3.0-alpine']
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    permissions: {contents: read, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - name: Get the native libraries of the last good build on main
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          run=$(gh run list -w natives.yml -b main -s success -L 1 --json databaseId -q '.[0].databaseId')
+          gh run download "$run" -n libkanti-jni -D "$RUNNER_TEMP/natives"
+      - run: sh integrations/openhab/build.sh "$RUNNER_TEMP/natives"
+      - run: |
+          mkdir addons && cp integrations/openhab/build/*.jar addons/ && chmod -R a+rwX addons
+          docker run -d --name openhab -p 8080:8080 -v "$PWD/addons:/openhab/addons" "openhab/openhab:${{ matrix.image }}"
+          python3 integrations/openhab/test/in_openhab.py http://localhost:8080
+      - if: always()
+        run: docker logs openhab | tail -50
+      - uses: actions/upload-artifact@v4
+        if: matrix.image == '5.3.0-debian' && matrix.runner == 'ubuntu-latest'
+        with: {name: openhab-add-on, path: integrations/openhab/build/*.jar}
+
   iobroker:
     if: github.repository == 'kantiai/kanti-sdk'
     runs-on: ubuntu-latest
