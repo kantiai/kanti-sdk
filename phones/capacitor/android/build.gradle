@@ -1,6 +1,6 @@
 ext {
-    junitVersion = project.hasProperty('junitVersion') ? rootProject.ext.junitVersion : '4.13.2'
-    androidxAppCompatVersion = project.hasProperty('androidxAppCompatVersion') ? rootProject.ext.androidxAppCompatVersion : '1.7.0'
+    junitVersion = rootProject.hasProperty('junitVersion') ? rootProject.ext.junitVersion : '4.13.2'
+    androidxAppCompatVersion = rootProject.hasProperty('androidxAppCompatVersion') ? rootProject.ext.androidxAppCompatVersion : '1.7.0'
 }
 
 buildscript {
@@ -16,17 +16,16 @@ buildscript {
 apply plugin: 'com.android.library'
 
 android {
-    namespace "com.kantiai.capacitor"
-    compileSdk project.hasProperty('compileSdkVersion') ? rootProject.ext.compileSdkVersion : 34
+    namespace = "com.kantiai.capacitor"
+    compileSdk = rootProject.hasProperty('compileSdkVersion') ? rootProject.ext.compileSdkVersion : 34
     if (rootProject.ext.has('ndkVersion')) {
-        ndkVersion rootProject.ext.ndkVersion
+        ndkVersion = rootProject.ext.ndkVersion
     } else if (System.getenv('ANDROID_NDK_HOME') != null) {
-        ndkVersion new File(System.getenv('ANDROID_NDK_HOME')).getName()
+        ndkVersion = new File(System.getenv('ANDROID_NDK_HOME')).getName()
     }
 
     defaultConfig {
-        minSdk project.hasProperty('minSdkVersion') ? rootProject.ext.minSdkVersion : 22
-        targetSdk project.hasProperty('targetSdkVersion') ? rootProject.ext.targetSdkVersion : 34
+        minSdk = rootProject.hasProperty('minSdkVersion') ? rootProject.ext.minSdkVersion : 22
         consumerProguardFiles 'consumer-rules.pro'
         ndk {
             abiFilters "arm64-v8a", "armeabi-v7a", "x86_64"

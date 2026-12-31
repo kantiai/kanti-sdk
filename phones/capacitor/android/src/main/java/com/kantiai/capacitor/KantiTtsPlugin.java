@@ -91,8 +91,7 @@ public class KantiTtsPlugin extends Plugin {
             call.reject("Text must not be empty or whitespace.", "EMPTY_TEXT");
             return;
         }
-        Integer seedBox = call.getInt("seed", DEFAULT_SEED);
-        int seed = seedBox != null ? seedBox : DEFAULT_SEED;
+        int seed = seedOf(call);
         worker.execute(() -> {
             byte[] bytes = KantiCapNative.nativeSayBytes(text, seed);
             if (bytes == null) {
@@ -112,8 +111,7 @@ public class KantiTtsPlugin extends Plugin {
             call.reject("Text must not be empty or whitespace.", "EMPTY_TEXT");
             return;
         }
-        Integer seedBox = call.getInt("seed", DEFAULT_SEED);
-        int seed = seedBox != null ? seedBox : DEFAULT_SEED;
+        int seed = seedOf(call);
         worker.execute(() -> {
             int total = KantiCapNative.nativeStreamBytes(text, seed, chunkBytes -> {
                 JSObject ev = new JSObject();
@@ -137,8 +135,7 @@ public class KantiTtsPlugin extends Plugin {
             call.reject("Text must not be empty or whitespace.", "EMPTY_TEXT");
             return;
         }
-        Integer seedBox = call.getInt("seed", DEFAULT_SEED);
-        int seed = seedBox != null ? seedBox : DEFAULT_SEED;
+        int seed = seedOf(call);
         worker.execute(() -> {
             try {
                 speakBlocking(text, seed, getContext());
@@ -153,6 +150,11 @@ public class KantiTtsPlugin extends Plugin {
     public void stop(PluginCall call) {
         stopPlayback();
         call.resolve();
+    }
+
+    // Seeds above 2147483647 arrive as a Long, which getInt() would replace with the default.
+    private static int seedOf(PluginCall call) {
+        return (int) call.getData().optLong("seed", DEFAULT_SEED);
     }
 
     public void speakBlocking(String text, int seed, Context context) {

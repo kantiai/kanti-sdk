@@ -36,7 +36,7 @@ public final class KantiTtsPlugin: CAPPlugin, CAPBridgedPlugin {
             call.reject("Text must not be empty or whitespace.", "EMPTY_TEXT")
             return
         }
-        let seed = UInt32(bitPattern: Int32(call.getInt("seed") ?? Int(0x5EED1234)))
+        let seed = UInt32(truncatingIfNeeded: call.getInt("seed") ?? 0x5EED1234)
         worker.async {
             guard let data = self.synthesizeData(text: text, seed: seed) else {
                 call.reject("Kanti Tiny produced no speech.", "SYNTHESIS_FAILED")
@@ -51,7 +51,7 @@ public final class KantiTtsPlugin: CAPPlugin, CAPBridgedPlugin {
             call.reject("Text must not be empty or whitespace.", "EMPTY_TEXT")
             return
         }
-        let seed = UInt32(bitPattern: Int32(call.getInt("seed") ?? Int(0x5EED1234)))
+        let seed = UInt32(truncatingIfNeeded: call.getInt("seed") ?? 0x5EED1234)
         worker.async {
             self.ensureInit()
             final class Box {
@@ -82,7 +82,7 @@ public final class KantiTtsPlugin: CAPPlugin, CAPBridgedPlugin {
             call.reject("Text must not be empty or whitespace.", "EMPTY_TEXT")
             return
         }
-        let seed = UInt32(bitPattern: Int32(call.getInt("seed") ?? Int(0x5EED1234)))
+        let seed = UInt32(truncatingIfNeeded: call.getInt("seed") ?? 0x5EED1234)
         worker.async {
             guard let data = self.synthesizeData(text: text, seed: seed) else {
                 call.reject("Kanti Tiny produced no speech.", "SYNTHESIS_FAILED")

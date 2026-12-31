@@ -2,16 +2,13 @@
 import PackageDescription
 
 let package = Package(
-    name: "KantiTtsCapacitor",
+    // The Capacitor command looks for a package and a product with exactly this name.
+    name: "KantiaiCapacitorKantiTts",
     platforms: [.iOS(.v13)],
-    products: [
-        .library(
-            name: "KantiTtsCapacitor",
-            targets: ["KantiTtsPlugin"]
-        )
-    ],
+    products: [.library(name: "KantiaiCapacitorKantiTts", targets: ["KantiTtsPlugin"])],
+    // Capacitor 6, 7 and 8. The Capacitor 9 command replaces this line with its own package and raises the iOS version.
     dependencies: [
-        .package(url: "https://github.com/ionic-team/capacitor-swift-pm.git", from: "6.0.0")
+        .package(url: "https://github.com/ionic-team/capacitor-swift-pm.git", "6.0.0"..<"9.0.0")
     ],
     targets: [
         .target(
