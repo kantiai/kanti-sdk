@@ -7,8 +7,7 @@ import com.facebook.react.module.model.ReactModuleInfo
 import com.facebook.react.module.model.ReactModuleInfoProvider
 
 /**
- * React Native package compatible with both Old Architecture and New Architecture
- * (TurboModule interop).
+ * React Native package for the New Architecture (TurboModule) and the Old Architecture.
  */
 class KantiTtsPackage : BaseReactPackage() {
     override fun getModule(name: String, reactContext: ReactApplicationContext): NativeModule? {
@@ -28,7 +27,7 @@ class KantiTtsPackage : BaseReactPackage() {
                     false, // canOverrideExistingModule
                     false, // needsEagerInit
                     false, // isCxxModule
-                    false  // isTurboModule (interop-compatible across Old & New Arch)
+                    true   // isTurboModule
                 )
             )
         }

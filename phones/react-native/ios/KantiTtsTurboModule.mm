@@ -2,8 +2,16 @@
 #import <React/RCTEventEmitter.h>
 #import "KantiNativeBridge.h"
 #import <AVFoundation/AVFoundation.h>
+#ifdef RCT_NEW_ARCH_ENABLED
+#import <KantiTtsSpec/KantiTtsSpec.h>
+#endif
 
-@interface KantiTtsTurboModule : RCTEventEmitter <RCTBridgeModule>
+@interface KantiTtsTurboModule : RCTEventEmitter
+#ifdef RCT_NEW_ARCH_ENABLED
+<NativeKantiTtsSpec>
+#else
+<RCTBridgeModule>
+#endif
 @end
 
 @implementation KantiTtsTurboModule {
@@ -54,6 +62,13 @@ RCT_EXPORT_MODULE(KantiTts)
     return [self constantsToExport];
 }
 
+#ifdef RCT_NEW_ARCH_ENABLED
+- (std::shared_ptr<facebook::react::TurboModule>)getTurboModule:
+    (const facebook::react::ObjCTurboModule::InitParams &)params {
+    return std::make_shared<facebook::react::NativeKantiTtsSpecJSI>(params);
+}
+#endif
+
 - (void)deactivateSessionIfCurrent:(uint64_t)gen {
     [_audioLock lock];
     BOOL current = (_generation == gen);
@@ -75,12 +90,12 @@ RCT_EXPORT_METHOD(warmUp:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejec
 }
 
 RCT_EXPORT_METHOD(sayBase64:(NSString *)text
-                       seed:(nonnull NSNumber *)seed
+                       seed:(double)seed
                     resolve:(RCTPromiseResolveBlock)resolve
                      reject:(RCTPromiseRejectBlock)reject) {
     dispatch_async(_workerQueue, ^{
         NSError *err = nil;
-        NSData *data = [KantiNativeBridge sayPcmData:text seed:seed.unsignedIntValue error:&err];
+        NSData *data = [KantiNativeBridge sayPcmData:text seed:(uint32_t)seed error:&err];
         if (!data) {
             reject(@"SYNTHESIS_FAILED", err.localizedDescription ?: @"Synthesis failed", err);
             return;
@@ -90,13 +105,13 @@ RCT_EXPORT_METHOD(sayBase64:(NSString *)text
 }
 
 RCT_EXPORT_METHOD(streamBase64:(NSString *)text
-                          seed:(nonnull NSNumber *)seed
+                          seed:(double)seed
                        resolve:(RCTPromiseResolveBlock)resolve
                         reject:(RCTPromiseRejectBlock)reject) {
     dispatch_async(_workerQueue, ^{
         NSError *err = nil;
         NSInteger total = [KantiNativeBridge streamPcm:text
-                                                  seed:seed.unsignedIntValue
+                                                  seed:(uint32_t)seed
                                                onChunk:^(NSData *chunk) {
             if (self->_hasListeners) {
                 [self sendEventWithName:@"onKantiChunk"
@@ -113,12 +128,12 @@ RCT_EXPORT_METHOD(streamBase64:(NSString *)text
 }
 
 RCT_EXPORT_METHOD(speak:(NSString *)text
-                   seed:(nonnull NSNumber *)seed
+                   seed:(double)seed
                 resolve:(RCTPromiseResolveBlock)resolve
                  reject:(RCTPromiseRejectBlock)reject) {
     dispatch_async(_workerQueue, ^{
         NSError *err = nil;
-        NSData *data = [KantiNativeBridge sayPcmData:text seed:seed.unsignedIntValue error:&err];
+        NSData *data = [KantiNativeBridge sayPcmData:text seed:(uint32_t)seed error:&err];
         if (!data) {
             reject(@"SYNTHESIS_FAILED", err.localizedDescription ?: @"Synthesis failed", err);
             return;

@@ -3,12 +3,10 @@ package com.kantiai.rn
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
-import com.facebook.react.bridge.ReactContextBaseJavaModule
-import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.modules.core.DeviceEventManagerModule
 
 class KantiTtsModule(reactContext: ReactApplicationContext) :
-    ReactContextBaseJavaModule(reactContext) {
+    NativeKantiTtsSpec(reactContext) {
 
     companion object {
         const val NAME = "KantiTts"
@@ -16,15 +14,17 @@ class KantiTtsModule(reactContext: ReactApplicationContext) :
 
     override fun getName(): String = NAME
 
-    override fun getConstants(): Map<String, Any> = mapOf(
-        "sampleRate" to 24000,
-        "defaultSeed" to 0x5EED1234
+    override fun getTypedExportedConstants(): Map<String, Any> = mapOf(
+        "sampleRate" to 24000.0,
+        "defaultSeed" to 0x5EED1234.toDouble()
     )
+
+    // JavaScript sends a number up to 2^32 - 1; the engine takes the same 32 bits.
+    private fun seedOf(seed: Double): Int = seed.toLong().toInt()
 
     fun getLastPlaybackStats(): KantiRnPlaybackStats = KantiRnNative.lastStats
 
-    @ReactMethod
-    fun warmUp(promise: Promise) {
+    override fun warmUp(promise: Promise) {
         KantiRnNative.worker.execute {
             try {
                 KantiRnNative.nativeInit()
@@ -35,23 +35,21 @@ class KantiTtsModule(reactContext: ReactApplicationContext) :
         }
     }
 
-    @ReactMethod
-    fun sayBase64(text: String, seed: Int, promise: Promise) {
+    override fun sayBase64(text: String, seed: Double, promise: Promise) {
         if (text.isBlank()) {
             promise.reject("EMPTY_TEXT", "Text must not be empty or whitespace.")
             return
         }
         KantiRnNative.worker.execute {
             try {
-                promise.resolve(KantiRnNative.sayBase64(text, seed))
+                promise.resolve(KantiRnNative.sayBase64(text, seedOf(seed)))
             } catch (t: Throwable) {
                 promise.reject("SYNTHESIS_FAILED", t.message, t)
             }
         }
     }
 
-    @ReactMethod
-    fun streamBase64(text: String, seed: Int, promise: Promise) {
+    override fun streamBase64(text: String, seed: Double, promise: Promise) {
         if (text.isBlank()) {
             promise.reject("EMPTY_TEXT", "Text must not be empty or whitespace.")
             return
@@ -64,7 +62,7 @@ class KantiTtsModule(reactContext: ReactApplicationContext) :
                 } else {
                     null
                 }
-                val total = KantiRnNative.streamBase64(text, seed) { chunkB64 ->
+                val total = KantiRnNative.streamBase64(text, seedOf(seed)) { chunkB64 ->
                     if (emitter != null) {
                         val payload = Arguments.createMap().apply {
                             putString("pcmBase64", chunkB64)
@@ -79,25 +77,22 @@ class KantiTtsModule(reactContext: ReactApplicationContext) :
         }
     }
 
-    @ReactMethod
-    fun addListener(eventName: String) {
+    override fun addListener(eventName: String) {
         // Required for React Native NativeEventEmitter
     }
 
-    @ReactMethod
-    fun removeListeners(count: Int) {
+    override fun removeListeners(count: Double) {
         // Required for React Native NativeEventEmitter
     }
 
-    @ReactMethod
-    fun speak(text: String, seed: Int, promise: Promise) {
+    override fun speak(text: String, seed: Double, promise: Promise) {
         if (text.isBlank()) {
             promise.reject("EMPTY_TEXT", "Text must not be empty or whitespace.")
             return
         }
         KantiRnNative.worker.execute {
             try {
-                KantiRnNative.speakBlocking(text, seed, reactApplicationContext)
+                KantiRnNative.speakBlocking(text, seedOf(seed), reactApplicationContext)
                 promise.resolve(null)
             } catch (t: Throwable) {
                 promise.reject("AUDIO_ERROR", t.message, t)
@@ -105,8 +100,7 @@ class KantiTtsModule(reactContext: ReactApplicationContext) :
         }
     }
 
-    @ReactMethod
-    fun stop(promise: Promise) {
+    override fun stop(promise: Promise) {
         KantiRnNative.stopPlayback()
         promise.resolve(null)
     }

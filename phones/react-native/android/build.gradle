@@ -1,5 +1,7 @@
 apply plugin: "com.android.library"
 apply plugin: "org.jetbrains.kotlin.android"
+// Generates NativeKantiTtsSpec from src/NativeKantiTts.ts. Without it an app with the New Architecture does not build.
+apply plugin: "com.facebook.react"
 
 def safeExtGet(prop, fallback) {
     return rootProject.ext.has(prop) ? rootProject.ext.get(prop) : fallback
@@ -54,8 +56,8 @@ android {
 }
 
 dependencies {
-    def rnVersion = safeExtGet("reactNativeVersion", "0.81.5")
-    implementation "com.facebook.react:react-android:${rnVersion}"
+    // The React Native Gradle plugin sets the version of the app.
+    implementation "com.facebook.react:react-android"
     if (hasExpoModulesCore) {
         implementation project(":expo-modules-core")
     }
