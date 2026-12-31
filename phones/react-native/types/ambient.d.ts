@@ -16,3 +16,5 @@ declare module "react-native" {
 declare module "expo-modules-core" {
   export function requireOptionalNativeModule<T = any>(moduleName: string): T | null;
 }
+
+declare function require(name: string): any;

@@ -97,8 +97,11 @@ export async function getNativeKantiTts(): Promise<NativeKantiTtsSpec> {
   }
 
   // 2. React Native New Architecture TurboModuleRegistry or Old Architecture NativeModules.
+  // require and not import(): Metro's import() reads every export of react-native, and on iPhone the old
+  // PushNotificationIOS export throws when its native part is not in the app.
+  let cause: unknown;
   try {
-    const rn: any = await import("react-native");
+    const rn: any = require("react-native");
     const mod =
       (rn?.TurboModuleRegistry?.get ? rn.TurboModuleRegistry.get("KantiTts") : null) ??
       rn?.NativeModules?.KantiTts ??
@@ -107,9 +110,11 @@ export async function getNativeKantiTts(): Promise<NativeKantiTtsSpec> {
       resolvedModule = wrapReactNativeModule(rn, mod);
       return resolvedModule;
     }
-  } catch {
-    // Host environment without React Native runtime.
+  } catch (error) {
+    cause = error;
   }
 
-  throw new Error("KantiTts native module is not linked.");
+  throw new Error(
+    "KantiTts native module is not linked." + (cause ? ` ${cause instanceof Error ? cause.message : String(cause)}` : "")
+  );
 }
