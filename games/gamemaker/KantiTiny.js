@@ -151,7 +151,7 @@ return {say,stream,speak,sampleRate,wav,workerSource,KantiError};})();
 ;(function(voice){
   let context
   function attach(loudness=()=>{}) {
-    let current, generation=0
+    let current, gain, volume=1, generation=0
     function stop(){
       generation++
       if(current) { current.stop(); current=null }
@@ -175,7 +175,9 @@ return {say,stream,speak,sampleRate,wav,workerSource,KantiError};})();
       const node=context.createBufferSource()
       current=node
       node.buffer=buffer
-      node.connect(context.destination)
+      gain=context.createGain()
+      gain.gain.value=volume
+      node.connect(gain).connect(context.destination)
       return new Promise(resolve=>{
         let frame
         const start=context.currentTime
@@ -197,17 +199,36 @@ return {say,stream,speak,sampleRate,wav,workerSource,KantiError};})();
         tick()
       })
     }
-    return {say:voice.say,stream:voice.stream,speak,stop,sampleRate:voice.sampleRate}
+    return {say:voice.say,stream:voice.stream,speak,stop,sampleRate:voice.sampleRate,
+      get volume(){return volume},
+      set volume(value){
+        volume=Math.min(1,Math.max(0,value))
+        if(gain)gain.gain.value=volume
+      }}
   }
   voice.attach=attach
-})(globalThis.Kanti)
+})(globalThis.Kanti);
 
-var kt_voice, kt_level=0, kt_error=''
-function kt_speak(text){
-  kt_voice ??= globalThis.Kanti.attach(v=>kt_level=v)
-  kt_error=''
-  kt_voice.speak(text).catch(e=>{kt_error=e.code || e.message})
+var kt_voice, kt_level = 0, kt_error = '', kt_turn = 0, kt_busy = false
+function kt_open() {
+  return kt_voice ??= globalThis.Kanti.attach(level => { kt_level = level })
 }
-function kt_loudness(){return kt_level}
-function kt_last_error(){return kt_error}
-function kt_stop(){kt_voice?.stop()}
+function kt_speak(text) {
+  const turn = ++kt_turn
+  kt_error = ''
+  kt_busy = true
+  kt_open().speak(String(text))
+    .catch(error => { if (turn === kt_turn) kt_error = error.message })
+    .then(() => { if (turn === kt_turn) kt_busy = false })
+  return 1
+}
+function kt_loudness() { return kt_level }
+function kt_speaking() { return kt_busy ? 1 : 0 }
+function kt_volume(volume) { kt_open().volume = volume; return 1 }
+function kt_last_error() { return kt_error }
+function kt_stop() {
+  kt_turn++
+  kt_busy = false
+  kt_open().stop()
+  return 1
+}

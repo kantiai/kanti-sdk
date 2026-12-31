@@ -70,6 +70,38 @@
         },
         {
           "$GMExtensionFunction": "",
+          "%Name": "kt_speaking",
+          "name": "kt_speaking",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "argCount": 0,
+          "args": [],
+          "documentation": "",
+          "externalName": "kt_speaking",
+          "help": "kt_speaking()",
+          "hidden": false,
+          "kind": 5,
+          "returnType": 2
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "kt_volume",
+          "name": "kt_volume",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "argCount": 0,
+          "args": [
+            2
+          ],
+          "documentation": "",
+          "externalName": "kt_volume",
+          "help": "kt_volume(volume)",
+          "hidden": false,
+          "kind": 5,
+          "returnType": 2
+        },
+        {
+          "$GMExtensionFunction": "",
           "%Name": "kt_last_error",
           "name": "kt_last_error",
           "resourceType": "GMExtensionFunction",
