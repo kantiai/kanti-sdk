@@ -4,7 +4,7 @@ import subprocess
 import json,tarfile,zipfile,tempfile
 dist=Path('dist').resolve()
 assets=list(dist.glob('*.zip'))
-assert len(assets)==26,len(assets)
+assert len(assets)==27,len(assets)
 for file in assets:
     with zipfile.ZipFile(file) as z:
         names=z.namelist()
@@ -26,24 +26,21 @@ with tarfile.open('unity/kanti-tts.unitypackage') as z:
         original=Path('unity')/key
         if original.is_file():assert z.extractfile(guid+'/asset').read()==original.read_bytes(),key
         assert guid in z.extractfile(guid+'/asset.meta').read().decode()
-    for name in ['NOTICE','LICENSE','CMUDICT-LICENSE','Example/Guide.unity','Runtime/Plugins/WebGL/Kanti.jslib']:
+    for name in ['NOTICE','LICENSE','CMUDICT-LICENSE','Demo/KantiTinyDemo.unity','Runtime/Plugins/WebGL/Kanti.jslib']:
         assert 'Assets/KantiTiny/'+name in entries
-with tarfile.open('unity/com.kantiai.kanti-tts-1.0.1.tgz') as z:
-    for f in Path('unity/Assets/KantiTiny').rglob('*'):
-        if f.is_file():assert z.extractfile('package/'+str(f.relative_to('unity/Assets/KantiTiny'))).read()==f.read_bytes()
-for name in ['fabric','libgdx']:
-    with zipfile.ZipFile(name+'/kanti-tts.jar') as jar:
+with zipfile.ZipFile('fabric/kanti-tts.jar') as jar:
         assert {'native/libkantijni.dylib','native/kantijni.dll','native/libkantijni.so'}<=set(jar.namelist())
         assert {'NOTICE','LICENSE','CMUDICT-LICENSE','io/kantiai/Voice.class'}<=set(jar.namelist())
 with tempfile.TemporaryDirectory() as d:
-    zipfile.ZipFile(dist/'kanti-tts-baker.zip').extractall(d)
-    subprocess.run(['node','baker/kanti-lines','baker/example/script.csv','out'],cwd=d,check=True)
-    manifest=json.loads(Path(d,'out/lines.json').read_text())
+    zipfile.ZipFile(dist/'kanti-tts-games.zip').extractall(d)
+    games=Path(d,'kanti-tts')
+    subprocess.run(['node','baker/kanti-lines','baker/example/script.csv','out'],cwd=games,check=True)
+    manifest=json.loads((games/'out/lines.json').read_text())
     assert len(manifest['lines'])==3
     for row in manifest['lines']:
         for clip in row['files']:
-            assert Path(d,'out',clip['name']).stat().st_size==44+2*clip['samples']
-print('26 zip layouts and notices, Unity archives, JARs, extracted CLI passed')
+            assert (games/'out'/clip['name']).stat().st_size==44+2*clip['samples']
+print('27 zip layouts and notices, Unity archives, JARs, extracted CLI passed')
 
 with zipfile.ZipFile(dist/'kanti-tts-games.zip') as z:
     tracked=set(subprocess.check_output(['git','ls-files','-z']).decode().strip('\0').split('\0'))

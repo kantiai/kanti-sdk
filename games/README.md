@@ -1,27 +1,32 @@
 # Kanti Tiny for games
 
-Kanti Tiny gives your characters an English voice. The engine and the voice take 254 KB and run on the player's device, so there is no server and no API key.
+Your characters say any line you type. The engine and the voice take 254 KB and run on the player's device: no recordings, no server, no API key.
 
-Clone the repository and open the guide for your engine. The commands in the guides run from this `games` folder.
+**[Hear it now](https://kantiai.com/?utm_source=github&utm_medium=listing)**: type a sentence and listen in your browser.
 
-```sh
-git clone https://github.com/kantiai/kanti-sdk
-cd kanti-sdk/games
-```
+## Pick your engine
 
-## Start with a character
-
-|I use|First line|
+| I make games with | First step |
 |---|---|
-|[Godot 4.4+](godot/README.md)|Copy addons/kanti into your project. Add KantiSay and call `speak("Hello, captain.")`.|
-|[Unity 6](unity/README.md)|Import `unity/kanti-tts.unitypackage`. Open Example/Guide or add KantiSay to a GameObject. Call `await voice.Speak("Hello, captain.");`.|
-|[Unreal Engine 5](unreal/README.md)|Add Kanti Component to an Actor. Connect BeginPlay to Speak. Bind Loudness to a mouth morph target.|
-|[Roblox](roblox/README.md) and [UEFN](uefn/README.md)|Open [the voice line baker](baker/kanti-lines.html) locally. Paste a script. Import the WAVs and use the included Luau or Verse player.|
-|[Garry's Mod](gmod/README.md)|Use the baker and export the addon with 44.1 kHz WAVs.|
+| [Godot 4.4+](https://github.com/kantiai/kanti-tts-godot) | Copy `addons/kanti` into your project, add `KantiSay` and call `speak` |
+| [Unity 6](https://github.com/kantiai/kanti-tts-unity) | Install the package, add **Kanti Say** to a character and call `Speak` |
+| [Unreal Engine 5](https://github.com/kantiai/kanti-tts-unreal) | Add one component to an Actor and connect **BeginPlay** to **Speak** |
+| [GameMaker](https://github.com/kantiai/kanti-tts-gamemaker) | `kt_speak("The ferry leaves at six.");` for the HTML5 target |
+| [RPG Maker MZ](https://github.com/kantiai/kanti-tts-rpgmaker) | Turn on one plugin: every Show Text message is spoken |
+| [Ren'Py 8](https://github.com/kantiai/kanti-tts-renpy) | One line in `script.rpy`: every character speaks |
+| [Construct 3](https://github.com/kantiai/kanti-tts-construct), [GDevelop](https://github.com/kantiai/kanti-tts-gdevelop) | Add the addon and use the action **Speak** |
+| [LÖVE](https://github.com/kantiai/kanti-tts-love), [Defold](https://github.com/kantiai/kanti-tts-defold), [Solar2D](https://github.com/kantiai/kanti-tts-solar2d) | One folder, library or plugin in Lua |
+| [pygame](https://github.com/kantiai/kanti-tts-pygame) | `captain = KantiSay()` and one call per frame |
+| [Bevy](https://github.com/kantiai/bevy_kanti_tts) | `commands.spawn(Say::new("The ferry leaves at six."));` |
+| [raylib](https://github.com/kantiai/raylib-kanti), [SDL3](https://github.com/kantiai/sdl3-kanti) | One header and one C file |
+| [MonoGame](https://github.com/kantiai/kanti-tts-monogame), [libGDX](https://github.com/kantiai/kanti-tts-libgdx), [Haxe, OpenFL and HaxeFlixel](https://github.com/kantiai/kanti-tts-haxe) | One package, one object |
+| [Phaser](phaser/README.md), [PlayCanvas](playcanvas/README.md), [Cocos Creator](https://github.com/kantiai/kanti-tts-cocos) | One script for web games |
+| [Roblox](https://github.com/kantiai/kanti-tts-roblox), [Fortnite islands](https://github.com/kantiai/kanti-tts-uefn), [Garry's Mod](https://github.com/kantiai/kanti-tts-gmod) | Paste a script, get voice lines, a mouth track and a player |
+| [Minecraft Fabric](https://github.com/kantiai/kanti-tts-fabric) | A client library for your mod |
 
 ## Bake a whole script
 
-Save this as script.csv. Use one character name per row. Quotes keep commas inside dialogue.
+The [Voice Line Baker](https://github.com/kantiai/kanti-tts-baker) turns a script into named WAV files with a mouth track, for any engine. Paste it in the browser, or use the command with Node 22:
 
 ```csv
 character,text
@@ -29,23 +34,18 @@ Mira,"Captain, the light is out."
 Theo,Take the north path.
 ```
 
-Run `baker/kanti-lines script.csv out/` with Node 22, or drop the file onto [the offline page](baker/kanti-lines.html). Each line gets a stable number, a name, matched voice levels and a mouth animation track. All characters use Kanti Tiny. See [the baker guide](baker/README.md).
+```sh
+git clone https://github.com/kantiai/kanti-sdk
+cd kanti-sdk/games
+baker/kanti-lines script.csv out/
+```
 
-## More engines
+## For all engines
 
-|Platform|Integration|
-|---|---|
-|[GameMaker](gamemaker/README.md), [Construct 3](construct/README.md), [GDevelop](gdevelop/README.md)|HTML5 extension, addon and event actions|
-|[RPG Maker MZ](rpgmaker/README.md), [Cocos Creator](cocos/README.md), [Phaser](phaser/README.md), [PlayCanvas](playcanvas/README.md)|Local WebAssembly worker and mouth events|
-|[Solar2D](solar2d/README.md), [LÖVE](love/README.md), [Defold](defold/README.md)|Lua plug-ins and native extension|
-|[Ren'Py](renpy/README.md), [pygame](pygame/README.md)|Python futures, WAV playback and mouth levels|
-|[Bevy](bevy/README.md), [raylib](raylib/README.md), [SDL3](sdl3/README.md)|Rust or C++ worker and frame updates|
-|[MonoGame](monogame/README.md), [libGDX](libgdx/README.md), [Minecraft Fabric](fabric/README.md)|Desktop C# and Java adapters|
+One English voice, 16-bit mono at 24000 Hz. The loudness runs from 0 to 1: put it on a mouth scale or a blend shape. The default seed is 0x5EED1234; another number gives a line another reading.
 
-## Audio and source
+The C99 source is in `engine`. To refresh it from a Kanti Tiny checkout with SHA256SUMS run `engine/sync.sh /path/to/kanti-tts`. Compile with `-ffp-contract=off -fno-fast-math '-DKT_WEIGHTS="kt_weights.h"'`. The web targets use one kanti-tts npm worker, see [web](web/README.md).
 
-The default seed is 0x5EED1234. Say returns samples or a WAV. Stream sends signed 16-bit mono blocks at 24000 Hz. Speak plays the audio in the host. Feed loudness, from zero to one, into a mouth scale or a blend shape. Keep UI changes on your game thread. See each guide for the callback thread and host API.
-
-The C99 source is in engine. To refresh it from a Kanti Tiny checkout with SHA256SUMS run `engine/sync.sh /path/to/kanti-tts`. Compile with `-ffp-contract=off -fno-fast-math '-DKT_WEIGHTS="kt_weights.h"'`. The web targets use one kanti-tts npm worker. See [web](web/README.md). Build release archives with `python3 package.py` after committing the source and platform builds.
+`python3 stores/repos.py OUT` makes the repositories above from these folders, `python3 package.py` makes the downloads.
 
 Kanti Tiny uses [Apache-2.0](LICENSE). Keep [NOTICE](NOTICE) and [CMUDICT-LICENSE](CMUDICT-LICENSE) with every copy.
