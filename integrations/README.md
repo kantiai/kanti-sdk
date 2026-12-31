@@ -29,7 +29,7 @@ Each folder has its own guide with a start you can copy. The voice is English, 2
 |---|---|
 | [Home Assistant](home-assistant/README.md) | App repository `https://github.com/kantiai/home-assistant-apps` |
 | [openHAB](openhab/README.md) | one file in the `addons` folder |
-| [ioBroker](iobroker/README.md) | adapter `kanti-tts` |
+| [ioBroker](iobroker/README.md) | npm package `iobroker.kanti-tts` |
 | [OpenVoiceOS](ovos/README.md) | `pip install ovos-tts-plugin-kanti` |
 | [Umbrel, CasaOS, ZimaOS, Unraid](home-servers/README.md) | App store address `https://github.com/kantiai/home-server-apps` |
 | [ROS 2](ros2/README.md) | `https://github.com/kantiai/kanti_tts_ros` |

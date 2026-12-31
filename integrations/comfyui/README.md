@@ -8,7 +8,7 @@
 
 ## Install
 
-In ComfyUI Manager, search for **Kanti** and press Install. Or by hand:
+In ComfyUI Manager, choose **Install via Git URL** and paste `https://github.com/kantiai/ComfyUI-Kanti`. Or by hand:
 
 ```sh
 cd ComfyUI/custom_nodes
