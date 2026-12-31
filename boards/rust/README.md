@@ -40,7 +40,7 @@ Voice::default().stream(c"The kettle is ready.", |block| i2s.write(block))?;
 
 ## Chips
 
-About 340 KB of flash, 266 KB of RAM and a 12 KB stack. That fits a Pico 2, an STM32H7 or a Teensy 4.1. The feature `compact` needs less RAM and is made for the ESP32-C3.
+About 340 KB of flash, 266 KB of RAM and a 12 KB stack. That fits a Pico 2, an STM32H7 or a Teensy 4.1. The feature `compact` needs 162 KB of RAM and 480 KB of flash instead.
 
 ## Test
 
