@@ -44,6 +44,16 @@ Each folder has a guide with its own install steps.
 
 | For | Install | Page |
 |---|---|---|
+| React and Next.js | `npm install kanti-tts-react` | [Open](https://www.npmjs.com/package/kanti-tts-react) |
+| Vue | `npm install kanti-tts-vue` | [Open](https://www.npmjs.com/package/kanti-tts-vue) |
+| Svelte | `npm install kanti-tts-svelte` | [Open](https://www.npmjs.com/package/kanti-tts-svelte) |
+| Angular | `npm install kanti-tts-angular` | [Open](https://www.npmjs.com/package/kanti-tts-angular) |
+| Solid | `npm install kanti-tts-solid` | [Open](https://www.npmjs.com/package/kanti-tts-solid) |
+| Astro | `npm install kanti-tts-astro` | [Open](https://www.npmjs.com/package/kanti-tts-astro) |
+| Three.js | `npm install kanti-tts-three` | [Open](https://www.npmjs.com/package/kanti-tts-three) |
+| PixiJS | `npm install kanti-tts-pixi` | [Open](https://www.npmjs.com/package/kanti-tts-pixi) |
+| Any web page, with a stop button and a moving mouth | `npm install kanti-tts-player` | [Open](https://www.npmjs.com/package/kanti-tts-player) |
+| Tauri | `cargo add tauri-plugin-kanti-tts --git https://github.com/kantiai/kanti-sdk` | [Open](tauri/) |
 | React Native | `npm install @kantiai/react-native-kanti-tts` | [Open](https://www.npmjs.com/package/@kantiai/react-native-kanti-tts) |
 | Capacitor and Ionic | `npm install @kantiai/capacitor-kanti-tts` | [Open](https://www.npmjs.com/package/@kantiai/capacitor-kanti-tts) |
 | Flutter | four lines in `pubspec.yaml` | [Open](https://github.com/kantiai/kanti-tts-flutter) |
@@ -84,7 +94,7 @@ Each folder has a guide with its own install steps.
 - [Race Kanti Tiny against the time it takes to say three lines.](examples/sprint/)
 - [Web component](component/), [plain JavaScript](vanilla/), [React](react/), [Vue](vue/), [Svelte](svelte/), [Angular](angular/), [Solid](solid/), [Next.js](next/) and [Astro](astro/)
 - [Selection reader](extension/), [offline service worker](offline/), [Electron](electron/) and [Tauri](tauri/)
-- [Phaser](phaser/), [Three.js](three/) and [PixiJS](pixi/)
+- [Phaser](games/phaser/), [Three.js](three/) and [PixiJS](pixi/)
 
 ## Build from source
 
