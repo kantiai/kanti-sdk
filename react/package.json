@@ -1,0 +1,56 @@
+{
+  "name": "kanti-tts-react",
+  "version": "1.0.0",
+  "description": "Read aloud in React and Next.js with one button or one hook. The voice runs in the browser: no server, no API key, no cost per word.",
+  "keywords": [
+    "react",
+    "react-hook",
+    "react-component",
+    "hook",
+    "nextjs",
+    "next",
+    "read-aloud",
+    "listen-button",
+    "tts",
+    "text-to-speech",
+    "speech",
+    "speech-synthesis",
+    "voice",
+    "offline",
+    "accessibility",
+    "a11y",
+    "wasm",
+    "kanti"
+  ],
+  "homepage": "https://kantiai.com/?utm_source=npm_react&utm_medium=listing",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kantiai/kanti-sdk.git",
+    "directory": "react"
+  },
+  "bugs": "https://github.com/kantiai/kanti-sdk/issues",
+  "author": "Kanti AI (https://kantiai.com)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "picture.svg"
+  ],
+  "peerDependencies": {
+    "react": ">=18.0.0"
+  },
+  "dependencies": {
+    "kanti-tts-player": "^1.0.0"
+  }
+}
