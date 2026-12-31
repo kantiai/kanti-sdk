@@ -60,7 +60,7 @@ save("help/kanti.say.maxhelp", patch({
     "m1": {"maxclass": "message", "text": "say \"Drop the bass in four bars.\"", "patching_rect": [30, 110, 210, 22]},
     "m2": {"maxclass": "message", "text": "say \"Doors open at 7:30 PM. Tickets are 10. Bring a friend, or two.\"", "patching_rect": [60, 142, 370, 22]},
     "m3": {"maxclass": "message", "text": "stop", "patching_rect": [90, 174, 40, 22]},
-    "n3": {**note, "text": "Quotes keep commas and numbers as you typed them.", "patching_rect": [440, 142, 290, 20]},
+    "n3": {**note, "text": "Quotes keep commas and numbers as you typed them.", "patching_rect": [30, 82, 400, 20]},
     "own": {"maxclass": "textedit", "text": "Type your own line here", "keymode": 1, "outputmode": 1, "nosymquotes": 1, "patching_rect": [260, 174, 260, 40]},
     "n4": {**note, "text": "Press Enter to hear it", "patching_rect": [530, 184, 150, 20]},
     "say": {"text": "kanti.say", "numinlets": 1, "numoutlets": 3, "outlettype": ["signal", "", ""], "patching_rect": [30, 240, 110, 22]},

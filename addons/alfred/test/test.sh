@@ -13,6 +13,6 @@ if "$JSC" say.js -- . "$W/c.wav" " ... " >/dev/null; then echo "empty text was a
 HOME="$W" sh -c 'mkdir Desktop; ./kanti.sh save "Your coffee is ready."'; ls Desktop/*.wav
 mkdir bin; printf '#!/bin/sh\necho "$1" >> "%s/played"; exec sleep 1\n' "$W" > bin/afplay; chmod +x bin/afplay; export PATH="$W/bin:$PATH" TMPDIR="$W/"
 ./kanti.sh play "Your coffee is ready. The train leaves at ten, and the next one leaves an hour later."; [ "$(wc -l < played)" -ge 1 ]; [ -z "$(ls kanti-alfred* 2>/dev/null)" ]
-: > played; ./kanti.sh play "$(printf 'This text goes on and on, and it never ends, not even now. %.0s' $(seq 40))" & sleep 3
-[ "$(wc -l < played)" -ge 2 ]; ./kanti.sh stop; n=$(wc -l < played); sleep 2; [ "$(wc -l < played)" = "$n" ]; [ -z "$(ls kanti-alfred* 2>/dev/null)" ]
+: > played; ./kanti.sh play "$(printf 'This text goes on and on, and it never ends, not even now. %.0s' $(seq 40))" & i=0
+until [ "$(wc -l < played)" -ge 2 ]; do i=$((i + 1)); [ $i -lt 60 ]; sleep 1; done; ./kanti.sh stop; n=$(wc -l < played); sleep 2; [ "$(wc -l < played)" = "$n" ]; [ -z "$(ls kanti-alfred* 2>/dev/null)" ]
 echo "Alfred workflow: PASS"

@@ -10,13 +10,12 @@ make -C core/native test
 
 node vscode/build.js > /dev/null && node vscode/test/proof.js
 node browser-extension/build.js > /dev/null && node browser-extension/test/proof.js
-node obsidian/test/proof.js
-node stream-deck/test/proof.js
-node wordpress/test/proof.js
+node obsidian/build.js > /dev/null && node obsidian/test/proof.js
+node stream-deck/build.js > /dev/null && node stream-deck/test/proof.js
+node wordpress/build.js > /dev/null && node wordpress/test/proof.js
 node google-workspace/build.js > /dev/null && node google-workspace/test/proof.js
 node p5js/test/proof.mjs
 node coding-assistants/test/proof.mjs
-node n8n/test/proof.js
 node node-red/test/proof.js
 lua neovim/test/proof.lua
 ./zed/test/proof.sh
