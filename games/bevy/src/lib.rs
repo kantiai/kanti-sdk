@@ -1,81 +1,213 @@
-use std::ffi::{c_char, c_void, CString};
-use std::sync::{Mutex, mpsc::{self, Receiver, Sender}};
-use std::thread;
+//! Text to speech for Bevy. Spawn [`Say`] on an entity and it talks.
+//!
+//! The voice is made on the player's computer, on a worker thread. It plays through Bevy's own
+//! audio, so [`PlaybackSettings`] and spatial sound work as usual. While the line plays,
+//! [`Loudness`] on the same entity follows it from 0 to 1.
+//!
+//! ```no_run
+//! use bevy::prelude::*;
+//! use bevy_kanti_tts::prelude::*;
+//!
+//! fn main() {
+//!     App::new()
+//!         .add_plugins((DefaultPlugins, KantiPlugin))
+//!         .add_systems(Startup, |mut commands: Commands| {
+//!             commands.spawn(Say::new("The ferry leaves at six."));
+//!         })
+//!         .run();
+//! }
+//! ```
 
-pub const SAMPLE_RATE: u32 = 24000;
-pub const SEED: u32 = 0x5eed1234;
-static LOCK: Mutex<()> = Mutex::new(());
+use bevy::audio::{AudioSinkPlayback, SpatialAudioSink};
+use bevy::prelude::*;
+use std::sync::mpsc::{Sender, channel};
+use std::sync::{Arc, OnceLock, Weak};
+use std::time::Duration;
 
-#[derive(Debug, PartialEq)]
-pub enum Error { Text, Synthesis, Worker }
-pub type Task<T> = Receiver<Result<T,Error>>;
+pub use kanti_tts::{DEFAULT_SEED, Error, SAMPLE_RATE};
 
-#[link(name="kanti", kind="static")]
-extern "C" {
-    fn voice_render(text: *const c_char, seed: u32,
-        sink: extern "C" fn(*const i16,i32,*mut c_void), user: *mut c_void) -> i32;
+/// Everything a game needs.
+pub mod prelude {
+    pub use crate::{KantiPlugin, Loudness, Say, SayFailed, Spoken};
 }
 
-enum Sink {
-    Collect(Vec<i16>),
-    Blocks(Sender<Result<Vec<i16>,Error>>),
+/// Loudness is measured over 20 milliseconds.
+const WINDOW: usize = SAMPLE_RATE as usize / 50;
+
+/// A line for this entity to say.
+///
+/// Insert a new one to replace the line that is playing. Remove it to stop.
+#[derive(Component, Reflect, Clone, Debug, PartialEq, Eq)]
+#[reflect(Component)]
+#[require(Loudness)]
+pub struct Say {
+    /// English text. Numbers and common abbreviations are read out.
+    pub text: String,
+    /// The same text and seed always make the same sound.
+    pub seed: u32,
 }
-extern "C" fn receive(ptr:*const i16, n:i32, user:*mut c_void) {
-    // The native call owns the pointers until this callback returns.
-    let sink=unsafe { &mut *user.cast::<Sink>() };
-    let block=unsafe { std::slice::from_raw_parts(ptr,n as usize) };
-    match sink {
-        Sink::Collect(samples)=>samples.extend_from_slice(block),
-        Sink::Blocks(tx)=>{ let _=tx.send(Ok(block.to_vec())); }
+
+impl Say {
+    pub fn new(text: impl Into<String>) -> Self {
+        Self { text: text.into(), seed: DEFAULT_SEED }
+    }
+
+    /// Another seed gives the same voice a slightly different reading.
+    pub fn with_seed(mut self, seed: u32) -> Self {
+        self.seed = seed;
+        self
     }
 }
-fn run(text:&str, seed:u32, sink:&mut Sink)->Result<(),Error>{
-    if text.trim().is_empty() {return Err(Error::Text)}
-    let line=CString::new(text).map_err(|_| Error::Text)?;
-    let _guard=LOCK.lock().map_err(|_|Error::Worker)?;
-    let rc=unsafe { voice_render(line.as_ptr(),seed,receive,(sink as *mut Sink).cast()) };
-    if rc==0 {Ok(())} else {Err(Error::Synthesis)}
+
+/// How loud this entity's line is right now, from 0 to 1. Put it on a jaw or a mouth.
+#[derive(Component, Reflect, Clone, Copy, Debug, Default, PartialEq)]
+#[reflect(Component)]
+pub struct Loudness(pub f32);
+
+/// The line on this entity has ended.
+#[derive(EntityEvent, Clone, Debug)]
+pub struct Spoken {
+    pub entity: Entity,
 }
-fn render(text:&str,seed:u32)->Result<Vec<i16>,Error>{
-    let mut sink=Sink::Collect(Vec::new());
-    run(text,seed,&mut sink)?;
-    match sink {Sink::Collect(x)=>Ok(x), _=>unreachable!()}
+
+/// This entity's line could not be spoken, for example because it is blank.
+#[derive(EntityEvent, Clone, Debug)]
+pub struct SayFailed {
+    pub entity: Entity,
+    pub error: Error,
 }
-fn work<T:Send+'static>(f:impl FnOnce()->Result<T,Error>+Send+'static)->Task<T>{
-    let (tx,rx)=mpsc::channel();
-    thread::spawn(move||{let _=tx.send(f());});
-    rx
+
+/// Adds the voice. Bevy's `AudioPlugin`, part of `DefaultPlugins`, plays it.
+#[derive(Default)]
+pub struct KantiPlugin;
+
+impl Plugin for KantiPlugin {
+    fn build(&self, app: &mut App) {
+        app.register_type::<(Say, Loudness)>()
+            .insert_resource(Worker::start())
+            .add_systems(Update, (stop, ask, play, follow).chain());
+    }
 }
-pub fn say(text:impl Into<String>)->Task<Vec<i16>> {say_seeded(text,SEED)}
-pub fn say_seeded(text:impl Into<String>,seed:u32)->Task<Vec<i16>>{
-    let line=text.into();
-    work(move||render(&line,seed))
+
+struct Clip {
+    wav: Arc<[u8]>,
+    levels: Vec<f32>,
+    length: f32,
 }
-pub fn stream(text:impl Into<String>)->Task<Vec<i16>>{stream_seeded(text,SEED)}
-pub fn stream_seeded(text:impl Into<String>,seed:u32)->Task<Vec<i16>>{
-    let line=text.into();
-    let (tx,rx)=mpsc::channel();
-    thread::spawn(move||{
-        if let Err(e)=run(&line,seed,&mut Sink::Blocks(tx.clone())){let _=tx.send(Err(e));}
-    });
-    rx
+type Answer = OnceLock<Result<Clip, Error>>;
+
+/// The engine makes one line at a time, so one thread is enough.
+#[derive(Resource)]
+struct Worker(Sender<(Say, Weak<Answer>)>);
+
+impl Worker {
+    fn start() -> Self {
+        let (tx, rx) = channel::<(Say, Weak<Answer>)>();
+        std::thread::Builder::new()
+            .name("kanti-tts".into())
+            .spawn(move || {
+                for (line, answer) in rx {
+                    // Nobody waits for a line that was replaced or whose entity is gone.
+                    let Some(answer) = answer.upgrade() else { continue };
+                    let _ = answer.set(clip(&line));
+                }
+            })
+            .expect("start the kanti-tts thread");
+        Self(tx)
+    }
 }
-pub struct Clip {pub wav:Vec<u8>, pub levels:Vec<f32>}
-pub fn speak(text:impl Into<String>)->Task<Clip>{speak_seeded(text,SEED)}
-pub fn speak_seeded(text:impl Into<String>,seed:u32)->Task<Clip>{
-    let line=text.into();
-    work(move||{
-        let pcm=render(&line,seed)?;
-        let n=(pcm.len()*2) as u32;
-        let mut wav=Vec::with_capacity(44+n as usize);
-        wav.extend(b"RIFF");wav.extend((36+n).to_le_bytes());wav.extend(b"WAVEfmt ");
-        for v in [16,65537,SAMPLE_RATE,SAMPLE_RATE*2,1048578] {wav.extend(v.to_le_bytes());}
-        wav.extend(b"data");wav.extend(n.to_le_bytes());
-        for v in &pcm {wav.extend(v.to_le_bytes());}
-        let levels=pcm.chunks(480).map(|w|{
-            let power=w.iter().map(|&v|(v as f32/32768.).powi(2)).sum::<f32>();
-            (6.0*(power/w.len() as f32).sqrt()).min(1.)
-        }).collect();
-        Ok(Clip{wav,levels})
-    })
+
+fn clip(line: &Say) -> Result<Clip, Error> {
+    let wav = kanti_tts::wav_with_seed(&line.text, line.seed)?;
+    let pcm = &wav[44..];
+    let levels = pcm
+        .chunks(WINDOW * 2)
+        .map(|window| {
+            let sum: f32 = window
+                .chunks_exact(2)
+                .map(|b| (i16::from_le_bytes([b[0], b[1]]) as f32 / 32768.).powi(2))
+                .sum();
+            (6. * (sum * 2. / window.len() as f32).sqrt()).min(1.)
+        })
+        .collect();
+    Ok(Clip { levels, length: pcm.len() as f32 / 2. / SAMPLE_RATE as f32, wav: wav.into() })
+}
+
+#[derive(Component)]
+struct Waiting(Arc<Answer>);
+
+#[derive(Component)]
+struct Speaking {
+    answer: Arc<Answer>,
+    time: f32,
+}
+
+type Sound = (AudioPlayer, AudioSink, SpatialAudioSink, Waiting, Speaking);
+
+fn stop(mut gone: RemovedComponents<Say>, silent: Query<(), Without<Say>>, mut commands: Commands) {
+    for entity in gone.read().filter(|e| silent.contains(*e)) {
+        commands.entity(entity).remove::<Sound>().insert(Loudness(0.));
+    }
+}
+
+fn ask(lines: Query<(Entity, &Say), Changed<Say>>, worker: Res<Worker>, mut commands: Commands) {
+    for (entity, line) in &lines {
+        let answer = Arc::new(Answer::new());
+        worker.0.send((line.clone(), Arc::downgrade(&answer))).expect("the kanti-tts thread runs");
+        commands.entity(entity).remove::<Sound>().insert((Waiting(answer), Loudness(0.)));
+    }
+}
+
+fn play(
+    waiting: Query<(Entity, &Waiting)>,
+    mut sounds: ResMut<Assets<AudioSource>>,
+    mut commands: Commands,
+) {
+    for (entity, Waiting(answer)) in &waiting {
+        match answer.get() {
+            None => {}
+            Some(Ok(clip)) => {
+                let sound = sounds.add(AudioSource { bytes: clip.wav.clone() });
+                let speaking = Speaking { answer: answer.clone(), time: 0. };
+                commands.entity(entity).remove::<Waiting>().insert((AudioPlayer::new(sound), speaking));
+            }
+            Some(Err(error)) => {
+                commands.entity(entity).remove::<Waiting>();
+                commands.trigger(SayFailed { entity, error: error.clone() });
+            }
+        }
+    }
+}
+
+fn follow(
+    mut speaking: Query<(
+        Entity,
+        &mut Speaking,
+        &mut Loudness,
+        Option<&AudioSink>,
+        Option<&SpatialAudioSink>,
+    )>,
+    time: Res<Time>,
+    mut commands: Commands,
+) {
+    for (entity, mut line, mut loudness, flat, spatial) in &mut speaking {
+        let Some(Ok(clip)) = line.answer.get() else { continue };
+        let length = clip.length;
+        // A computer without a sound card has no sink. The line then runs on game time.
+        let sink: Option<(Duration, bool)> = flat
+            .map(|s| (s.position().mul_f32(s.speed()), s.empty()))
+            .or_else(|| spatial.map(|s| (s.position().mul_f32(s.speed()), s.empty())));
+        let (now, ended) = match sink {
+            Some((position, empty)) => (position.as_secs_f32(), empty),
+            None => (line.time + time.delta_secs(), line.time >= length),
+        };
+        let window = (now * SAMPLE_RATE as f32) as usize / WINDOW;
+        let level = if ended { 0. } else { clip.levels.get(window).copied().unwrap_or(0.) };
+        line.time = now;
+        loudness.set_if_neq(Loudness(level));
+        if ended {
+            commands.entity(entity).remove::<Sound>();
+            commands.trigger(Spoken { entity });
+        }
+    }
 }

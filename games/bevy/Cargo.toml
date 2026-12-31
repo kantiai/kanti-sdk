@@ -1,10 +1,20 @@
 [package]
-name = "kanti-tts-bevy"
+name = "bevy_kanti_tts"
 version = "1.0.1"
-edition = "2021"
+edition = "2024"
+rust-version = "1.97"
 license = "Apache-2.0"
-description = "Local Kanti Tiny speech for Bevy"
-publish = false
+description = "Text to speech for Bevy: spawn Say and your NPC talks, offline, in a small English voice"
+homepage = "https://kantiai.com/?utm_source=crates&utm_medium=listing"
+repository = "https://github.com/kantiai/bevy_kanti_tts"
+documentation = "https://docs.rs/bevy_kanti_tts"
+keywords = ["bevy", "tts", "text-to-speech", "voice", "audio"]
+categories = ["game-development", "multimedia::audio", "accessibility"]
+exclude = ["/preview.png", "/.github"]
 
-[lib]
-name = "kanti_tts"
+[dependencies]
+bevy = { version = "0.20", default-features = false, features = ["bevy_asset", "bevy_audio", "wav"] }
+kanti-tts = { version = "1.0.1", git = "https://github.com/kantiai/kanti-tts-rust", tag = "v1.0.1" }
+
+[dev-dependencies]
+bevy = { version = "0.20", default-features = false, features = ["2d", "bevy_audio", "wav"] }
