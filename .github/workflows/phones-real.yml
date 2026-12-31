@@ -1,0 +1,105 @@
+name: Phone packages in real apps
+# Makes a new React Native app and a new Capacitor app, installs our package, and lets the app
+# itself speak the 50 reference sentences in an Android emulator and an iPhone simulator.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'stores/**']
+    paths: [.github/workflows/phones-real.yml, 'phones/react-native/**', 'phones/capacitor/**', 'phones/test/**']
+permissions: {contents: read}
+env:
+  RN: 0.81.5
+jobs:
+  react-native:
+    strategy:
+      fail-fast: false
+      matrix: {include: [{os: ubuntu-latest, platform: android}, {os: macos-15, platform: ios}]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - name: New app with our package
+        run: |
+          (cd phones/react-native && npm pack --pack-destination "$RUNNER_TEMP")
+          cd "$RUNNER_TEMP"
+          npx --yes @react-native-community/cli@20 init KantiApp --version "$RN" --skip-install --skip-git-init
+          cd KantiApp
+          npm install --no-audit --no-fund
+          npm install --no-audit --no-fund ../kantiai-react-native-kanti-tts-*.tgz
+          cp "$GITHUB_WORKSPACE/phones/test/app/react-native/App.tsx" App.tsx
+          node "$GITHUB_WORKSPACE/phones/test/app/proof.mjs" proof.ts
+      - if: matrix.platform == 'android'
+        uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - if: matrix.platform == 'android'
+        name: Build for Android
+        run: |
+          cd "$RUNNER_TEMP/KantiApp/android"
+          ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --console=plain
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - if: matrix.platform == 'android'
+        name: Speak in the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          script: phones/test/app/android-proof.sh "$RUNNER_TEMP/KantiApp/android/app/build/outputs/apk/release/app-release.apk" com.kantiapp
+      - if: matrix.platform == 'ios'
+        name: Build for iPhone and speak in the simulator
+        run: |
+          cd "$RUNNER_TEMP/KantiApp/ios"
+          pod install
+          xcodebuild -workspace KantiApp.xcworkspace -scheme KantiApp -configuration Release -sdk iphonesimulator \
+            -derivedDataPath build ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet
+          app=build/Build/Products/Release-iphonesimulator/KantiApp.app
+          "$GITHUB_WORKSPACE/phones/test/app/ios-proof.sh" "$app" "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")"
+  capacitor:
+    strategy:
+      fail-fast: false
+      matrix: {include: [{os: ubuntu-latest, platform: android}, {os: macos-15, platform: ios}]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - name: New app with our package
+        run: |
+          (cd phones/capacitor && npm pack --pack-destination "$RUNNER_TEMP")
+          mkdir -p "$RUNNER_TEMP/app/www"; cd "$RUNNER_TEMP/app"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund @capacitor/core@8 @capacitor/cli@8 @capacitor/${{ matrix.platform }}@8 esbuild ../kantiai-capacitor-kanti-tts-*.tgz
+          cp "$GITHUB_WORKSPACE"/phones/test/app/capacitor/* .
+          node "$GITHUB_WORKSPACE/phones/test/app/proof.mjs" proof.js
+          npx esbuild main.js --bundle --format=esm --outfile=www/main.bundle.js
+          cp index.html www/
+          npx cap init Kanti com.kantiai.proof --web-dir www
+          npx cap add ${{ matrix.platform }}
+      - if: matrix.platform == 'android'
+        uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - if: matrix.platform == 'android'
+        name: Build for Android
+        run: |
+          cd "$RUNNER_TEMP/app/android"
+          ./gradlew assembleDebug --console=plain
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - if: matrix.platform == 'android'
+        name: Speak in the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          script: phones/test/app/android-proof.sh "$RUNNER_TEMP/app/android/app/build/outputs/apk/debug/app-debug.apk" com.kantiai.proof
+      - if: matrix.platform == 'ios'
+        name: Build for iPhone and speak in the simulator
+        run: |
+          cd "$RUNNER_TEMP/app/ios/App"
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
+            -derivedDataPath build ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet
+          "$GITHUB_WORKSPACE/phones/test/app/ios-proof.sh" build/Build/Products/Debug-iphonesimulator/App.app com.kantiai.proof
