@@ -135,17 +135,28 @@ jobs:
         if: matrix.image == '5.3.0-debian' && matrix.runner == 'ubuntu-latest'
         with: {name: openhab-add-on, path: integrations/openhab/build/*.jar}
 
+  # The same systems and Node versions as the workflow that the adapter's own repository runs.
   iobroker:
     if: github.repository == 'kantiai/kanti-sdk'
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [22]
+        include:
+          - {os: ubuntu-latest, node: 20}
+          - {os: ubuntu-latest, node: 24}
+          - {os: windows-latest, node: 24}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 20
+    defaults: {run: {shell: bash, working-directory: integrations/iobroker}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - run: npm install && npm test
-        working-directory: integrations/iobroker
+          node-version: ${{ matrix.node }}
+      - run: npm ci --engine-strict
+      - run: npm test
 
   pinokio:
     if: github.repository == 'kantiai/kanti-sdk'
