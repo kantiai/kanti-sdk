@@ -1,0 +1,39 @@
+manifestVersion: 1
+id: kanti-tts
+storage:
+  dataRoot: data
+category: ai
+name: Kanti
+version: "1.0.1"
+tagline: An English voice for your Umbrel, in 254 KB
+icon: https://raw.githubusercontent.com/kantiai/home-server-apps/main/assets/icon.png
+description: >-
+  Type a sentence and hear it. Kanti is a complete English voice that runs on your Umbrel. Nothing you type leaves it, and there is no model to download and no API key.
+
+
+  Other apps can use the voice too. In any app that takes an OpenAI speech address, such as Open WebUI, use this as the API base URL, with any text as the key:
+
+
+  http://umbrel.local:8254/v1
+
+
+  Choose kanti-tiny as the model and as the voice.
+releaseNotes: ""
+
+developer: Kanti AI
+website: https://kantiai.com/?utm_source=umbrel&utm_medium=listing
+dependencies: []
+repo: https://github.com/kantiai/kanti-sdk
+support: https://github.com/kantiai/home-server-apps/issues
+
+port: 8254
+gallery:
+  - https://raw.githubusercontent.com/kantiai/home-server-apps/main/assets/card.png
+  - https://raw.githubusercontent.com/kantiai/home-server-apps/main/assets/screenshot.png
+path: ""
+
+defaultUsername: ""
+defaultPassword: ""
+
+submitter: Kanti AI
+submission: https://github.com/kantiai/home-server-apps

@@ -5,9 +5,11 @@ import ctypes
 import json
 import os
 import signal
+import socket
 import socketserver
 import sys
 import threading
+import urllib.request
 from pathlib import Path
 
 SAMPLE_RATE = 24000
@@ -191,6 +193,24 @@ class ReusableTCPServer(socketserver.ThreadingTCPServer):
     daemon_threads = True
 
 
+def announce(port: int):
+    """Inside a Home Assistant app: tells Home Assistant that the voice is ready, so it offers to add it."""
+    token = os.environ.get("SUPERVISOR_TOKEN")
+    if not token:
+        return
+    body = {"service": "wyoming", "config": {"uri": f"tcp://{socket.gethostname()}:{port}"}}
+    request = urllib.request.Request(
+        "http://supervisor/discovery",
+        json.dumps(body).encode("utf-8"),
+        {"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=30):
+            print("Home Assistant has found the voice", flush=True)
+    except OSError as error:
+        print(f"Home Assistant did not answer ({error}). Add the Wyoming Protocol integration by hand.", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Wyoming TTS server for Kanti Tiny")
     parser.add_argument("--host", default="127.0.0.1", help="Bind host (default 127.0.0.1)")
@@ -210,6 +230,7 @@ def main():
     signal.signal(signal.SIGTERM, _stop)
 
     print(f"kanti-wyoming listening on tcp://{bound_host}:{bound_port}", flush=True)
+    threading.Thread(target=announce, args=(bound_port,), daemon=True).start()
     try:
         srv.serve_forever()
     finally:

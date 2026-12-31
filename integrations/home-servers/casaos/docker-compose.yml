@@ -1,0 +1,44 @@
+name: kanti-tts
+services:
+  kanti-tts:
+    image: ghcr.io/kantiai/kanti-tts:1.0.1
+    container_name: kanti-tts
+    network_mode: bridge
+    ports:
+      - target: 8080
+        published: "8254"
+        protocol: tcp
+    restart: unless-stopped
+x-casaos:
+  id: com.kantiai.tts
+  main: kanti-tts
+  index: /
+  port_map: "8254"
+  scheme: http
+  icon: https://raw.githubusercontent.com/kantiai/home-server-apps/main/assets/icon.png
+  title:
+    en_US: Kanti
+  tagline:
+    en_US: An English voice for your home server, in 254 KB
+  description:
+    en_US: |
+      Type a sentence and hear it. Kanti is a complete English voice that runs on your own server. Nothing you type leaves it, and there is no model to download and no API key.
+
+      Other apps can use the voice too. In any app that takes an OpenAI speech address, such as Open WebUI, use `http://<your server>:8254/v1` as the API base URL with any key, and `kanti-tiny` as model and voice.
+  thumbnail: https://raw.githubusercontent.com/kantiai/home-server-apps/main/assets/card.png
+  screenshot_link:
+    - https://raw.githubusercontent.com/kantiai/home-server-apps/main/assets/screenshot.png
+  author: Kanti AI
+  developer: Kanti AI
+  category: AI
+  architectures:
+    - amd64
+    - arm64
+    - arm
+  version: "1.0.1"
+  update_at: "2026-12-31"
+  release_notes:
+    en_US: First release
+  website: https://kantiai.com/?utm_source=casaos&utm_medium=listing
+  repo: https://github.com/kantiai/kanti-sdk
+  support: https://github.com/kantiai/home-server-apps/issues

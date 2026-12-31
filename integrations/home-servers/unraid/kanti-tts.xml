@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>kanti-tts</Name>
+  <Repository>ghcr.io/kantiai/kanti-tts:latest</Repository>
+  <Registry>https://github.com/kantiai/kanti-sdk/pkgs/container/kanti-tts</Registry>
+  <Network>bridge</Network>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/kantiai/home-server-apps/issues</Support>
+  <Project>https://kantiai.com/?utm_source=unraid&amp;utm_medium=listing</Project>
+  <GitHub>https://github.com/kantiai/kanti-sdk</GitHub>
+  <Overview>Type a sentence and hear it, or give Open WebUI and other apps a voice. Kanti is a complete English text to speech voice in 254 KB. It runs on your server: no cloud, no API key, no model to download. Apps reach it at http://[IP]:[PORT]/v1, the same address format as the OpenAI speech endpoint, with kanti-tiny as model and voice.</Overview>
+  <Category>AI: Tools:Utilities</Category>
+  <WebUI>http://[IP]:[PORT:8080]</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/kantiai/home-server-apps/main/unraid/kanti-tts.xml</TemplateURL>
+  <License>Apache-2.0</License>
+  <Icon>https://raw.githubusercontent.com/kantiai/home-server-apps/main/assets/icon.png</Icon>
+  <Screenshot>https://raw.githubusercontent.com/kantiai/home-server-apps/main/assets/screenshot.png</Screenshot>
+  <ExtraSearchTerms>tts text to speech voice openai open webui</ExtraSearchTerms>
+  <Config Name="Port" Target="8080" Default="8254" Mode="tcp" Description="The page in your browser, and the address for other apps." Type="Port" Display="always" Required="true" Mask="false">8254</Config>
+</Container>

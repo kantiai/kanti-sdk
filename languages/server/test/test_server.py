@@ -55,6 +55,10 @@ def main():
         st, _, data = request(port, "GET", "/v1/models")
         assert st == 200 and json.loads(data)["data"][0]["id"] == "kanti-tiny"
 
+        # The page in the browser
+        st, hdrs, data = request(port, "GET", "/")
+        assert st == 200 and hdrs["Content-Type"].startswith("text/html") and b"v1/audio/speech" in data
+
         # Empty input -> 400
         st, _, _ = request(port, "POST", "/v1/audio/speech", {"input": "   ", "response_format": "wav"})
         assert st == 400, f"expected 400 for empty input, got {st}"

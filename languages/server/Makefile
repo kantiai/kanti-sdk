@@ -6,8 +6,11 @@ CFLAGS_KANTI = -O3 -std=c99 -ffp-contract=off -I../c/include -I../engine '-DKT_W
 
 all: kanti-server
 
-kanti-server: $(SRCS) ../c/include/kanti.h ../engine/kt.h
+kanti-server: $(SRCS) page.h ../c/include/kanti.h ../engine/kt.h
 	$(CC) $(CFLAGS_KANTI) $(SRCS) -lm -lpthread -o $@
+
+page.h: page.html embed.py
+	python3 embed.py
 
 test: kanti-server
 	python3 test/test_server.py ./kanti-server ../test/sentences.txt ../test/expected.txt

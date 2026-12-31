@@ -37,8 +37,8 @@ def main():
     # 3. YAML files (basic structural check or PyYAML if installed)
     yaml_files = [
         "docker/docker-compose.yml",
-        "home-assistant/config.yaml",
-        "home-assistant/repository.yaml",
+        "../integrations/home-assistant/kanti_tts/config.yaml",
+        "../integrations/home-assistant/repository.yaml",
         "github-action/action.yml",
         "github-action/example/workflow.yml",
     ]

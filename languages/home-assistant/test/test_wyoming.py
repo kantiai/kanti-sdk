@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Integration test for kanti_wyoming.py over localhost TCP."""
+import http.server
 import json
+import os
 import re
 import signal
 import socket
 import subprocess
 import sys
+import threading
 
 
 def fnv1a(data: bytes) -> int:
@@ -33,23 +36,49 @@ def read_event(f):
     return hdr["type"], data, payload
 
 
+class Supervisor(http.server.BaseHTTPRequestHandler):
+    """Stands in for the Home Assistant Supervisor, reached as a proxy for http://supervisor/."""
+
+    heard = []
+
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        self.heard.append((self.path, self.headers["Authorization"], body))
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b'{"result": "ok", "data": {"uuid": "1"}}')
+
+    def log_message(self, *_args):
+        pass
+
+
 def main():
     server_script = sys.argv[1]
     lib_path = sys.argv[2]
     sent_path = sys.argv[3]
     exp_path = sys.argv[4]
 
+    supervisor = http.server.HTTPServer(("127.0.0.1", 0), Supervisor)
+    threading.Thread(target=supervisor.serve_forever, daemon=True).start()
+
     proc = subprocess.Popen(
         [sys.executable, server_script, "--host", "127.0.0.1", "--port", "0", "--lib", lib_path],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
+        env={**os.environ, "SUPERVISOR_TOKEN": "secret", "http_proxy": f"http://127.0.0.1:{supervisor.server_port}"},
     )
     try:
         line = proc.stdout.readline()
         m = re.search(r":(\d+)", line)
         assert m, f"failed to parse port from: {line!r}"
         port = int(m.group(1))
+
+        # Home Assistant is told where the voice is
+        assert proc.stdout.readline().startswith("Home Assistant has found the voice")
+        [(path, auth, body)] = Supervisor.heard
+        assert path == "http://supervisor/discovery" and auth == "Bearer secret" and body["service"] == "wyoming"
+        assert body["config"]["uri"] == f"tcp://{socket.gethostname()}:{port}"
 
         with socket.create_connection(("127.0.0.1", port), timeout=30) as s:
             f = s.makefile("rb")

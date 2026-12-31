@@ -16,6 +16,8 @@ copy() { # FOLDER_HERE REPOSITORY
 copy integrations/pipecat pipecat-kanti
 copy integrations/comfyui ComfyUI-Kanti
 copy integrations/sillytavern SillyTavern-Kanti
+copy integrations/home-assistant home-assistant-apps
+copy integrations/home-servers home-server-apps
 
 # SillyTavern lists an extension only when the source of its WebAssembly is in the same repository.
 source=$out/SillyTavern-Kanti/source

@@ -6,6 +6,7 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "kanti.h"
+#include "page.h"
 
 #include <arpa/inet.h>
 #include <errno.h>
@@ -362,6 +363,19 @@ static void handle_client(int fd) {
             "{\"status\":\"ok\",\"voice\":\"kanti-tiny\",\"sample_rate\":%d,\"version\":\"%s\"}",
             kanti_sample_rate(), kanti_version());
         send_json(fd, 200, "OK", out);
+        free(buf);
+        return;
+    }
+
+    if (strcmp(method, "GET") == 0 && strcmp(path, "/") == 0) {
+        char hdr[256];
+        int hlen = snprintf(hdr, sizeof hdr,
+            "HTTP/1.1 200 OK\r\n"
+            "Content-Type: text/html; charset=utf-8\r\n"
+            "Content-Length: %zu\r\n"
+            "Connection: close\r\n"
+            "\r\n", sizeof PAGE);
+        if (send_all(fd, hdr, (size_t)hlen) == 0) send_all(fd, PAGE, sizeof PAGE);
         free(buf);
         return;
     }

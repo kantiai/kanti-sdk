@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CommunityApplications>
+  <Icon>https://raw.githubusercontent.com/kantiai/home-server-apps/main/assets/icon.png</Icon>
+  <Profile>Kanti AI makes small voices that run on your own machine.</Profile>
+  <WebPage>https://kantiai.com/?utm_source=unraid&amp;utm_medium=profile</WebPage>
+</CommunityApplications>

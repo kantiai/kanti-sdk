@@ -13,6 +13,8 @@ make -C languages/server
 ./languages/server/kanti-server --host 127.0.0.1 --port 8080
 ```
 
+Open `http://127.0.0.1:8080` in a browser to type a sentence and hear it.
+
 ## Example
 
 ```sh
@@ -56,6 +58,7 @@ If Open WebUI runs in Docker on macOS or Windows, start Kanti with `--host 0.0.0
 ## Endpoints
 
 - `POST /v1/audio/speech`: JSON body `{ "input": "...", "response_format": "wav" | "pcm", "stream": true | false, "seed": 1592594996 }`.
+- `GET /`: the page for the browser.
 - `GET /health`: returns voice name, sample rate (`24000`), and version.
 - `GET /v1/models`: returns `kanti-tiny`.
 

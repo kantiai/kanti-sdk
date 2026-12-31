@@ -66,7 +66,7 @@ jobs:
       - name: 50 reference sentences from the published images
         run: |
           printf '#!/bin/sh\nexec docker run --rm --network host --entrypoint /kanti-server ghcr.io/kantiai/kanti-tts:1.0.1 "$@"\n' > server.sh
-          printf 'import os,sys\nos.execvp("docker",["docker","run","--rm","--network","host","--entrypoint","python3","ghcr.io/kantiai/kanti-tts-wyoming:1.0.1","/app/kanti_wyoming.py"]+sys.argv[1:])\n' > wyoming.py
+          printf 'import os,sys\nos.execvp("docker",["docker","run","--rm","--network","host","-e","SUPERVISOR_TOKEN","-e","http_proxy","--entrypoint","python3","ghcr.io/kantiai/kanti-tts-wyoming:1.0.1","/app/kanti_wyoming.py"]+sys.argv[1:])\n' > wyoming.py
           chmod +x server.sh
           python3 languages/server/test/test_server.py ./server.sh languages/test/sentences.txt languages/test/expected.txt
           python3 languages/home-assistant/test/test_wyoming.py wyoming.py /usr/local/lib/libkanti.so.1 languages/test/sentences.txt languages/test/expected.txt

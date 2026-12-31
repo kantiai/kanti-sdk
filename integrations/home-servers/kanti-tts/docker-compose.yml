@@ -1,0 +1,14 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: kanti-tts_server_1
+      APP_PORT: 8080
+      # Other apps and machines use the voice through this path and cannot sign in to Umbrel.
+      PROXY_AUTH_WHITELIST: "/v1/*"
+
+  server:
+    image: ghcr.io/kantiai/kanti-tts:1.0.1
+    user: "1000:1000"
+    restart: on-failure

@@ -4,7 +4,7 @@ WORKDIR /src
 COPY engine/ ./engine/
 COPY c/include/ ./c/include/
 COPY c/src/ ./c/src/
-COPY server/kanti_server.c ./server/kanti_server.c
+COPY server/kanti_server.c server/page.h ./server/
 COPY LICENSE NOTICE CMUDICT-LICENSE ./
 RUN gcc -static -O3 -std=c99 -ffp-contract=off \
     -Ic/include -Iengine -DKT_WEIGHTS='"kt_weights.h"' \

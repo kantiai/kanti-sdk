@@ -6,6 +6,10 @@
 
 This is a Wyoming server. It listens on port `10200`, and Home Assistant connects to it through its built-in Wyoming Protocol integration.
 
+## Home Assistant OS
+
+Add [Kanti's app repository](https://github.com/kantiai/home-assistant-apps) and install **Kanti Text to Speech**.
+
 ## Run it with Docker
 
 ```sh
@@ -15,7 +19,6 @@ docker run -d --restart unless-stopped -p 10200:10200 ghcr.io/kantiai/kanti-tts-
 The server has no password, so keep it on your own network.
 
 ## Run it from source
-
 
 ```sh
 git clone https://github.com/kantiai/kanti-sdk

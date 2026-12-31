@@ -12,5 +12,6 @@ FROM python:3.13-alpine
 COPY --from=build /libkanti.so.1 /usr/local/lib/libkanti.so.1
 COPY home-assistant/kanti_wyoming.py /app/kanti_wyoming.py
 COPY LICENSE NOTICE CMUDICT-LICENSE /app/
+LABEL io.hass.version="1.0.1" io.hass.type="app" io.hass.arch="aarch64|amd64"
 EXPOSE 10200
 ENTRYPOINT ["python3", "/app/kanti_wyoming.py", "--host", "0.0.0.0", "--port", "10200", "--lib", "/usr/local/lib/libkanti.so.1"]
