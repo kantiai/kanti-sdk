@@ -1,15 +1,26 @@
-# Kanti Tiny button
+# A button that talks, in plain HTML
 
-Install with `npm install kanti-tts` and import `"kanti-tts/element"`, or load it directly.
+![A face reads a line aloud](../npm/picture.svg)
+
+Two lines, no build step and no framework. **[Hear the voice](https://kantiai.com/?utm_source=github_component&utm_medium=listing)**.
 
 ```html
 <script type="module" src="https://cdn.jsdelivr.net/npm/kanti-tts@1.0.1/element.js"></script>
 <kanti-say label="Read aloud" text="Hello there."></kanti-say>
-<script>
-  document.querySelector("kanti-say").addEventListener("kanti-error", e => console.log(e.detail))
-</script>
 ```
 
-Use `text` or put a sentence between the tags. Set `seed` for a repeatable reading. The button disables itself while speaking. It emits `kanti-end` after playback. Set `disabled` to keep it off. Style `::part(button)` and `::part(status)` with CSS.
+With a bundler: `npm install kanti-tts` and `import "kanti-tts/element"`.
 
-To build the example from source run `npm install` and `npm run build` in `example`.
+| Attribute, event, part | What it does |
+|---|---|
+| `text` | What to say. You can also put it between the tags |
+| `label` | The text on the button. Default: Speak |
+| `seed` | A number. The same number always gives the same reading |
+| `disabled` | Turns the button off |
+| `kanti-end` | Sent after the last word |
+| `kanti-error` | Sent when something went wrong. `event.detail` holds the error |
+| `::part(button)`, `::part(status)` | For your CSS |
+
+For a stop button and long texts use a [framework package](https://www.npmjs.com/package/kanti-tts-react) or [kanti-tts-player](https://www.npmjs.com/package/kanti-tts-player).
+
+Run the example: `npm install && npm run build` in `example`.

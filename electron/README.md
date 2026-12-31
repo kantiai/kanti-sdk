@@ -1,4 +1,6 @@
-# Kanti Tiny for Electron
+# Your Electron app speaks
+
+The voice is part of your app: about 250 KB, offline, the same on Mac, Windows and Linux. No server and no API key. **[Hear the voice](https://kantiai.com/?utm_source=github_electron&utm_medium=listing)**.
 
 Run `npm install` and `npm start` in `example`. Type a sentence and click Speak. The sandboxed renderer hosts the worker. It needs no Node access.
 

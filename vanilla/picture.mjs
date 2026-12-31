@@ -4,6 +4,7 @@ import {writeFileSync} from "node:fs"
 import {say} from "kanti-tts"
 
 const cards = {
+  npm: ["A voice in 254 KB.", "Text to speech for the browser, Node, Deno and Bun.", "await speak(\"Good morning.\")"],
   vanilla: ["Your web page can talk.", "One line of JavaScript. Speak, stop, and a mouth that moves.", "voice.speak(\"Hello there.\")"],
   react: ["Your React app reads aloud.", "One button or one hook. Next.js too.", "<KantiSay text={post.body} />"],
   vue: ["Your Vue app reads aloud.", "One button or one composable.", "<KantiSay :text=\"post.body\" />"],

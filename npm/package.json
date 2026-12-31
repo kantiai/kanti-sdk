@@ -15,7 +15,7 @@
     "embedded",
     "kanti"
   ],
-  "homepage": "https://kantiai.com",
+  "homepage": "https://kantiai.com/?utm_source=npm&utm_medium=listing",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/kantiai/kanti-sdk.git"
