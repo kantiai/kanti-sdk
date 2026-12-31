@@ -12,6 +12,9 @@ BOARD_WHITELIST := \
 USEPKG += kanti-tts
 USEMODULE += embunit
 
-CFLAGS += -DTHREAD_STACKSIZE_MAIN=16384
+# The voice needs a 12 KB stack. The native boards bring a larger one, which the host's signals need.
+ifeq (,$(filter native%,$(BOARD)))
+  CFLAGS += -DTHREAD_STACKSIZE_MAIN=16384
+endif
 
 include $(RIOTBASE)/Makefile.include
