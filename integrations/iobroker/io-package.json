@@ -1,0 +1,212 @@
+{
+  "common": {
+    "name": "kanti-tts",
+    "version": "1.0.0",
+    "news": {
+      "1.0.0": {
+        "en": "First release",
+        "de": "Erste Version",
+        "ru": "Первый выпуск",
+        "pt": "Primeira versão",
+        "nl": "Eerste versie",
+        "fr": "Première version",
+        "it": "Prima versione",
+        "es": "Primera versión",
+        "pl": "Pierwsze wydanie",
+        "uk": "Перший випуск",
+        "zh-cn": "首次发布"
+      }
+    },
+    "titleLang": {
+      "en": "Kanti text to speech",
+      "de": "Kanti Sprachausgabe",
+      "ru": "Синтез речи Kanti",
+      "pt": "Kanti texto para fala",
+      "nl": "Kanti tekst naar spraak",
+      "fr": "Kanti synthèse vocale",
+      "it": "Kanti sintesi vocale",
+      "es": "Kanti texto a voz",
+      "pl": "Kanti zamiana tekstu na mowę",
+      "uk": "Синтез мовлення Kanti",
+      "zh-cn": "Kanti 文字转语音"
+    },
+    "desc": {
+      "en": "English speech made on your own server, without cloud and without API key",
+      "de": "Englische Sprache vom eigenen Server, ohne Cloud und ohne API-Schlüssel",
+      "ru": "Английская речь на вашем сервере, без облака и без API-ключа",
+      "pt": "Fala em inglês criada no seu próprio servidor, sem nuvem e sem chave de API",
+      "nl": "Engelse spraak van je eigen server, zonder cloud en zonder API-sleutel",
+      "fr": "Voix anglaise créée sur votre propre serveur, sans cloud et sans clé API",
+      "it": "Voce inglese creata sul tuo server, senza cloud e senza chiave API",
+      "es": "Voz en inglés creada en tu propio servidor, sin nube y sin clave de API",
+      "pl": "Angielska mowa z własnego serwera, bez chmury i bez klucza API",
+      "uk": "Англійське мовлення на вашому сервері, без хмари та без ключа API",
+      "zh-cn": "在您自己的服务器上生成英语语音，无需云服务，无需 API 密钥"
+    },
+    "authors": [
+      "Kanti AI <desk@kantiai.com>"
+    ],
+    "keywords": [
+      "tts",
+      "text-to-speech",
+      "voice",
+      "speech",
+      "offline",
+      "announcement"
+    ],
+    "licenseInformation": {
+      "type": "free",
+      "license": "Apache-2.0"
+    },
+    "platform": "Javascript/Node.js",
+    "main": "main.js",
+    "icon": "kanti-tts.png",
+    "enabled": true,
+    "extIcon": "https://raw.githubusercontent.com/kantiai/ioBroker.kanti-tts/main/admin/kanti-tts.png",
+    "readme": "https://github.com/kantiai/ioBroker.kanti-tts/blob/main/README.md",
+    "loglevel": "info",
+    "tier": 3,
+    "mode": "daemon",
+    "type": "multimedia",
+    "compact": true,
+    "connectionType": "local",
+    "dataSource": "push",
+    "adminUI": {
+      "config": "json"
+    },
+    "messagebox": true,
+    "dependencies": [
+      {
+        "js-controller": ">=6.0.11"
+      }
+    ],
+    "globalDependencies": [
+      {
+        "admin": ">=7.6.20"
+      }
+    ]
+  },
+  "native": {
+    "play": true,
+    "seed": 1592594996
+  },
+  "objects": [],
+  "instanceObjects": [
+    {
+      "_id": "info",
+      "type": "channel",
+      "common": {
+        "name": {
+          "en": "Information",
+          "de": "Information",
+          "ru": "Информация",
+          "pt": "Informação",
+          "nl": "Informatie",
+          "fr": "Information",
+          "it": "Informazioni",
+          "es": "Información",
+          "pl": "Informacja",
+          "uk": "Інформація",
+          "zh-cn": "信息"
+        }
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.connection",
+      "type": "state",
+      "common": {
+        "role": "indicator.connected",
+        "name": {
+          "en": "Voice ready",
+          "de": "Stimme bereit",
+          "ru": "Голос готов",
+          "pt": "Voz pronta",
+          "nl": "Stem gereed",
+          "fr": "Voix prête",
+          "it": "Voce pronta",
+          "es": "Voz lista",
+          "pl": "Głos gotowy",
+          "uk": "Голос готовий",
+          "zh-cn": "语音就绪"
+        },
+        "type": "boolean",
+        "read": true,
+        "write": false,
+        "def": false
+      },
+      "native": {}
+    },
+    {
+      "_id": "say",
+      "type": "state",
+      "common": {
+        "role": "media.tts",
+        "name": {
+          "en": "Text to say",
+          "de": "Text, der gesprochen wird",
+          "ru": "Текст для произнесения",
+          "pt": "Texto a falar",
+          "nl": "Uit te spreken tekst",
+          "fr": "Texte à dire",
+          "it": "Testo da pronunciare",
+          "es": "Texto para decir",
+          "pl": "Tekst do wypowiedzenia",
+          "uk": "Текст для озвучення",
+          "zh-cn": "要朗读的文字"
+        },
+        "type": "string",
+        "read": true,
+        "write": true,
+        "def": ""
+      },
+      "native": {}
+    },
+    {
+      "_id": "url",
+      "type": "state",
+      "common": {
+        "role": "media.url",
+        "name": {
+          "en": "Address of the last WAV file",
+          "de": "Adresse der letzten WAV-Datei",
+          "ru": "Адрес последнего WAV-файла",
+          "pt": "Endereço do último ficheiro WAV",
+          "nl": "Adres van het laatste WAV-bestand",
+          "fr": "Adresse du dernier fichier WAV",
+          "it": "Indirizzo dell'ultimo file WAV",
+          "es": "Dirección del último archivo WAV",
+          "pl": "Adres ostatniego pliku WAV",
+          "uk": "Адреса останнього файлу WAV",
+          "zh-cn": "最新 WAV 文件的地址"
+        },
+        "type": "string",
+        "read": true,
+        "write": false,
+        "def": ""
+      },
+      "native": {}
+    },
+    {
+      "_id": "files",
+      "type": "meta",
+      "common": {
+        "name": {
+          "en": "Speech files",
+          "de": "Sprachdateien",
+          "ru": "Файлы речи",
+          "pt": "Ficheiros de voz",
+          "nl": "Spraakbestanden",
+          "fr": "Fichiers vocaux",
+          "it": "File vocali",
+          "es": "Archivos de voz",
+          "pl": "Pliki mowy",
+          "uk": "Файли мовлення",
+          "zh-cn": "语音文件"
+        },
+        "type": "meta.user"
+      },
+      "native": {}
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "iobroker.kanti-tts",
+  "version": "1.0.0",
+  "description": "English speech made on your own server, without cloud and without API key",
+  "author": "Kanti AI <desk@kantiai.com>",
+  "homepage": "https://github.com/kantiai/ioBroker.kanti-tts",
+  "license": "Apache-2.0",
+  "keywords": ["ioBroker", "tts", "text-to-speech", "voice", "speech", "offline", "smart home"],
+  "repository": {"type": "git", "url": "git+https://github.com/kantiai/ioBroker.kanti-tts.git"},
+  "bugs": {"url": "https://github.com/kantiai/ioBroker.kanti-tts/issues"},
+  "engines": {"node": ">=20"},
+  "main": "main.js",
+  "files": ["admin/", "io-package.json", "main.js", "LICENSE"],
+  "dependencies": {"@iobroker/adapter-core": "^3.5.0", "kanti-tts": "^1.0.1"},
+  "devDependencies": {"@iobroker/testing": "^6.3.6", "mocha": "^11.7.0"},
+  "scripts": {
+    "test:package": "mocha test/package.js --exit",
+    "test:integration": "mocha test/integration.js --exit",
+    "test": "npm run test:package && npm run test:integration"
+  }
+}

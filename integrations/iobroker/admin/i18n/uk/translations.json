@@ -1,0 +1,6 @@
+{
+  "Play through the speakers of the server": "Відтворювати через динаміки сервера",
+  "Turn this off if you only need the WAV file": "Вимкніть, якщо потрібен лише файл WAV",
+  "Seed": "Початкове число",
+  "Changes the delivery a little. The same text and seed always sound the same": "Трохи змінює подачу. Той самий текст і число завжди звучать однаково"
+}
