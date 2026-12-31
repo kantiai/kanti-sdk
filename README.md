@@ -35,6 +35,7 @@ Each folder has a guide with its own install steps.
 
 - [**Languages and desktop**](languages/README.md): C, C++17, Rust, Go, C#, Java, Ruby, PHP, Lua, Zig, Elixir, Julia, Perl, OCaml and Nim, with a local HTTP server, Docker, Home Assistant, Speech Dispatcher, NVDA, an MCP server and a GitHub Action.
 - [**Editors, creative tools and apps**](addons/README.md): VS Code, JetBrains, Neovim, Emacs, Sublime Text, Zed, Xcode, Jupyter, shell hooks, coding assistants, Blender, DaVinci Resolve, Audacity, REAPER, OBS Studio, Max for Live, Processing, p5.js, openFrameworks, TouchDesigner, browser extensions, Obsidian, Raycast, Alfred, Apple Shortcuts, AutoHotkey, Stream Deck, n8n, Node-RED, LibreOffice, Google Workspace, WordPress, Anki and Calibre.
+- [**Voice agents, AI programs and smart home**](integrations/README.md): Pipecat, LiveKit, LangChain, LlamaIndex, Codex, ComfyUI, SillyTavern, LocalAI, Pinokio, Home Assistant, openHAB, ioBroker, OpenVoiceOS, Umbrel, CasaOS, Unraid and ROS 2.
 - [**Phones**](phones/README.md): Swift, Android, React Native and Expo, Flutter, Capacitor and Ionic, and Kotlin Multiplatform.
 - [**Games**](games/README.md): Godot 4, Unity 6, Unreal Engine 5, Roblox, UEFN, a voice line baker, GameMaker, Construct 3, GDevelop, RPG Maker MZ, Phaser, PlayCanvas, Cocos Creator, Solar2D, LÖVE, Defold, Ren'Py, pygame, Bevy, raylib, SDL3, MonoGame, libGDX, Minecraft Fabric and Garry's Mod.
 - [**Boards**](boards/README.md): Arduino, ESP-IDF, PlatformIO, Raspberry Pi Pico 2, Teensy 4.1, STM32 H743, Zephyr, MicroPython, CircuitPython, ESPHome, Rust `no_std`, TinyGo, Mbed, NuttX and RIOT.
@@ -86,6 +87,14 @@ Each folder has a guide with its own install steps.
 | MicroPython | ready firmware for Pico 2 and ESP32 | [Open](https://github.com/kantiai/kanti-tts-micropython) |
 | Zephyr | `west` | [Open](https://github.com/kantiai/kanti-tts-zephyr) |
 | Home Assistant | HACS custom repository | [Open](https://github.com/kantiai/kanti-tts-homeassistant) |
+| Home Assistant app | app repository, two clicks | [Open](https://github.com/kantiai/home-assistant-apps) |
+| Pipecat | `pip install pipecat-kanti` | [Open](https://pypi.org/project/pipecat-kanti/) |
+| LiveKit Agents | `pip install livekit-plugins-kanti` | [Open](https://pypi.org/project/livekit-plugins-kanti/) |
+| LangChain | `pip install langchain-kanti` | [Open](https://pypi.org/project/langchain-kanti/) |
+| LlamaIndex | `pip install llama-index-tools-kanti` | [Open](https://pypi.org/project/llama-index-tools-kanti/) |
+| ComfyUI | clone into `custom_nodes` | [Open](https://github.com/kantiai/ComfyUI-Kanti) |
+| SillyTavern | install from the repository address | [Open](https://github.com/kantiai/SillyTavern-Kanti) |
+| Any program with an OpenAI speech setting | `docker run -p 8080:8080 ghcr.io/kantiai/kanti-tts` | [Open](https://github.com/kantiai/kanti-sdk/pkgs/container/kanti-tts) |
 
 <!-- companion repositories -->
 
