@@ -19,7 +19,7 @@
 
   <!-- languages/dotnet/natives comes from the Native libraries workflow, one folder for each system. -->
   <ItemGroup>
-    <None Include="..\natives\**\*.*" Pack="true" PackagePath="runtimes\%(RecursiveDir)native\" Visible="false" />
+    <None Include="..\natives\**\*.*" Pack="true" PackagePath="runtimes\%(RecursiveDir)native\%(Filename)%(Extension)" Visible="false" />
   </ItemGroup>
 
   <ItemGroup>
