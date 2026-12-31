@@ -1,0 +1,22 @@
+name: RIOT
+# Puts the package into a fresh RIOT and runs its test on the native board, then builds for Pico 2.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'stores/**']
+    paths: [.github/workflows/riot.yml, 'boards/riot/**']
+permissions: {contents: read}
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: sdk}
+      - uses: actions/checkout@v4
+        with: {repository: RIOT-OS/RIOT, path: RIOT}
+      - run: cp -R sdk/boards/riot/pkg sdk/boards/riot/tests RIOT/
+      - run: sudo apt-get update -q && sudo apt-get install -qy gcc-arm-none-eabi libnewlib-arm-none-eabi unzip && pip install -q pexpect riotctrl pyserial
+      - name: Test on the native board
+        run: cd RIOT/tests/pkg/kanti-tts && BOARD=native64 make all test
+      - name: Build for Pico 2
+        run: cd RIOT/tests/pkg/kanti-tts && BOARD=rpi-pico-2-arm make all

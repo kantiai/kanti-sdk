@@ -1,0 +1,4 @@
+MODULE := kanti-tts
+SRC := kanti.c voice.c engine/g2p.c
+
+include $(RIOTBASE)/Makefile.base
