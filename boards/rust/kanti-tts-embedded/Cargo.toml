@@ -3,10 +3,12 @@ name = "kanti-tts-embedded"
 version = "1.0.1"
 edition = "2021"
 license = "Apache-2.0"
-description = "Kanti Tiny offline English speech for embedded systems (kanti-tts-embedded)"
+description = "Text to speech on a microcontroller: a small English voice, engine included, no_std and no alloc"
+keywords = ["tts", "speech", "embedded", "no-std", "audio"]
+readme = "README.md"
 homepage = "https://kantiai.com"
 repository = "https://github.com/kantiai/kanti-sdk"
-categories = ["embedded", "no-std"]
+categories = ["embedded", "no-std::no-alloc", "multimedia::audio"]
 exclude = ["tests"]
 
 [dependencies]

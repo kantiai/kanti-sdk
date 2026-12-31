@@ -1,31 +1,51 @@
-# Kanti Tiny for Rust
+# Kanti TTS for embedded Rust
 
-Add the crate from GitHub. It needs Rust 1.77 or later.
+**Your board can talk, in `no_std` Rust.** Text to speech (TTS) on the chip itself: the engine and a small English voice are in the crate. No network, no SD card, no allocator.
 
-```toml
-[dependencies]
-kanti-tts-embedded = { git = "https://github.com/kantiai/kanti-sdk" }
+[![Type a sentence and hear it made in your browser](https://raw.githubusercontent.com/kantiai/kanti-tts/main/assets/card.png)](https://kantiai.com/?utm_source=crates&utm_medium=embedded)
+
+[Hear it at kantiai.com](https://kantiai.com/?utm_source=crates&utm_medium=embedded) · [All toolkits](https://github.com/kantiai/kanti-sdk) · [A voice of your own](https://kantiai.com/for-products/)
+
+## Install
+
+```sh
+cargo add kanti-tts-embedded --git https://github.com/kantiai/kanti-sdk
 ```
 
-The no_std API takes a CStr and a caller-owned buffer or callback.
+The engine is C, so the build needs a C compiler for your target: `arm-none-eabi-gcc` for Cortex-M, or `clang` with
+
+```sh
+export CC_thumbv8m_main_none_eabihf=clang AR_thumbv8m_main_none_eabihf=llvm-ar
+```
+
+## Speak
 
 ```rust
-use kanti_tts_embedded::{Voice, Error};
-fn hello(pcm: &mut [i16]) -> Result<&[i16], Error> {
-    let voice = Voice::default();
-    voice.say(c"Hello.", pcm)
+use kanti_tts_embedded::{Error, Voice};
+
+fn kettle(pcm: &mut [i16]) -> Result<&[i16], Error> {
+    Voice::default().say(c"The kettle is ready.", pcm) // 24 kHz mono: two seconds are 48000 samples
 }
 ```
 
-Use Voice { seed: 42 } to override 0x5EED1234. SAMPLE_RATE is 24000.
-stream accepts a fallible closure. Return an error instead of panicking.
-For speak, implement Sink::write and Sink::play on your player. Run it on a worker.
-Error::Empty and Error::Busy distinguish blank and concurrent calls.
+Or play while it is made, up to 192 samples (8 ms) at a time:
 
-| Example | Board connection | Destination |
-|---|---|---|
-| hello.rs | Your Sink implementation | PCM buffer or audio peripheral |
+```rust
+Voice::default().stream(c"The kettle is ready.", |block| i2s.write(block))?;
+```
 
-Build with `cargo build -j1 --release` from the `rust` folder. For cross builds set CC and AR to the target
-tools and CFLAGS to CPU, ABI, board defines and C library include flags. Link libc and compiler
-builtins in the firmware. Use feature compact for the C3 profile.
+- `Voice { seed: 42 }` picks another seed than the reference.
+- `speak` takes your player: implement `Sink::write` and `Sink::play`.
+- `Error::Empty`, `Error::NoSpace`, `Error::NoSpeech`, `Error::Busy`, `Error::Sink`.
+
+## Chips
+
+About 340 KB of flash, 266 KB of RAM and a 12 KB stack. That fits a Pico 2, an STM32H7 or a Teensy 4.1. The feature `compact` needs less RAM and is made for the ESP32-C3.
+
+## Test
+
+`boards/rust/test/qemu/run.sh` speaks 50 sentences on an emulated Cortex-M7 and compares every sample with the reference: 50 of 50 match.
+
+## Licence
+
+Apache-2.0. Keep `LICENSE`, `NOTICE` and `CMUDICT-LICENSE` with your copy.
