@@ -1,0 +1,55 @@
+{
+  "name": "kanti-tts-solid",
+  "version": "1.0.0",
+  "description": "Read aloud in SolidJS with one button or one function. The voice runs in the browser: no server, no API key, no cost per word.",
+  "keywords": [
+    "solid",
+    "solidjs",
+    "solid-js",
+    "solid-component",
+    "read-aloud",
+    "listen-button",
+    "tts",
+    "text-to-speech",
+    "speech",
+    "speech-synthesis",
+    "voice",
+    "offline",
+    "accessibility",
+    "a11y",
+    "wasm",
+    "kanti"
+  ],
+  "homepage": "https://kantiai.com/?utm_source=npm_solid&utm_medium=listing",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kantiai/kanti-sdk.git",
+    "directory": "solid"
+  },
+  "bugs": "https://github.com/kantiai/kanti-sdk/issues",
+  "author": "Kanti AI (https://kantiai.com)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./index.jsx",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "solid": "./index.jsx",
+      "default": "./index.jsx"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.jsx",
+    "index.d.ts",
+    "picture.svg"
+  ],
+  "peerDependencies": {
+    "solid-js": "^1.8.0 || ^2.0.0"
+  },
+  "dependencies": {
+    "kanti-tts-player": "^1.0.0"
+  }
+}
