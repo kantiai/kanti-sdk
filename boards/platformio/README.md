@@ -1,24 +1,42 @@
-# Kanti Tiny for PlatformIO
+# Kanti TTS for PlatformIO
 
-Run `engine/package.sh platformio` in the `boards` folder.
-Copy dist/platformio to lib/kanti-tts in your Arduino framework project.
+**Your board talks.** Text to speech (TTS) made on the chip: a small English voice for the ESP32-S3 and ESP32-C3. No Wi-Fi, no cloud and no API key.
 
-```cpp
-#include <KantiTTS.h>
-int sendPCM(const int16_t *p, size_t n, void *) {
-  return Serial.write((const uint8_t *)p, 2*n) == 2*n ? 0 : 1;
-}
-auto r = KantiTTS::stream("Hello.", sendPCM);
+[![Type a sentence and hear it made in your browser](https://raw.githubusercontent.com/kantiai/kanti-tts/main/assets/card.png)](https://kantiai.com/?utm_source=platformio&utm_medium=listing)
+
+[Hear it at kantiai.com](https://kantiai.com/?utm_source=platformio&utm_medium=listing) · [All toolkits](https://github.com/kantiai/kanti-sdk) · [A voice of your own](https://kantiai.com/for-products/)
+
+## Start
+
+`platformio.ini`:
+
+```ini
+[env:s3]
+platform = espressif32
+board = esp32-s3-devkitc-1
+framework = arduino
+lib_deps = kantiai/kanti-tts
 ```
 
-Run the last line in a worker after starting Serial. The optional last arguments are a context
-and a seed (default 0x5EED1234). KantiTTS::sampleRate is 24000.
-Use `KantiTTS::say(text, pcm, capacity)` to fill a signed 16-bit mono array.
-Check r.status for KANTI_EMPTY or KANTI_BUSY. r.count is in samples.
+`src/main.cpp`:
 
-| Example | Board | Connect to |
-|---|---|---|
-| Serial | S3 or C3 USB serial port | Computer USB |
+```cpp
+#include <Arduino.h>
+#include <KantiTTS.h>
 
-Build from dist/platformio/example with `pio run -j 1 -e s3` or `pio run -j 1 -e c3`.
-After uploading, send one byte at 921600 baud. Read 79,104 bytes of PCM.
+int play(const int16_t *pcm, size_t samples, void *) {
+  // send this block to an I2S amplifier
+  return 0;
+}
+
+void setup() { KantiTTS::stream("Your parcel is here.", play); }
+void loop() {}
+```
+
+The sound is 24 kHz, 16-bit, mono, and comes in blocks of up to 192 samples. `KantiTTS::say(text, pcm, capacity)` fills your own array instead. The result has a `status` and a `count` of samples.
+
+The [example](example) sends the sound over USB. It needs no speaker: `pio run -e s3 -t upload`, then send one byte at 921600 baud and save the 79,104 bytes that come back.
+
+## Licence
+
+Apache-2.0 for the code and the voice. Keep `LICENSE`, `NOTICE` and `CMUDICT-LICENSE` with your copy.

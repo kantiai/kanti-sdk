@@ -1,20 +1,14 @@
-# Kanti Tiny for Pico 2
+# Kanti TTS for Raspberry Pi Pico 2
 
-Run `engine/package.sh pico` from the `boards` folder. Set PICO_SDK_PATH to your Pico SDK.
-Use add_subdirectory with the assembled folder and link kanti_tts.
+**Your Pico 2 talks.** Text to speech (TTS) made on the board itself: type a line in your program and a small English voice says it. No Wi-Fi, no SD card and no API key.
 
-```c
-#include "kanti.h"
-static int16_t pcm[48000];
-void hello(void) {
-    kanti_result r = kanti_say("Hello.", KANTI_SEED, pcm, 48000);
-}
-```
+[![Type a sentence and hear it made in your browser](https://raw.githubusercontent.com/kantiai/kanti-tts/main/assets/card.png)](https://kantiai.com/?utm_source=raspberrypi&utm_medium=listing)
 
-The example renders first, then sends each sample twice to a stereo 48 kHz I2S amplifier.
-Use `kanti_stream` for longer lines. Keep the engine on one worker.
+[Hear it at kantiai.com](https://kantiai.com/?utm_source=raspberrypi&utm_medium=listing) · [All toolkits](https://github.com/kantiai/kanti-sdk) · [A voice of your own](https://kantiai.com/for-products/)
 
-| Pico 2 | MAX98357A |
+## Wire it
+
+| Pico 2 | MAX98357A amplifier |
 |---|---|
 | GP9, pin 12 | DIN |
 | GP10, pin 14 | BCLK |
@@ -23,5 +17,42 @@ Use `kanti_stream` for longer lines. Keep the engine on one worker.
 | GND, pin 13 | GND |
 | Speaker + and - | OUT+ and OUT- |
 
-Build inside dist/pico with `cmake -S example -B build -DPICO_BOARD=pico2 && cmake --build build -j1`.
-Copy build/hello.uf2 to the BOOTSEL drive.
+## Say hello
+
+With the [Pico SDK](https://github.com/raspberrypi/pico-sdk) installed and `PICO_SDK_PATH` set:
+
+```sh
+git clone https://github.com/kantiai/kanti-sdk
+cd kanti-sdk/boards && engine/package.sh pico && cd dist/pico
+cmake -S example -B build -DPICO_BOARD=pico2 && cmake --build build
+```
+
+Hold BOOTSEL, plug the board in and copy `build/hello.uf2` to the drive. It says "Hello, I am Kanti."
+
+## In your own program
+
+Copy `dist/pico` into your project. In `CMakeLists.txt`:
+
+```cmake
+add_subdirectory(pico)
+target_link_libraries(my_program kanti_tts)
+```
+
+```c
+#include "kanti.h"
+
+static int16_t pcm[48000]; /* two seconds at 24000 Hz */
+
+void hello(void) {
+    kanti_result r = kanti_say("The kettle is ready.", KANTI_SEED, pcm, 48000);
+    /* r.count samples are in pcm */
+}
+```
+
+For longer lines use `kanti_stream`: it hands over up to 192 samples at a time, as they are made. The first Pico has too little RAM for the voice.
+
+**Other languages on the same board:** [MicroPython firmware with the voice inside](https://github.com/kantiai/kanti-tts-micropython), [Arduino](https://github.com/kantiai/KantiTTS), [Rust](../rust), [TinyGo](../tinygo).
+
+## Licence
+
+Apache-2.0 for the code and the voice. Keep `LICENSE`, `NOTICE` and `CMUDICT-LICENSE` with your copy.

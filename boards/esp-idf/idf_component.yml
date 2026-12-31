@@ -1,13 +1,13 @@
 version: "1.0.1"
-repository: "https://github.com/kantiai/kanti-sdk.git"
-repository_info:
-  path: "boards/esp-idf"
-description: "Kanti Tiny offline English speech with a 24 kHz PCM callback"
+description: "Your ESP32 talks. Text to speech with a small offline English voice, made on the chip, 24 kHz"
+url: "https://kantiai.com/?utm_source=esp-registry&utm_medium=listing"
+repository: "https://github.com/kantiai/kanti-tts-esp-idf.git"
+documentation: "https://github.com/kantiai/kanti-tts-esp-idf#readme"
+issues: "https://github.com/kantiai/kanti-tts-esp-idf/issues"
 license: "Apache-2.0"
-url: "https://kantiai.com"
+tags: [tts, text-to-speech, speech, voice, audio, offline]
+examples:
+  - path: example
 dependencies:
   idf: ">=5.2"
-targets:
-  - esp32c3
-  - esp32s3
-  - esp32p4
+targets: [esp32c3, esp32s3, esp32p4]

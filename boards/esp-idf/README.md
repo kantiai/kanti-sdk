@@ -1,25 +1,46 @@
-# Kanti Tiny for ESP-IDF
+# Kanti TTS for ESP-IDF
 
-Copy the component to components/kanti-tts. Use ESP-IDF 5.2 or later.
-From the `boards` folder run `engine/package.sh esp-idf` to assemble it in dist/esp-idf.
+**Your ESP32 talks.** Text to speech (TTS) made on the chip: a small English voice for the ESP32-S3, ESP32-C3 and ESP32-P4. No Wi-Fi, no cloud and no API key.
+
+[![Type a sentence and hear it made in your browser](https://raw.githubusercontent.com/kantiai/kanti-tts/main/assets/card.png)](https://kantiai.com/?utm_source=esp-registry&utm_medium=listing)
+
+[Hear it at kantiai.com](https://kantiai.com/?utm_source=esp-registry&utm_medium=listing) · [All toolkits](https://github.com/kantiai/kanti-sdk) · [A voice of your own](https://kantiai.com/for-products/)
+
+## Start
+
+1. In your project folder:
+
+```sh
+idf.py add-dependency "kantiai/kanti-tts"
+```
+
+2. In your program, from a task with a 12 KB stack:
 
 ```c
 #include "kanti.h"
-static int output(const int16_t *p, size_t n, void *ctx) {
-    return fwrite(p, sizeof(*p), n, (FILE *)ctx) == n ? 0 : 1;
+
+static int play(const int16_t *pcm, size_t samples, void *user) {
+    /* send this block to i2s_channel_write */
+    return 0;
 }
-kanti_result r = kanti_stream("Hello.", KANTI_SEED, output, file);
+
+kanti_stream("Your parcel is here.", KANTI_SEED, play, NULL);
 ```
 
-Include stdio.h and pass an open binary file from a worker. The callback gets up to 192 mono
-samples at KANTI_SAMPLE_RATE (24000 Hz). Return zero after consuming the block.
-Use `kanti_say(text, seed, pcm, capacity)` for a caller-owned array. Capacity and count are in samples.
-KANTI_BUSY means another call owns the engine. KANTI_EMPTY means blank input.
-Use the default seed 0x5EED1234 or pass a uint32_t.
+3. `idf.py set-target esp32s3 build flash monitor`
 
-| Example | Board | Connect to |
-|---|---|---|
-| Peak meter | C3 or S3 USB serial port | Computer USB |
+The sound is 24 kHz, 16-bit, mono, and comes in blocks of up to 192 samples. To hear it, send the blocks to an I2S amplifier such as the MAX98357A.
 
-Build from source in example with `idf.py set-target esp32c3 && idf.py build`.
-Use `idf.py flash monitor` to read the count and peak. Choose esp32s3 for S3.
+The example needs only a USB cable. It prints how much sound the chip made.
+
+## Functions
+
+- `kanti_stream(text, seed, callback, user)` makes the sound block by block. Return 0 from the callback to go on.
+- `kanti_say(text, seed, pcm, capacity)` fills your own array. Capacity counts samples.
+- The result has a `status` and a `count` of samples. `KANTI_BUSY` means that another task is speaking. `KANTI_EMPTY` means that there was no text.
+
+It needs ESP-IDF 5.2 or later. The ESP32-C3 has no floating point unit and takes about 6 seconds for each second of speech, so make the message before you need it there.
+
+## Licence
+
+Apache-2.0 for the code and the voice. Keep `LICENSE`, `NOTICE` and `CMUDICT-LICENSE` with your copy.
