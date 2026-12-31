@@ -23,6 +23,7 @@ jobs:
       - name: Pack
         run: |
           cd languages/rust && ./prepare-publish.sh
+          sed -i 's|^cargo add kanti-tts --git .*|cargo add kanti-tts|' README.md && grep -qx 'cargo add kanti-tts' README.md
           cargo package --workspace --allow-dirty
           ls -l target/package/*.crate
       - name: 50 sentences from the packed crates
@@ -146,6 +147,7 @@ jobs:
         with: {otp-version: '28', elixir-version: '1.19'}
       - run: |
           cd languages/elixir && ./prepare-publish.sh && mix local.hex --force && mix local.rebar --force
+          sed -i 's|{:kanti_tts, github: .*}|{:kanti_tts, "~> 1.0"}|' README.md && grep -q '\[{:kanti_tts, "~> 1.0"}\]' README.md
           mix deps.get && mix hex.build && mkdir -p "$RUNNER_TEMP/pkg" && mix hex.build --unpack -o "$RUNNER_TEMP/pkg/kanti_tts"
       - name: 50 sentences from the packed package
         run: |

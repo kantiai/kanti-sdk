@@ -11,3 +11,11 @@ mv dist/rust/build.rs dist/rust/kanti-tts-embedded-sys/
 mkdir -p dist/rust/kanti-tts-embedded-sys/native
 cp -R arduino/KantiTTS/src/. dist/rust/kanti-tts-embedded-sys/native/
 cp -R rust/kanti-tts-embedded-sys/bare dist/rust/kanti-tts-embedded-sys/
+# On crates.io the short line is enough.
+for crate in kanti-tts-embedded kanti-tts-embedded-sys; do
+  python3 - "dist/rust/$crate/README.md" <<'P'
+import re, sys
+text = open(sys.argv[1]).read()
+open(sys.argv[1], 'w').write(re.sub(r'(cargo add [a-z-]+) --git \S+', r'\1', text))
+P
+done

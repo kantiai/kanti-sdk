@@ -1,31 +1,32 @@
-# Kanti Tiny for Flutter (`dart:ffi`)
+# Kanti TTS for Flutter
 
-This package speaks English text in Flutter apps. The engine and the voice are plain C99, take 254 KB and make 24 kHz mono 16-bit PCM.
+**Your Flutter app talks, even in airplane mode.** Text to speech (TTS) with a small English voice inside the app: 254 KB, no API key and no download at the first start. Every phone gets the same voice.
 
-It calls the engine through `dart:ffi` on background isolates, so the UI thread is never blocked.
+[![Type a sentence and hear it made in your browser](https://raw.githubusercontent.com/kantiai/kanti-tts/main/assets/card.png)](https://kantiai.com/?utm_source=pub&utm_medium=listing)
 
-## Install
+[Hear it at kantiai.com](https://kantiai.com/?utm_source=pub&utm_medium=listing) · [All toolkits](https://github.com/kantiai/kanti-sdk) · [A voice of your own](https://kantiai.com/for-products/)
 
-Add the package from GitHub to `pubspec.yaml`, and run `flutter pub get`:
+## Start
+
+1. In `pubspec.yaml`:
 
 ```yaml
 dependencies:
   kanti_tts:
     git:
-      url: https://github.com/kantiai/kanti-sdk
-      path: phones/flutter
+      url: https://github.com/kantiai/kanti-tts-flutter
+      ref: v1.0.1
 ```
 
-## Example
+2. In your app:
 
 ```dart
 import 'package:kanti_tts/kanti_tts_flutter.dart';
 
-final pcm = await KantiTts.say('Your coffee is ready.');
-final wav = await KantiTts.sayWav('Your coffee is ready.');
-await for (final chunk in KantiTts.stream('Hello from Kanti Tiny.')) { print(chunk.length); }
 await KantiTtsFlutter.speak('Your coffee is ready.');
 ```
+
+That is all. It works on Android, iOS and macOS. The voice speaks English only.
 
 ## API
 
@@ -38,13 +39,9 @@ await KantiTtsFlutter.speak('Your coffee is ready.');
 - `KantiTtsFlutter.stop()`: stops active playback
 - Empty or whitespace text throws `KantiException(KantiErrorCode.emptyText)`. Long text is split automatically by the engine.
 
-## Build from source
+## Test
 
-Run the tests from this folder:
-
-```sh
-./test/run.sh
-```
+`./test/run.sh` speaks 50 sentences and compares every sample. GitHub also builds a new app with the package for Android, iOS and macOS.
 
 ## Licence
 
