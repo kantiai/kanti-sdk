@@ -15,6 +15,10 @@ import java.util.concurrent.ConcurrentHashMap
 class ReadSelectionAction : AnAction() {
     override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.BGT
 
+    override fun update(e: AnActionEvent) {
+        e.presentation.isEnabled = e.getData(CommonDataKeys.EDITOR) != null
+    }
+
     override fun actionPerformed(e: AnActionEvent) {
         val editor = e.getData(CommonDataKeys.EDITOR) ?: return
         val selected = editor.selectionModel.selectedText
@@ -34,6 +38,10 @@ class ReadSelectionAction : AnAction() {
 class ReadErrorLineAction : AnAction() {
     override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.BGT
 
+    override fun update(e: AnActionEvent) {
+        e.presentation.isEnabled = e.getData(CommonDataKeys.EDITOR) != null
+    }
+
     override fun actionPerformed(e: AnActionEvent) {
         val editor = e.getData(CommonDataKeys.EDITOR) ?: return
         val project = e.project ?: return
@@ -41,22 +49,15 @@ class ReadErrorLineAction : AnAction() {
         val caretLine = doc.getLineNumber(editor.caretModel.offset)
         val lineStart = doc.getLineStartOffset(caretLine)
         val lineEnd = doc.getLineEndOffset(caretLine)
-        val markup = DocumentMarkupModel.forDocument(doc, project, false)
-        val highlight = markup?.allHighlighters?.firstOrNull { h ->
-            h.isValid && h.errorStripeTooltip != null && h.startOffset <= lineEnd && h.endOffset >= lineStart
-        }
-        val desc = if (highlight != null) {
-            val info = HighlightInfo.fromRangeHighlighter(highlight)
-            info?.description?.takeIf { it.isNotBlank() }
-                ?: (highlight.errorStripeTooltip as? String)
-                ?: highlight.errorStripeTooltip.toString()
+        val worst = DocumentMarkupModel.forDocument(doc, project, false)?.allHighlighters.orEmpty()
+            .filter { it.isValid && it.startOffset <= lineEnd && it.endOffset >= lineStart }
+            .mapNotNull { HighlightInfo.fromRangeHighlighter(it) }
+            .filter { !it.description.isNullOrBlank() }
+            .maxByOrNull { it.severity }
+        val spoken = if (worst != null) {
+            KantiFormatter.formatErrorLine(caretLine + 1, worst.severity.name, worst.description)
         } else {
-            null
-        }
-        val spoken = if (!desc.isNullOrBlank()) {
-            KantiFormatter.formatErrorLine(caretLine + 1, "error", desc)
-        } else {
-            "No error message on line ${caretLine + 1}."
+            "No error on line ${caretLine + 1}."
         }
         KantiService.getInstance().speak(spoken)
     }

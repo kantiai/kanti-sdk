@@ -1,41 +1,49 @@
 # Kanti Tiny for JetBrains IDEs
 
-This plugin adds a voice to IntelliJ IDEA, PyCharm, WebStorm, GoLand, Rider, CLion and Android Studio. It works offline and needs no API key.
+Hear your build, your errors and your text. A small English voice that speaks offline, 254 KB.
+
+**[Hear it](https://kantiai.com/?utm_source=jetbrains&utm_medium=listing)**: type a sentence and listen in your browser.
+
+The voice runs on your computer. There is no account, no API key and no network request when it speaks.
+
+## Quick start
+
+1. Download `kanti-tts-1.0.1.zip` from the [latest release](https://github.com/kantiai/kanti-tts-jetbrains/releases/latest).
+2. In the IDE, open **Settings > Plugins**, click the gear, choose **Install Plugin from Disk...** and pick the file.
+3. Select some text and press Ctrl+Alt+Shift+K.
 
 ## What it does
 
-- **Read Selection Aloud** (`Ctrl+Alt+K`): speaks selected text or the current editor line on a background thread.
-- **Read Error Line** (`Ctrl+Alt+E`): speaks the error or warning highlight on the caret line.
-- **Run, Build, and Test Announcements**: listens to `ExecutionListener` and announces when a long run or test finishes with pass or fail exit code.
-- **Stop Speaking** (`Ctrl+Alt+X`): halts audio playback immediately via `javax.sound.sampled`.
+| Command | Keys | What you hear |
+|---|---|---|
+| Read Selection Aloud | Ctrl+Alt+Shift+K | The selected text, or the line you are on |
+| Read Error Line | Ctrl+Alt+Shift+E | The worst error or warning on the line |
+| Stop Speaking | Ctrl+Alt+Shift+X | Nothing, at once |
 
-## Install
+You also hear when a run, a build or a test that took five seconds or more is done, and if it failed. Change the time or turn it off in **Settings > Tools > Kanti Tiny**.
 
-Build the plugin with JDK 17 and the Kotlin compiler. Set `JAVA_HOME` to your JDK, and `KOTLINC` if `kotlinc` is not on your path.
+## What it needs
 
-```sh
-git clone https://github.com/kantiai/kanti-sdk
-cd kanti-sdk/addons
-./jetbrains/build.sh
-```
+- IntelliJ IDEA, PyCharm, WebStorm, GoLand, CLion, Rider, PhpStorm, RubyMine or another JetBrains IDE, version 2023.2 or newer.
+- macOS (Apple silicon and Intel), Windows x64, or Linux (x64 and arm64).
 
-In the IDE, choose **Settings > Plugins > Install Plugin from Disk...** and select `jetbrains/dist/kanti-tts-jetbrains-1.0.1.zip`.
+English only. Good for long builds, proofreading and accessibility.
 
-## Example
+## Tested
 
-```kotlin
-import com.kantiai.jetbrains.KantiNative
-import java.nio.file.Files
-import java.nio.file.Path
-
-val wav = KantiNative.sayWav("Build finished in 12 seconds.")
-Files.write(Path.of("build-done.wav"), wav)
-```
+Every change runs [inside the real IntelliJ IDEA](.github/workflows/test.yml) on a Linux machine: 50 sentences are compared sample for sample, the keys are checked against the IDE's own keymap, and a recording proves that the speech reaches the sound card. The JetBrains Plugin Verifier checks it against 2023.2, 2024.3 and 2026.3.
 
 ## Build from source
 
-`./jetbrains/build.sh` also runs the tests. To build with the Gradle IntelliJ Platform plugin instead, run `gradle buildPlugin` in `jetbrains`.
+```sh
+JAVA_HOME=/path/to/jdk17 ZIG=/path/to/zig-0.14.1/zig sh native/build.sh
+gradle buildPlugin
+```
+
+## A voice of your own
+
+Want your own voice in this size? See [kantiai.com/for-products](https://kantiai.com/for-products/?utm_source=jetbrains&utm_medium=listing).
 
 ## Licence
 
-Apache-2.0. Includes `NOTICE` and `CMUDICT-LICENSE`.
+Code and voice are Apache-2.0. Keep `LICENSE`, `NOTICE` and `CMUDICT-LICENSE` with copies.

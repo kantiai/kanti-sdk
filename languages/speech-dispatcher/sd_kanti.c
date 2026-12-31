@@ -8,21 +8,27 @@
  *   SIGTERM preemption of PipeWire/PulseAudio/ALSA playback buffers on STOP/PAUSE.
  * - SSML tag stripping, XML entity decoding, and <mark name="..."/> index mark reporting
  *   (700-<name> / 700 INDEX MARK) for say-all cursor tracking.
- * - Config file support (argv[1] kanti.conf) and bit-exact 24 kHz pass-through at default
- *   rate=0, volume=100.
+ * - Rate and pitch through the Sonic library, so fast speech keeps its natural pitch, up to
+ *   four times the normal speed. Bit-exact 24 kHz pass-through at rate=0, pitch=0, volume=100.
+ * - Names for punctuation when the user reads by character or asks for punctuation.
+ * - Config file support (argv[1] kanti.conf).
  */
-#define _POSIX_C_SOURCE 200809L
+#define _GNU_SOURCE
 
 #include "kanti.h"
+#include "sonic.h"
 
 #include <ctype.h>
 #include <errno.h>
+#include <fcntl.h>
+#include <math.h>
 #include <pthread.h>
 #include <signal.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -38,6 +44,7 @@ typedef struct {
     int rate;    /* -100 .. 100 (0 = 1.0x bit-exact) */
     int pitch;   /* -100 .. 100 */
     int volume;  /* -100 .. 100 (100 = 1.0x bit-exact) */
+    int punctuation; /* 0 none, 1 some, 2 most, 3 all */
     uint32_t seed;
     char audio_method[64];
     char alsa_device[128];
@@ -51,7 +58,7 @@ typedef struct {
     volatile sig_atomic_t stop_flag;
     volatile sig_atomic_t pause_flag;
     char *pending_text;
-    int pending_is_key;
+    int pending_kind; /* 0 text, 1 key, 2 character */
     sd_settings settings;
     audio_backend resolved_backend;
     int backend_resolved;
@@ -171,15 +178,23 @@ static audio_sink open_audio_sink(sd_state *sd) {
         dup2(fds[0], STDIN_FILENO);
         close(fds[0]);
         close(fds[1]);
+        /* Our stdout is the line to Speech Dispatcher: the player must not write on it. */
+        int nul = open("/dev/null", O_WRONLY);
+        if (nul >= 0) {
+            dup2(nul, STDOUT_FILENO);
+            close(nul);
+        }
         if (be == AUDIO_PIPEWIRE) {
             char *argv[] = {
                 "pw-cat", "--playback", "--raw",
-                "--rate", "24000", "--channels", "1", "--format", "s16", "-", NULL
+                "--rate", "24000", "--channels", "1", "--format", "s16",
+                "--latency", "60ms", "--media-role", "Accessibility", "-", NULL
             };
             execvp("pw-cat", argv);
         } else if (be == AUDIO_PULSE) {
             char *argv[] = {
-                "paplay", "--raw", "--rate=24000", "--channels=1", "--format=s16le", NULL
+                "paplay", "--raw", "--rate=24000", "--channels=1", "--format=s16le",
+                "--latency-msec=60", "--property=media.role=a11y", NULL
             };
             execvp("paplay", argv);
         } else if (be == AUDIO_ALSA) {
@@ -201,6 +216,10 @@ static audio_sink open_audio_sink(sd_state *sd) {
     }
 
     close(fds[0]);
+#ifdef F_SETPIPE_SZ
+    /* A small pipe (85 ms) keeps index marks close to the sound that is heard. */
+    (void)fcntl(fds[1], F_SETPIPE_SZ, 4096);
+#endif
     sink.fp = fdopen(fds[1], "wb");
     if (!sink.fp) {
         close(fds[1]);
@@ -243,6 +262,57 @@ static void close_audio_sink(sd_state *sd, audio_sink *sink, int abort_now) {
         pthread_mutex_unlock(&sd->mu);
         sink->pid = -1;
     }
+}
+
+/* The name of one ASCII punctuation character, or NULL. The voice itself is silent for most of them. */
+static const char *char_name(char c) {
+    static const char *const names[128] = {
+        [' '] = "space", ['!'] = "exclamation mark", ['"'] = "quote", ['#'] = "number sign", ['$'] = "dollar",
+        ['%'] = "percent", ['&'] = "ampersand", ['\''] = "apostrophe", ['('] = "left paren", [')'] = "right paren",
+        ['*'] = "star", ['+'] = "plus", [','] = "comma", ['-'] = "dash", ['.'] = "dot", ['/'] = "slash",
+        [':'] = "colon", [';'] = "semicolon", ['<'] = "less than", ['='] = "equals", ['>'] = "greater than",
+        ['?'] = "question mark", ['@'] = "at sign", ['['] = "left bracket", ['\\'] = "backslash",
+        [']'] = "right bracket", ['^'] = "caret", ['_'] = "underscore", ['`'] = "back tick", ['{'] = "left brace",
+        ['|'] = "vertical bar", ['}'] = "right brace", ['~'] = "tilde", ['\t'] = "tab",
+    };
+    unsigned char u = (unsigned char)c;
+    return u < 128 ? names[u] : NULL;
+}
+
+/* Is this character read out in the punctuation mode? The sets grow from "some" to "all". */
+static int is_read_out(char c, int mode) {
+    if (!c || c == ' ' || c == '\t') return 0;
+    if (mode >= 3) return char_name(c) != NULL;
+    if (mode == 2) return strchr("#@*_/\\|~^<>=+&$%()[]{}`\"-", c) != NULL;
+    if (mode == 1) return strchr("#@*_/\\|~^<>=+", c) != NULL;
+    return 0;
+}
+
+/* Returns the text to speak: single characters by name, punctuation as the mode asks. Free the result. */
+static char *prepare_text(const char *src, int kind, int mode) {
+    size_t n = strlen(src);
+    if (kind == 2 && n == 1) {
+        const char *name = char_name(src[0]);
+        if (name) return strdup(name);
+        /* A small "a" would be read as the article. */
+        char letter[2] = { (char)toupper((unsigned char)src[0]), 0 };
+        return strdup(letter);
+    }
+    if (kind == 2 && strcasecmp(src, "space") == 0) return strdup("space");
+    char *out = (char *)malloc(n * 20 + 1);
+    if (!out) return NULL;
+    size_t o = 0;
+    for (size_t i = 0; i < n; i++) {
+        /* A mark inside a word or number (3.5, don't) stays as it is, except when every mark is asked for. */
+        int inside = i > 0 && i + 1 < n && isalnum((unsigned char)src[i - 1]) && isalnum((unsigned char)src[i + 1]);
+        if (is_read_out(src[i], mode) && !(inside && mode < 3 && strchr("-.,'%$", src[i]))) {
+            o += (size_t)sprintf(out + o, " %s ", char_name(src[i]));
+        } else {
+            out[o++] = src[i];
+        }
+    }
+    out[o] = 0;
+    return out;
 }
 
 /* Parsed segment of SSML input: either spoken plain text or an index mark name. */
@@ -359,11 +429,8 @@ static int parse_ssml(const char *src, int expand_key_underscores, ssml_plan *pl
 typedef struct {
     FILE *sink;
     sd_state *sd;
-    int volume;
-    int rate;
-    double phase;
-    int16_t prev_sample;
-    int has_prev;
+    double gain;
+    sonicStream sonic; /* NULL when the voice goes out as it was made */
 } speak_ctx;
 
 static void write_le16_samples(FILE *fp, const int16_t *pcm, size_t n) {
@@ -383,71 +450,38 @@ static void write_le16_samples(FILE *fp, const int16_t *pcm, size_t n) {
     }
 }
 
+/* 0 is the voice as made, 100 is four times faster, -100 is half speed. */
+static float speed_for_rate(int rate) {
+    if (rate > 100) rate = 100;
+    if (rate < -100) rate = -100;
+    return rate >= 0 ? (float)pow(4.0, rate / 100.0) : 1.0f + (float)rate / 200.0f;
+}
+
+static void drain_sonic(speak_ctx *ctx) {
+    short out[1024];
+    int n;
+    while ((n = sonicReadShortFromStream(ctx->sonic, out, 1024)) > 0) {
+        write_le16_samples(ctx->sink, out, (size_t)n);
+    }
+}
+
 static int sd_stream_cb(const int16_t *pcm, size_t count, void *user) {
     speak_ctx *ctx = (speak_ctx *)user;
     if (ctx->sd->stop_flag || ctx->sd->pause_flag) {
         return 1; /* Abort kanti_stream within 8 ms */
     }
     if (!ctx->sink || count == 0) return 0;
-
-    /* Default settings (rate=0, volume=100): bit-exact 24 kHz pass-through */
-    if (ctx->rate == 0 && ctx->volume == 100) {
+    int16_t quiet[KANTI_HOP];
+    if (ctx->gain < 1.0 && count <= KANTI_HOP) {
+        for (size_t i = 0; i < count; i++) quiet[i] = (int16_t)(pcm[i] * ctx->gain);
+        pcm = quiet;
+    }
+    if (!ctx->sonic) {
         write_le16_samples(ctx->sink, pcm, count);
-        return 0;
+    } else {
+        sonicWriteShortToStream(ctx->sonic, pcm, (int)count);
+        drain_sonic(ctx);
     }
-
-    /* Rate/volume adjusted output with click-free hop-boundary linear interpolation */
-    double gain = (double)(ctx->volume + 100) / 200.0;
-    if (gain < 0.0) gain = 0.0;
-    if (gain > 1.0) gain = 1.0;
-
-    /* Map Speech Dispatcher rate [-100..100] to speed [0.5x..2.0x] */
-    double speed = (ctx->rate >= 0)
-        ? (1.0 + (double)ctx->rate / 100.0)
-        : (1.0 + (double)ctx->rate / 200.0);
-    if (speed < 0.5) speed = 0.5;
-    if (speed > 2.0) speed = 2.0;
-
-    int16_t out[KANTI_HOP * 2];
-    size_t out_n = 0;
-
-    /* Handle fractional phase carried across the previous hop boundary (-1 < phase < 0) */
-    while (ctx->phase < 0.0) {
-        double frac = ctx->phase + 1.0;
-        double s0 = ctx->has_prev ? (double)ctx->prev_sample : (double)pcm[0];
-        double s1 = (double)pcm[0];
-        double val = (s0 + (s1 - s0) * frac) * gain;
-        if (val > 32767.0) val = 32767.0;
-        if (val < -32768.0) val = -32768.0;
-        out[out_n++] = (int16_t)val;
-        if (out_n == sizeof(out) / sizeof(out[0])) {
-            write_le16_samples(ctx->sink, out, out_n);
-            out_n = 0;
-        }
-        ctx->phase += speed;
-    }
-
-    /* Interpolate strictly inside [0, count - 1); defer the last interval to next hop */
-    double limit = (double)(count > 1 ? count - 1 : 0);
-    while (ctx->phase < limit) {
-        size_t idx = (size_t)ctx->phase;
-        double frac = ctx->phase - (double)idx;
-        double s0 = (double)pcm[idx];
-        double s1 = (double)pcm[idx + 1];
-        double val = (s0 + (s1 - s0) * frac) * gain;
-        if (val > 32767.0) val = 32767.0;
-        if (val < -32768.0) val = -32768.0;
-        out[out_n++] = (int16_t)val;
-        if (out_n == sizeof(out) / sizeof(out[0])) {
-            write_le16_samples(ctx->sink, out, out_n);
-            out_n = 0;
-        }
-        ctx->phase += speed;
-    }
-    if (out_n > 0) write_le16_samples(ctx->sink, out, out_n);
-    ctx->phase -= (double)count;
-    ctx->prev_sample = pcm[count - 1];
-    ctx->has_prev = 1;
     return 0;
 }
 
@@ -463,23 +497,34 @@ static void *worker_main(void *arg) {
             break;
         }
         char *raw_text = sd->pending_text;
-        int is_key = sd->pending_is_key;
+        int kind = sd->pending_kind;
         sd->pending_text = NULL;
-        sd->pending_is_key = 0;
+        sd->pending_kind = 0;
         sd->has_job = 0;
-        sd->stop_flag = 0;
-        sd->pause_flag = 0;
         int vol = sd->settings.volume;
         int rate = sd->settings.rate;
+        int pitch = sd->settings.pitch;
+        int punctuation = sd->settings.punctuation;
         uint32_t seed = sd->settings.seed;
         pthread_mutex_unlock(&sd->mu);
 
         if (!raw_text) continue;
 
         ssml_plan plan;
-        int parsed = parse_ssml(raw_text, is_key, &plan);
+        int parsed = 0;
+        if (kind == 2 && !raw_text[1]) { /* one character, and it may be a plain "<" */
+            memset(&plan, 0, sizeof plan);
+            if (raw_text[0] != ' ') parsed = plan_push(&plan, 0, raw_text, 1);
+        } else {
+            parsed = parse_ssml(raw_text, kind == 1, &plan);
+        }
         free(raw_text);
-        if (parsed != 0) continue;
+        if (parsed != 0) {
+            /* Speech Dispatcher waits for the end of every message. */
+            sd_reply("701 BEGIN");
+            sd_reply("702 END");
+            continue;
+        }
 
         sd_reply("701 BEGIN");
         audio_sink sink = open_audio_sink(sd);
@@ -487,17 +532,38 @@ static void *worker_main(void *arg) {
         memset(&ctx, 0, sizeof ctx);
         ctx.sink = sink.fp;
         ctx.sd = sd;
-        ctx.volume = vol;
-        ctx.rate = rate;
+        ctx.gain = (vol + 100) / 200.0;
+        if (ctx.gain < 0.0) ctx.gain = 0.0;
+        if (ctx.gain > 1.0) ctx.gain = 1.0;
+        if (rate != 0 || pitch != 0) {
+            ctx.sonic = sonicCreateStream(KANTI_SAMPLE_RATE, 1);
+            if (ctx.sonic) {
+                sonicSetSpeed(ctx.sonic, speed_for_rate(rate));
+                sonicSetPitch(ctx.sonic, (float)pow(2.0, pitch / 200.0)); /* half an octave each way */
+            }
+        }
 
         for (size_t i = 0; i < plan.len; i++) {
             if (sd->stop_flag || sd->pause_flag) break;
             if (plan.items[i].is_mark) {
+                if (ctx.sonic && sink.fp) {
+                    sonicFlushStream(ctx.sonic);
+                    drain_sonic(&ctx);
+                }
                 if (sink.fp) fflush(sink.fp);
                 sd_reply_mark(plan.items[i].text);
             } else {
-                (void)kanti_stream(plan.items[i].text, seed, sd_stream_cb, &ctx);
+                char *text = prepare_text(plan.items[i].text, kind, punctuation);
+                if (text) (void)kanti_stream(text, seed, sd_stream_cb, &ctx);
+                free(text);
             }
+        }
+        if (ctx.sonic) {
+            if (sink.fp && !sd->stop_flag && !sd->pause_flag) {
+                sonicFlushStream(ctx.sonic);
+                drain_sonic(&ctx);
+            }
+            sonicDestroyStream(ctx.sonic);
         }
 
         int aborted = (sd->stop_flag || sd->pause_flag) ? 1 : 0;
@@ -598,6 +664,8 @@ static void read_kv_block(FILE *in, sd_state *sd) {
             sd->settings.pitch = atoi(v);
         } else if (strcmp(k, "volume") == 0) {
             sd->settings.volume = atoi(v);
+        } else if (strcmp(k, "punctuation_mode") == 0) {
+            sd->settings.punctuation = !strcmp(v, "all") ? 3 : !strcmp(v, "most") ? 2 : !strcmp(v, "some") ? 1 : 0;
         } else if (strcmp(k, "audio_output_method") == 0) {
             snprintf(sd->settings.audio_method, sizeof sd->settings.audio_method, "%s", v);
             sd->backend_resolved = 0;
@@ -608,12 +676,15 @@ static void read_kv_block(FILE *in, sd_state *sd) {
     }
 }
 
-static void enqueue_speech(sd_state *sd, char *text, int is_key) {
+static void enqueue_speech(sd_state *sd, char *text, int kind) {
     pthread_mutex_lock(&sd->mu);
     free(sd->pending_text);
     sd->pending_text = text;
-    sd->pending_is_key = is_key;
+    sd->pending_kind = kind;
     sd->has_job = 1;
+    /* Cleared here and not by the worker, so a STOP that comes at once is never lost. */
+    sd->stop_flag = 0;
+    sd->pause_flag = 0;
     pthread_cond_signal(&sd->cv);
     pthread_mutex_unlock(&sd->mu);
 }
@@ -656,11 +727,11 @@ int main(int argc, char **argv) {
             sd_reply("299-Kanti Tiny initialized");
             sd_reply("200 OK INIT");
         } else if (strcmp(cmd, "SPEAK") == 0 || strcmp(cmd, "CHAR") == 0 || strcmp(cmd, "KEY") == 0) {
-            int is_key = (strcmp(cmd, "KEY") == 0);
+            int kind = cmd[0] == 'K' ? 1 : cmd[0] == 'C' ? 2 : 0;
             sd_reply("200 OK RECEIVING DATA");
             char *text = read_data_block(stdin);
             if (text && text[0]) {
-                enqueue_speech(&g_sd, text, is_key);
+                enqueue_speech(&g_sd, text, kind);
             } else {
                 free(text);
                 sd_reply("701 BEGIN");

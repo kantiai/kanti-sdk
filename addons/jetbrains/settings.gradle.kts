@@ -1,1 +1,1 @@
-rootProject.name = "kanti-tts-jetbrains"
+rootProject.name = "kanti-tts"

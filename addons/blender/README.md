@@ -1,35 +1,48 @@
-# Kanti Tiny for Blender
+# Kanti Tiny Voice for Blender
 
-This Blender extension turns Text Strips in the Video Sequence Editor into 24 kHz voice strips. It can also bake lip movement keyframes from the loudness of the speech.
+Write a line on your timeline and hear it. A small English voice for Blender that speaks offline, 254 KB.
 
-## Install
+**[Hear it](https://kantiai.com/?utm_source=blender&utm_medium=listing)**: type a sentence and listen in your browser.
 
-Build the extension:
+Good for animatics, timing a script before the actor comes, narrated tutorials and talking characters. The voice runs on your computer. There is no account, no API key and no network request when it speaks.
 
-```sh
-git clone https://github.com/kantiai/kanti-sdk
-cd kanti-sdk/addons
-make -C core/native lib
-./blender/build.sh
-```
+![The Kanti Tiny panel in Blender's video sequencer, with three text strips and their voices](preview.png)
 
-In Blender, open **Edit > Preferences > Get Extensions > Install from Disk** and select `blender/dist/kanti_tts-1.0.1.zip`. The commands build the voice library for your own computer. To make one package for macOS, Linux and Windows, install Zig 0.14.1 and run `./core/native/build-cross.sh` before the build script.
+## Quick start
 
-## Example
+1. Download `kanti_tiny-1.0.1.zip` from the [latest release](https://github.com/kantiai/kanti-tts-blender/releases/latest) and drag it into Blender.
+2. In the video sequencer, press N and open the **Kanti Tiny** tab.
+3. Add some text strips and press **Voice the Text Strips**.
+
+## What it does
+
+- **Voice the Text Strips** speaks the selected text strips, or all of them, each at its own place. **Fit Text to Voice** ends every caption when its line ends.
+- **Add Voice at the Playhead** speaks one line at the current frame. It is in the Add menu too.
+- **Lip-Sync Active Object** keys a mouth shape key from the loudness of the voice. Without shape keys it keys a custom property named `mouth_open`, which you can use in a driver.
+
+The WAV files go into `kanti_audio` beside your project. A project that is not saved yet keeps them inside the `.blend` file.
+
+From Python:
 
 ```python
-import bpy
-bpy.ops.sequencer.effect_strip_add(type="TEXT", frame_start=1, frame_end=60, channel=1)
-bpy.context.scene.sequence_editor.strips[0].text = "Action! Camera rolling."
-bpy.ops.kanti.text_strips_to_voice()
+import bpy, kanti_tts
+bpy.context.scene.kanti_tiny.line = "Action! Camera rolling."
+bpy.ops.kanti.speak_line()
+kanti_tts.write_wav("line.wav", "Or make a file yourself.")
 ```
+
+## What it needs
+
+Blender 4.2 LTS or newer on macOS (Apple silicon and Intel), Windows x64 or Linux x64. English only.
+
+## Tested
+
+[Every change runs in the real Blender](.github/workflows/test.yml) 4.2, 4.5 and 5.3 on Linux, and 5.3 on macOS and Windows. On Linux the network is switched off for the test.
 
 ## Build from source
 
-```sh
-./core/native/build-cross.sh && ./blender/build.sh && blender --background --python blender/test/proof_blender.py
-```
+`sh build.sh` gets the voice from [PyPI](https://pypi.org/project/kanti-tts/), checks its SHA-256 and builds the extension with Blender's own tool.
 
 ## Licence
 
-Apache-2.0 (Blender extension manifest also declares GPL-3.0-or-later compatibility). Includes `NOTICE` and `CMUDICT-LICENSE`.
+The add-on is GPL-3.0-or-later, as Blender asks. The voice is an unmodified Python wheel, [`kanti-tts`](https://pypi.org/project/kanti-tts/), under Apache-2.0.

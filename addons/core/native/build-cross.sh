@@ -43,7 +43,7 @@ build_target "darwin-arm64"  "aarch64-macos"        "libkanti.dylib" "kanti-tts"
 build_target "darwin-x86_64" "x86_64-macos"         "libkanti.dylib" "kanti-tts"     "-fPIC -dynamiclib -Wl,-install_name,@rpath/libkanti.dylib" "-lpthread"
 build_target "linux-x86_64"  "x86_64-linux-gnu.2.28"  "libkanti.so"  "kanti-tts"     "-fPIC -shared"     "-lpthread -lm"
 build_target "linux-aarch64" "aarch64-linux-gnu.2.28" "libkanti.so"  "kanti-tts"     "-fPIC -shared"     "-lpthread -lm"
-build_target "windows-x86_64" "x86_64-windows-gnu"  "kanti.dll"      "kanti-tts.exe" "-shared -DKANTI_BUILD_DLL" ""
+build_target "windows-x86_64" "x86_64-windows-gnu"  "kanti.dll"      "kanti-tts.exe" "-shared -DKANTI_BUILD_DLL" "-lshell32"
 
 # Verify host-architecture binary produces 50/50 exact output
 "$OUT_ROOT/darwin-arm64/kanti-tts" --lines "$REPO_ROOT/test/sentences.txt" > "$OUT_ROOT/got.txt"

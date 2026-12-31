@@ -1,24 +1,30 @@
 <idea-plugin>
     <id>com.kantiai.kanti-tts</id>
-    <name>Kanti Tiny TTS</name>
+    <name>Kanti Tiny: Offline Text to Speech</name>
     <version>1.0.1</version>
-    <vendor email="desk@kantiai.com" url="https://kantiai.com">Kanti AI</vendor>
+    <vendor email="desk@kantiai.com" url="https://kantiai.com/?utm_source=jetbrains&amp;utm_medium=listing">Kanti AI</vendor>
     <idea-version since-build="232"/>
 
     <description><![CDATA[
-    <p>English text to speech in 254 KB, engine included. Runs offline on CPU with no API key.</p>
+    <p>Hear your build, your errors and your text. A small English voice that speaks offline, 254 KB.</p>
+    <p><a href="https://kantiai.com/?utm_source=jetbrains&utm_medium=listing">Hear it in your browser first</a>: type a sentence and listen.</p>
     <ul>
-      <li>Read the selected text or current line aloud from any editor.</li>
-      <li>Read the error or warning highlight at the caret line.</li>
-      <li>Announce when a long build, run, or test configuration finishes, including pass or fail status.</li>
+      <li>Start a long run and look away. Kanti says when it is done, and if it passed or failed.</li>
+      <li>Select text or code comments and hear them. Good for proofreading and tired eyes.</li>
+      <li>Put the caret on a red line and hear the error.</li>
     </ul>
+    <p>The voice is inside the plugin and speaks on your computer. No account, no API key, and no network request when it speaks. English only. Free and open source, Apache 2.0.</p>
     ]]></description>
+    <change-notes><![CDATA[First release on JetBrains Marketplace.]]></change-notes>
 
     <depends>com.intellij.modules.platform</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <applicationService serviceImplementation="com.kantiai.jetbrains.KantiSettings"/>
         <applicationService serviceImplementation="com.kantiai.jetbrains.KantiService"/>
+        <notificationGroup id="Kanti Tiny" displayType="BALLOON"/>
+        <applicationConfigurable parentId="tools" id="com.kantiai.kanti-tts" displayName="Kanti Tiny"
+                                 instance="com.kantiai.jetbrains.KantiSettingsPage"/>
     </extensions>
 
     <projectListeners>
@@ -34,19 +40,19 @@
                     class="com.kantiai.jetbrains.ReadSelectionAction"
                     text="Read Selection Aloud"
                     description="Speak selected text or current line offline with Kanti Tiny">
-                <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt K"/>
+                <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt shift K"/>
             </action>
             <action id="KantiTiny.ReadErrorLine"
                     class="com.kantiai.jetbrains.ReadErrorLineAction"
                     text="Read Error Line"
                     description="Speak the error or warning message at the current line">
-                <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt E"/>
+                <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt shift E"/>
             </action>
             <action id="KantiTiny.StopSpeaking"
                     class="com.kantiai.jetbrains.StopSpeakingAction"
                     text="Stop Speaking"
                     description="Stop Kanti Tiny playback immediately">
-                <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt X"/>
+                <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt shift X"/>
             </action>
         </group>
     </actions>

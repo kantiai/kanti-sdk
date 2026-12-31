@@ -105,6 +105,40 @@ def main():
         read_until(proc, "702 END")
         assert os.path.getsize(pcm_file) > 0, "SSML mark utterance produced no audio"
 
+        def heard(settings, command, data):
+            """Seconds of sound for one message."""
+            if os.path.exists(pcm_file):
+                os.unlink(pcm_file)
+            send(proc, "SET\n" + settings + ".\n")
+            read_until(proc, "203 OK SETTINGS RECEIVED")
+            send(proc, f"{command}\n{data}\n.\n")
+            read_until(proc, "200 OK RECEIVING DATA")
+            read_until(proc, "701 BEGIN")
+            read_until(proc, "702 END")
+            return os.path.getsize(pcm_file) / 48000 if os.path.exists(pcm_file) else 0.0
+
+        # Faster and slower speech: the length follows the rate, up to four times.
+        line = "Your build finished without any errors, and all of the tests passed."
+        normal = heard("rate=0\npitch=0\nvolume=100\n", "SPEAK", line)
+        for rate, factor in ((50, 2.0), (100, 4.0), (-100, 0.5)):
+            got = normal / heard(f"rate={rate}\n", "SPEAK", line)
+            assert abs(got / factor - 1) < 0.08, f"rate {rate}: {got:.2f} times"
+        assert abs(heard("rate=0\npitch=50\n", "SPEAK", line) / normal - 1) < 0.05
+        # Every printable character makes a sound when you read by character.
+        for c in range(33, 127):
+            data = ".." if chr(c) == "." else chr(c)
+            assert heard("pitch=0\nrate=0\n", "CHAR", data) > 0.2, f"character {chr(c)!r} is silent"
+        assert heard("", "CHAR", "space") > 0.2
+        plain, full = (heard(f"punctuation_mode={m}\n", "SPEAK", "if (a[1] == b) { x = y; }") for m in ("none", "all"))
+        assert full > plain * 1.5, "punctuation_mode=all reads nothing more"
+        heard("punctuation_mode=none\n", "SPEAK", "ok")
+
+        # A STOP right behind the SPEAK is not lost.
+        for _ in range(50):
+            send(proc, f"SPEAK\n{line} {line} {line}\n.\nSTOP\n")
+            assert read_until(proc, "70")[-1].startswith("701")
+            assert read_until(proc, "70")[-1].startswith("703"), "STOP was lost"
+
         # 6) KEY command underscore expansion + non-default rate/volume scaling
         if os.path.exists(pcm_file):
             os.unlink(pcm_file)

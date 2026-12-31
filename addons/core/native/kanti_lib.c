@@ -27,6 +27,40 @@
   static void kanti_unlock(void) { pthread_mutex_unlock(&g_lock); }
 #endif
 
+/* Paths are UTF-8 on every system. Windows needs them as wide text, or a folder named "Jürgen" fails. */
+#if defined(_WIN32)
+  static wchar_t *wide(const char *s) {
+      int n = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, s, -1, NULL, 0);
+      UINT cp = CP_UTF8;
+      if (n <= 0) { cp = CP_ACP; n = MultiByteToWideChar(cp, 0, s, -1, NULL, 0); } /* old ANSI callers */
+      wchar_t *w = n > 0 ? (wchar_t *)malloc((size_t)n * sizeof *w) : NULL;
+      if (w) MultiByteToWideChar(cp, 0, s, -1, w, n);
+      return w;
+  }
+  static FILE *open_write(const char *path) {
+      wchar_t *w = wide(path);
+      FILE *f = w ? _wfopen(w, L"wb") : NULL;
+      free(w);
+      return f;
+  }
+  static void delete_file(const char *path) {
+      wchar_t *w = wide(path);
+      if (w) DeleteFileW(w);
+      free(w);
+  }
+  static int swap_in(const char *from, const char *to) {
+      wchar_t *a = wide(from), *b = wide(to);
+      int ok = a && b && MoveFileExW(a, b, MOVEFILE_REPLACE_EXISTING);
+      free(a);
+      free(b);
+      return ok;
+  }
+#else
+  static FILE *open_write(const char *path) { return fopen(path, "wb"); }
+  static void delete_file(const char *path) { remove(path); }
+  static int swap_in(const char *from, const char *to) { return rename(from, to) == 0; }
+#endif
+
 static int g_ready = 0;
 
 static void ensure_init_locked(void) {
@@ -231,31 +265,18 @@ KANTI_API int kanti_say_wav_file(const char *text, uint32_t seed, const char *pa
         free(wav);
         return KANTI_ERR_IO;
     }
-    FILE *f = fopen(part, "wb");
+    FILE *f = open_write(part);
     if (!f) {
         free(wav);
         return KANTI_ERR_IO;
     }
     size_t wrote = fwrite(wav, 1, (size_t)wav_len, f);
     int failed = ferror(f) || wrote != (size_t)wav_len;
-    if (fclose(f) || failed) {
-        remove(part);
+    if (fclose(f) || failed || !swap_in(part, path)) {
+        delete_file(part);
         free(wav);
         return KANTI_ERR_IO;
     }
-#if defined(_WIN32)
-    if (!MoveFileExA(part, path, MOVEFILE_REPLACE_EXISTING)) {
-        remove(part);
-        free(wav);
-        return KANTI_ERR_IO;
-    }
-#else
-    if (rename(part, path) != 0) {
-        remove(part);
-        free(wav);
-        return KANTI_ERR_IO;
-    }
-#endif
     free(wav);
     return (wav_len - 44) / 2;
 }

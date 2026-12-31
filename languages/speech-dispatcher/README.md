@@ -1,49 +1,52 @@
-# Speech Dispatcher Module for Kanti Tiny (`sd_kanti`)
+# Kanti Tiny for Linux screen readers
 
-`sd_kanti` is a Speech Dispatcher output module for Linux screen readers such as Orca, Speakup and Emacspeak. It is written in C99 and contains the engine and the voice. Synthesis runs on a worker thread that checks for `STOP` and `PAUSE` every 8 ms (192 samples), so speech stops as soon as you move on.
+A small English voice for Orca that speaks offline, 254 KB. It answers at once and stops at once.
 
-## Install on Linux
+**[Hear it](https://kantiai.com/?utm_source=linux&utm_medium=listing)**: type a sentence and listen in your browser.
+
+It is an output module for Speech Dispatcher, so it works in Orca, `spd-say` and every other program that speaks through it. The voice runs on your computer. There is no account and no network request when it speaks.
+
+## Quick start
+
+1. Download the package for your system from the [latest release](https://github.com/kantiai/kanti-tts-speechd/releases/latest) and install it:
+
+   ```sh
+   sudo apt install ./speech-dispatcher-kanti_1.0.1_amd64.deb      # Debian, Ubuntu, Mint
+   sudo dnf install ./speech-dispatcher-kanti-1.0.1-1.*.rpm        # Fedora
+   ```
+
+2. Hear it: `spd-say -o kanti "Your coffee is ready."`
+3. In Orca, open **Preferences > Voice** and choose **kanti** as the speech synthesizer.
+
+To use it in every program, add the line `DefaultModule kanti` to `/etc/speech-dispatcher/speechd.conf` and log in again.
+
+## What it does
+
+- Stops within 8 milliseconds of a key press, because it speaks in small pieces.
+- Speaks from half speed to four times normal speed and keeps its natural pitch.
+- Names every character and punctuation mark when you read letter by letter.
+- Tells Orca where it is in the text, so Say All continues at the right place.
+- Plays through PipeWire, PulseAudio or ALSA. Change it in `/etc/speech-dispatcher/modules/kanti.conf`.
+
+English only, one voice.
+
+## Build from source
 
 ```sh
-git clone https://github.com/kantiai/kanti-sdk
-cd kanti-sdk
-make -C languages/speech-dispatcher
-sudo make -C languages/speech-dispatcher install
+git clone https://github.com/kantiai/kanti-tts-speechd
+cd kanti-tts-speechd
+make test
+sudo make install
 ```
 
-Add the module to `/etc/speech-dispatcher/speechd.conf` (or `~/.config/speech-dispatcher/speechd.conf`):
+You need a C compiler, `make` and Python 3 for the test. An Arch `PKGBUILD` and a Fedora spec are in [packaging](packaging).
 
-```text
-AddModule "kanti" "sd_kanti" "kanti.conf"
-DefaultModule kanti
-DefaultLanguage en
-```
+## Tested
 
-Then restart Speech Dispatcher and test with `spd-say`:
+[Every change runs with the real Orca and Speech Dispatcher](.github/workflows/test.yml) on Ubuntu 22.04 and 24.04 (x64 and arm64): Orca reads a window, and a recording proves that the speech reaches the sound card. The packages for Arch and Fedora are built and installed too.
 
-```sh
-spd-say -o kanti "Your coffee is ready."
-```
-
-## Example (direct SSIP module protocol)
-
-```sh
-printf 'INIT\nSPEAK\nYour coffee is ready.\n.\nQUIT\n' | ./languages/speech-dispatcher/sd_kanti
-```
-
-## Build from source and test
-
-```sh
-make -C languages/speech-dispatcher test
-```
-
-## Features
-
-- Full Speech Dispatcher output module protocol (`INIT`, `SPEAK`, `CHAR`, `KEY`, `SOUND_ICON`, `SET`, `AUDIO`, `LOGLEVEL`, `LIST VOICES`, `STOP`, `PAUSE`, `QUIT`).
-- Direct audio playback via PipeWire (`pw-cat`), PulseAudio (`paplay`), or ALSA (`aplay`) with immediate `SIGTERM` buffer cancellation on `STOP` and `PAUSE`.
-- SSML tag stripping, XML entity unescaping, and `<mark name="..."/>` index mark reporting (`700 INDEX MARK`) for say-all cursor tracking.
-- Config file loading (`kanti.conf` passed as `argv[1]`) and rate (`-100..100`) / volume (`-100..100`) control, with bit-exact 24 kHz mono PCM pass-through at default settings (`rate=0`, `volume=100`).
+Do you use it every day? Tell us what is missing: [open an issue](https://github.com/kantiai/kanti-tts-speechd/issues) or write to desk@kantiai.com.
 
 ## Licence
 
-Apache-2.0. Keep `LICENSE`, `NOTICE`, and `CMUDICT-LICENSE` with every distribution.
+Code and voice are Apache-2.0. The speed control is the [Sonic library](https://github.com/waywardgeek/sonic) by Bill Cox, Apache-2.0. Keep `LICENSE`, `NOTICE` and `CMUDICT-LICENSE` with copies.

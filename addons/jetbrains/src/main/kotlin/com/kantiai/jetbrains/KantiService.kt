@@ -1,5 +1,7 @@
 package com.kantiai.jetbrains
 
+import com.intellij.notification.NotificationGroupManager
+import com.intellij.notification.NotificationType
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.PersistentStateComponent
@@ -31,7 +33,11 @@ class KantiSettings : PersistentStateComponent<KantiSettings.State> {
 
 class KantiService : Disposable {
     val sampleRate: Int = KantiNative.SAMPLE_RATE
-    private val player = KantiAudioPlayer()
+    private val player = KantiAudioPlayer { e ->
+        NotificationGroupManager.getInstance().getNotificationGroup("Kanti Tiny")
+            .createNotification("Kanti Tiny could not speak", e.message ?: e.toString(), NotificationType.WARNING)
+            .notify(null)
+    }
 
     fun say(text: String, seed: Int = KantiSettings.getInstance().state.seed): ShortArray =
         KantiNative.say(text, seed)
@@ -42,10 +48,16 @@ class KantiService : Disposable {
     fun stream(text: String, seed: Int = KantiSettings.getInstance().state.seed, onSamples: KantiSampleSink): Int =
         KantiNative.stream(text, seed, onSamples)
 
+    /** The line that was spoken last. */
+    @Volatile
+    var lastText: String = ""
+        private set
+
     fun speak(text: String) {
         val st = KantiSettings.getInstance().state
         val trimmed = text.trim().take(st.maxCharacters)
         if (trimmed.isEmpty()) throw KantiEmptyTextException()
+        lastText = trimmed
         player.speakAsync(trimmed, st.seed)
     }
 

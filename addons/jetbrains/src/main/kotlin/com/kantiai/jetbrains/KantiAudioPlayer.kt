@@ -8,7 +8,7 @@ import javax.sound.sampled.AudioSystem
 import javax.sound.sampled.DataLine
 import javax.sound.sampled.SourceDataLine
 
-class KantiAudioPlayer {
+class KantiAudioPlayer(private val onError: (Throwable) -> Unit = {}) {
     private val executor = Executors.newSingleThreadExecutor { r ->
         Thread(r, "kanti-tiny-audio").apply { isDaemon = true }
     }
@@ -21,7 +21,12 @@ class KantiAudioPlayer {
         stopActiveLine()
         executor.submit {
             if (epoch.get() != myEpoch) return@submit
-            playStreaming(text, seed, myEpoch)
+            try {
+                playStreaming(text, seed, myEpoch)
+            } catch (e: Throwable) {
+                // Pressing Stop closes the line under the writer. That is not a fault.
+                if (epoch.get() == myEpoch) onError(e)
+            }
         }
     }
 

@@ -8,8 +8,8 @@ OUT_DIR="${1:-$SCRIPT_DIR/dist}"
 ZIG="${ZIG:-zig}"
 
 mkdir -p "$OUT_DIR"
-SRCS="$SCRIPT_DIR/sd_kanti.c $REPO_ROOT/c/src/kanti_lib.c $REPO_ROOT/engine/kt.c $REPO_ROOT/engine/g2p.c"
-FLAGS="-O3 -std=c99 -ffp-contract=off -static -s -I$REPO_ROOT/c/include -I$REPO_ROOT/engine -DKT_WEIGHTS=\"kt_weights.h\""
+SRCS="$SCRIPT_DIR/sd_kanti.c $SCRIPT_DIR/sonic/sonic.c $REPO_ROOT/c/src/kanti_lib.c $REPO_ROOT/engine/kt.c $REPO_ROOT/engine/g2p.c"
+FLAGS="-O3 -std=c99 -ffp-contract=off -static -s -I$REPO_ROOT/c/include -I$REPO_ROOT/engine -I$SCRIPT_DIR/sonic -DKT_WEIGHTS=\"kt_weights.h\""
 
 "$ZIG" cc -target x86_64-linux-musl $FLAGS $SRCS -lm -lpthread -o "$OUT_DIR/sd_kanti-linux-amd64"
 "$ZIG" cc -target aarch64-linux-musl $FLAGS $SRCS -lm -lpthread -o "$OUT_DIR/sd_kanti-linux-arm64"

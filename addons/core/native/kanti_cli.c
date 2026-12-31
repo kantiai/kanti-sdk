@@ -5,6 +5,25 @@
 #if defined(_WIN32)
   #include <fcntl.h>
   #include <io.h>
+  #include <windows.h>
+  #include <shellapi.h>
+/* The words of the command line as UTF-8, whatever the code page of the console is. */
+static char **utf8_args(int *argc, char **argv) {
+    int n = 0;
+    wchar_t **w = CommandLineToArgvW(GetCommandLineW(), &n);
+    char **out = w ? (char **)calloc((size_t)n + 1, sizeof *out) : NULL;
+    if (!out) return argv;
+    for (int i = 0; i < n; i++) {
+        int len = WideCharToMultiByte(CP_UTF8, 0, w[i], -1, NULL, 0, NULL, NULL);
+        out[i] = (char *)malloc((size_t)(len > 0 ? len : 1));
+        if (!out[i]) return argv;
+        if (len > 0) WideCharToMultiByte(CP_UTF8, 0, w[i], -1, out[i], len, NULL, NULL);
+        else out[i][0] = 0;
+    }
+    LocalFree(w);
+    *argc = n;
+    return out;
+}
 #endif
 
 static int checksum_cb(const int16_t *pcm, int n, void *user) {
@@ -57,6 +76,9 @@ static char *read_stdin_all(void) {
 }
 
 int main(int argc, char **argv) {
+#if defined(_WIN32)
+    argv = utf8_args(&argc, argv);
+#endif
     uint32_t seed = KANTI_DEFAULT_SEED;
     const char *out_path = NULL;
     const char *lines_path = NULL;

@@ -1,0 +1,38 @@
+name: Test in the real IDE
+on: [push, workflow_dispatch]
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "9.2.1" }
+      - name: Build the voice for five systems
+        run: |
+          pip install -q --break-system-packages ziglang==0.14.1
+          printf '#!/bin/sh\nexec python3 -m ziglang "$@"\n' > /tmp/zig && chmod +x /tmp/zig
+          ZIG=/tmp/zig sh native/build.sh
+      - name: A sound card that we can record
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq pulseaudio pulseaudio-utils libasound2-plugins >/dev/null
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=out rate=24000 channels=1 format=s16le
+          pactl set-default-sink out
+          printf 'pcm.!default pulse\nctl.!default pulse\n' > ~/.asoundrc
+      - name: Tests inside IntelliJ IDEA
+        run: |
+          parec -d out.monitor --raw --format=s16le --rate=24000 --channels=1 > /tmp/heard.raw & P=$!
+          KANTI_JNI_PATH=$PWD/build/native/linux-x86_64/libkanti_jni.so gradle test --console=plain
+          kill $P
+          python3 test/heard.py /tmp/heard.raw
+      - name: Build the plugin and run the JetBrains Plugin Verifier
+        run: gradle buildPlugin verifyPlugin --console=plain
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: plugin
+          path: |
+            build/distributions/*.zip
+            build/reports
