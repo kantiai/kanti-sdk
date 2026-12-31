@@ -1,0 +1,70 @@
+name: Games
+# Real engines on Windows, Linux and macOS, with silent sound: 50 sentences each, a line to its end, stop, blank text.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['stores/**']
+    paths: [.github/workflows/games.yml, 'games/**']
+permissions: {contents: read}
+defaults: {run: {shell: bash}}
+env: {ALSOFT_DRIVERS: 'null', MSYS2_ARG_CONV_EXCL: '-p:'}
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix: {os: [windows-latest, ubuntu-latest, macos-latest]}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: 8.0.x}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '25'}
+      - name: pygame
+        run: |
+          pip install kanti-tts pygame-ce
+          cd games/pygame && KANTI_TEST=../test PYTHONPATH=. python test/game.py
+      - name: MonoGame
+        if: always()
+        run: sh games/monogame/test/run.sh
+      - name: LOVE
+        if: always()
+        run: |
+          get() { curl -sfL -o "$RUNNER_TEMP/$2" "https://github.com/love2d/love/releases/download/11.5/$1"; }
+          case "$RUNNER_OS" in
+            Windows) get love-11.5-win64.zip love.zip; unzip -q "$RUNNER_TEMP/love.zip" -d "$RUNNER_TEMP"; love="$RUNNER_TEMP/love-11.5-win64/lovec.exe" ;;
+            macOS) get love-11.5-macos.zip love.zip; unzip -q "$RUNNER_TEMP/love.zip" -d "$RUNNER_TEMP"; love="$RUNNER_TEMP/love.app/Contents/MacOS/love" ;;
+            Linux) get love-11.5-x86_64.AppImage love; chmod +x "$RUNNER_TEMP/love"; love="$RUNNER_TEMP/love"; export APPIMAGE_EXTRACT_AND_RUN=1 ;;
+          esac
+          LOVE="$love" sh games/love/test/run.sh
+      - name: Minecraft
+        if: always()
+        run: cd games && python fabric/test/client.py "$RUNNER_TEMP/minecraft" 26.4.1 "$JAVA_HOME"
+      - name: Bevy
+        if: always()
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then sudo apt-get update -q && sudo apt-get install -yq libasound2-dev libudev-dev; fi
+          rustup update stable && rustup default stable
+          sh games/bevy/test/run.sh
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: raylib
+        run: |
+          curl -sfL https://github.com/raysan5/raylib/releases/download/6.2/raylib-6.2_linux_amd64.tar.gz | tar xz -C "$RUNNER_TEMP"
+          RAYLIB="$RUNNER_TEMP/raylib-6.2_linux_amd64" sh games/raylib/test/run.sh
+      - name: Ren'Py
+        if: always()
+        run: |
+          curl -sfL https://www.renpy.org/dl/8.6.2/renpy-8.6.2-sdk.tar.bz2 | tar xj -C "$RUNNER_TEMP"
+          RENPY_SDK="$RUNNER_TEMP/renpy-8.6.2-sdk" sh games/renpy/test/run.sh
+      - name: Godot
+        if: always()
+        run: |
+          curl -sfL -o godot.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          unzip -q godot.zip -d "$RUNNER_TEMP" && cd games && python3 package.py
+          GODOT="$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64" bash godot/test/package.sh
