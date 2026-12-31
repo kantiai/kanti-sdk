@@ -9,12 +9,18 @@
     <Version>1.0.1</Version>
     <Authors>Kanti AI</Authors>
     <Company>Kanti AI</Company>
-    <Description>Kanti Tiny English text to speech in 254 KB, engine included (24 kHz mono PCM/WAV).</Description>
+    <Description>A small English voice that speaks offline: text to speech (TTS) in 254 KB, engine and voice included. No API key and no server. Windows, macOS and Linux on x64 and Arm.</Description>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
-    <PackageProjectUrl>https://kantiai.com</PackageProjectUrl>
+    <PackageTags>tts;text-to-speech;speech;voice;speech-synthesis;offline;audio;accessibility;wav</PackageTags>
+    <PackageProjectUrl>https://kantiai.com/?utm_source=nuget&amp;utm_medium=listing</PackageProjectUrl>
     <RepositoryUrl>https://github.com/kantiai/kanti-sdk</RepositoryUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
+
+  <!-- languages/dotnet/natives comes from the Native libraries workflow, one folder for each system. -->
+  <ItemGroup>
+    <None Include="..\natives\**\*.*" Pack="true" PackagePath="runtimes\%(RecursiveDir)native\" Visible="false" />
+  </ItemGroup>
 
   <ItemGroup>
     <None Include="..\README.md" Pack="true" PackagePath="\" />
