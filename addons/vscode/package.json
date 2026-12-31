@@ -30,6 +30,8 @@
     "Testing",
     "Programming Languages"
   ],
+  "extensionKind": ["ui", "workspace"],
+  "files": ["assets", "src", "wasm", "LICENSE", "NOTICE", "CMUDICT-LICENSE", "README.md", "CHANGELOG.md"],
   "engines": {
     "vscode": "^1.85.0"
   },

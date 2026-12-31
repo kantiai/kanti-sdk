@@ -92,12 +92,15 @@ async function main() {
       "extension/package.json",
       "extension/wasm/kanti.wasm",
       "extension/assets/icon.png",
-      "extension/LICENSE",
+      "extension/LICENSE.txt",
       "extension/NOTICE",
       "extension/CMUDICT-LICENSE",
     ]) {
       assert.ok(entries.includes(req), `Missing ${req} inside VSIX`);
     }
+    // The Marketplace refuses an archive with an empty file type.
+    const types = execFileSync("unzip", ["-p", vsixPath, "\\[Content_Types\\].xml"], { encoding: "utf8" });
+    assert.ok(types.includes('Extension=".wasm"') && !types.includes('Extension=""'), "Bad content types");
 
     console.log(
       `PASS vscode: 50 of 50 sentences match, sample for sample (${fs.statSync(vsixPath).size} bytes VSIX)`
