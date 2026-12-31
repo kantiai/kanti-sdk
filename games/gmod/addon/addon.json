@@ -1,0 +1,6 @@
+{
+  "title": "Kanti: talking NPCs",
+  "type": "npc",
+  "tags": ["roleplay", "build"],
+  "ignore": ["LICENSE", "NOTICE", "CMUDICT-LICENSE"]
+}
