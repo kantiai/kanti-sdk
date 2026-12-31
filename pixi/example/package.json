@@ -6,10 +6,10 @@
     "build": "vite build"
   },
   "dependencies": {
-    "kanti-tts": "^1.0.0",
-    "pixi.js": "8.13.2"
+    "kanti-tts-pixi": "^1.0.0",
+    "pixi.js": "^8.24.0"
   },
   "devDependencies": {
-    "vite": "^8.0.10"
+    "vite": "^8.4.0"
   }
 }

@@ -1,6 +1,13 @@
 {
   "private": true,
   "type": "module",
-  "scripts": {"dev":"astro dev","build":"astro build"},
-  "dependencies": {"astro":"^6.0.5","kanti-tts":"^1.0.0"}
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build"
+  },
+  "dependencies": {
+    "astro": "^7.5.0",
+    "kanti-tts-astro": "^1.0.0"
+  },
+  "devDependencies": {}
 }

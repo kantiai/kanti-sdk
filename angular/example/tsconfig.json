@@ -1,1 +1,15 @@
-{"compilerOptions":{"experimentalDecorators":true,"target":"ES2022","module":"ESNext","moduleResolution":"bundler","strict":true,"types":[]}}
+{
+  "compilerOptions": {
+    "strict": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "preserve",
+    "types": []
+  },
+  "include": [
+    "src/**/*.ts"
+  ]
+}

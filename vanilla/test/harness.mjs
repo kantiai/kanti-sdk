@@ -53,7 +53,7 @@ export async function listen(target, {html, remove = true, texts = true, lines50
         heard.at ||= performance.now()
         heard.pieces++
         start.apply(this, args)
-        if (window.quick) this.stop(0)
+        if (window.quick) this.stop(this.context.currentTime + 0.03)
       }
       // A tap on the speakers: what arrives there is what a person hears.
       AudioNode.prototype.connect = function (to, ...rest) {

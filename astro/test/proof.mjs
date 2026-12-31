@@ -1,6 +1,4 @@
-import {build} from "astro"
-import {exercise, serve} from "../../test/web.mjs"
+// First: npm install && npm run build in ../example
 import {fileURLToPath} from "node:url"
-const root = new URL("../example/", import.meta.url)
-await build({root:fileURLToPath(root)})
-await exercise(serve(fileURLToPath(new URL("dist/",root))), {ssr:true})
+import {listen} from "../../vanilla/test/harness.mjs"
+await listen(fileURLToPath(new URL("../example/dist", import.meta.url)), {html: /<kanti-listen[^>]*>\s*<button/, texts: false, remove: false})
