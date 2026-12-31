@@ -1,0 +1,58 @@
+{
+  "name": "kanti-tts-pixi",
+  "version": "1.0.0",
+  "description": "Your PixiJS characters talk, and their mouths move. A small English voice that runs in the browser. No server, no API key.",
+  "keywords": [
+    "pixi",
+    "pixijs",
+    "pixi.js",
+    "2d",
+    "webgl",
+    "html5-game",
+    "game",
+    "dialogue",
+    "npc",
+    "lip-sync",
+    "tts",
+    "text-to-speech",
+    "speech",
+    "speech-synthesis",
+    "voice",
+    "offline",
+    "accessibility",
+    "a11y",
+    "wasm",
+    "kanti"
+  ],
+  "homepage": "https://kantiai.com/?utm_source=npm_pixi&utm_medium=listing",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kantiai/kanti-sdk.git",
+    "directory": "pixi"
+  },
+  "bugs": "https://github.com/kantiai/kanti-sdk/issues",
+  "author": "Kanti AI (https://kantiai.com)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "picture.webp"
+  ],
+  "peerDependencies": {
+    "pixi.js": ">=8.0.0"
+  },
+  "dependencies": {
+    "kanti-tts-player": "^1.0.0"
+  }
+}
