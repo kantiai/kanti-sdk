@@ -13,7 +13,7 @@ cd kanti-sdk
 ./languages/nvda/build-addon.sh
 ```
 
-2. On Windows, open `kantiTiny-1.0.1.nvda-addon`, or use **Tools > Add-on Store > Install from external source** in NVDA.
+2. On Windows, open `kantiTiny-1.0.2.nvda-addon`, or use **Tools > Add-on Store > Install from external source** in NVDA.
 3. Restart NVDA and select `Kanti Tiny (24 kHz English)` under **Settings > Speech > Synthesizer**.
 
 ## Test

@@ -180,7 +180,8 @@ class SynthDriver(BaseSynthDriver):
             if gen != self._generation:
                 return
             if isinstance(item, str):
-                s = " ".join(item) if char_mode else item
+                # The voice reads a small "a" as the article. A capital is always the name of the letter.
+                s = " ".join(item).upper() if char_mode or len(item.strip()) == 1 else item
                 if s.strip():
                     text_parts.append(s)
             elif isinstance(item, IndexCommand):

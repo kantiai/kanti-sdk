@@ -54,7 +54,7 @@ def main():
         src, where = spec.split("=")
         src, where = os.path.join(ROOT, "..", src), os.path.join(a.dest, where)
         if os.path.isdir(src):
-            shutil.copytree(src, where, dirs_exist_ok=True)
+            shutil.copytree(src, where, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "dist", ".stage"))
         else:
             os.makedirs(os.path.dirname(where), exist_ok=True)
             shutil.copy2(src, where)

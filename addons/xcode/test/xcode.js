@@ -1,6 +1,6 @@
-// osascript -l JavaScript xcode.js PROJECT build|test
-function run([path, action]) {
-  const xcode = Application('Xcode')
+// osascript -l JavaScript xcode.js XCODE_APP PROJECT build|test
+function run([app, path, action]) {
+  const xcode = Application(app)
   xcode.launch()
   delay(8)
   xcode.open(Path(path))

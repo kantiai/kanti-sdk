@@ -36,3 +36,16 @@ jobs:
           path: |
             build/distributions/*.zip
             build/reports
+  release: # The files that the tests above have just used.
+    if: github.ref_type == 'tag'
+    needs: [test]
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: a }
+      - run: |
+          mkdir files; cp $(find a -name "kanti-tts-1*.zip" | head -1) files/
+          ls -l files
+          gh release create $GITHUB_REF_NAME files/* --repo $GITHUB_REPOSITORY --title "Kanti Tiny for JetBrains IDEs 1.0.1" --notes "Download the zip. In your IDE: Settings, Plugins, the gear, Install Plugin from Disk. Hear the voice: https://kantiai.com/?utm_source=github&utm_medium=listing"
+        env: { GH_TOKEN: "${{ github.token }}" }

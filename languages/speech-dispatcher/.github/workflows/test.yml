@@ -63,3 +63,16 @@ jobs:
           dnf install -y -q ~/rpmbuild/RPMS/*/speech-dispatcher-kanti-1*.rpm; rpm -ql speech-dispatcher-kanti
       - uses: actions/upload-artifact@v4
         with: { name: fedora, path: ~/rpmbuild/RPMS/*/speech-dispatcher-kanti-1*.rpm }
+  release: # The files that the tests above have just used.
+    if: github.ref_type == 'tag'
+    needs: [ubuntu, arch, fedora]
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: a }
+      - run: |
+          mkdir files; find a/ubuntu-22.04 a/ubuntu-24.04-arm -name "*.deb" -exec cp {} files/ \;; find a/arch a/fedora -type f -exec cp {} files/ \;
+          ls -l files
+          gh release create $GITHUB_REF_NAME files/* --repo $GITHUB_REPOSITORY --title "Kanti Tiny for Speech Dispatcher 1.0.1" --notes "Packages for Debian and Ubuntu (deb), Fedora (rpm) and Arch (zst). Hear the voice: https://kantiai.com/?utm_source=github&utm_medium=listing"
+        env: { GH_TOKEN: "${{ github.token }}" }

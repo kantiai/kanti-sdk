@@ -12,7 +12,16 @@ KANTI_SAY_FILE="$W/said" sh "$R/install.sh" --all
 defaults read com.apple.dt.Xcode Xcode.AlertEvents
 [ "$(defaults read com.apple.dt.Xcode Xcode.AlertEvents | grep -c /usr/bin/true)" = 1 ]
 launchctl setenv KANTI_SAY_FILE "$W/said"; launchctl setenv KANTI_XCODE_ENV "$W/env"; : > "$W/said"
-go() { osascript -l JavaScript "$R/test/xcode.js" "$PWD/CoffeeApp.xcodeproj" "$1"; sleep 3; echo "said:"; cat "$W/said"; }
+APP="$(cd "$(xcode-select -p)/../.." && pwd -P)"; echo "$APP"
+# A Mac that never opened Xcode asks first which platforms to load. These are the answers a person gives there.
+for sdk in macosx iphoneos watchos appletvos xros; do
+  b="$(xcrun --sdk $sdk --show-sdk-build-version 2>/dev/null || true)"
+  defaults write com.apple.dt.Xcode "IDEPlatformsFirstLaunchPresentedSDKVersions-$sdk" -array "$b"
+  [ $sdk = macosx ] || defaults write com.apple.dt.Xcode "IDEPlatformsFirstLaunchSelected-$sdk" -bool false
+done
+defaults write com.apple.dt.Xcode IDELanguageModelSelectedDuringFirstLaunch -bool false
+defaults write com.apple.dt.Xcode IDEAllowWhatsNewWindow -bool false
+go() { osascript -l JavaScript "$R/test/xcode.js" "$APP" "$PWD/CoffeeApp.xcodeproj" "$1"; sleep 3; echo "said:"; cat "$W/said"; }
 go build; tail -1 "$W/said" | grep -qx "Coffee App is built."
 go test; tail -1 "$W/said" | grep -qx "Coffee App passed its tests."
 sed -i '' 's/cups(3), 4/cups(3), 5/' Tests/CoffeeTests.swift; sleep 3
@@ -20,7 +29,7 @@ go test; tail -1 "$W/said" | grep -qx "Coffee App failed its tests."; screencapt
 echo 'let broken: Int = "tea"' >> App/Coffee.swift; sleep 3
 go build; tail -1 "$W/said" | grep -qx "Coffee App does not build."
 grep -i "^Xcode" "$W/env" | cut -c1-120
-osascript -e 'tell application "Xcode" to quit'; sleep 5; pkill -x Xcode || true; sleep 2
+osascript -l JavaScript -e "Application('$APP').quit()"; sleep 5; pkill -x Xcode || true; sleep 2
 sh "$R/install.sh" --remove; defaults read com.apple.dt.Xcode Xcode.AlertEvents | grep -c "$R" && exit 1
 [ "$(defaults read com.apple.dt.Xcode Xcode.AlertEvents | grep -c /usr/bin/true)" = 1 ]
 echo "Xcode: PASS"

@@ -1,66 +1,92 @@
-; Kanti Tiny Offline Text to Speech for AutoHotkey v2
-; Hotkeys:
-;   Ctrl+Alt+S : Speak currently selected text in any Windows application
-;   Ctrl+Alt+X : Stop playback immediately
+; Kanti Tiny for AutoHotkey 2: select text anywhere in Windows, press Ctrl+Alt+S, and it is read aloud.
+;   Ctrl+Alt+S   read the selected text (again: start over with the new selection)
+;   Ctrl+Alt+X   stop
+; In your own scripts:  #Include KantiTTS.ahk   KantiSpeak("Your coffee is ready.")
+; Keep kanti.dll in the same folder. It is for 64-bit AutoHotkey.
 
-#Requires AutoHotkey v2.0
+#Requires AutoHotkey v2.0 64-bit
 #SingleInstance Force
 
-global KANTI_DLL := A_ScriptDir . "\kanti.dll"
-global KANTI_HMOD := DllCall("LoadLibrary", "Str", KANTI_DLL, "Ptr")
-if (!KANTI_HMOD) {
-    MsgBox("Kanti Tiny: could not load " . KANTI_DLL . "`nPlace the 64-bit Windows kanti.dll next to KantiTTS.ahk.", "Kanti Tiny", "Icon!")
+global KANTI_DLL := RegExReplace(A_LineFile, "\\[^\\]+$") "\kanti.dll"
+if !DllCall("LoadLibrary", "Str", KANTI_DLL, "Ptr") {
+    MsgBox("Kanti Tiny needs the file kanti.dll next to KantiTTS.ahk:`n" KANTI_DLL, "Kanti Tiny", "Icon!")
     ExitApp(1)
 }
-DllCall(KANTI_DLL . "\kanti_init", "Cdecl")
-global KANTI_SEED := 0x5EED1234
-global KANTI_RATE := 24000
-global KANTI_TMP_WAV := A_Temp . "\kanti-ahk.wav"
+DllCall(KANTI_DLL "\kanti_init", "Cdecl")
+OnExit((*) => KantiStop())
 
-KantiSayWavFile(text, outPath, seed := 0x5EED1234) {
-    cleaned := Trim(text)
-    if (cleaned = "") {
-        throw ValueError("KantiEmptyTextError: text to speak must not be empty.")
+; Writes TEXT, spoken, to a WAV file (24 kHz mono) and returns its length in seconds.
+KantiSayWavFile(text, path, seed := 0x5EED1234) {
+    if !RegExMatch(text, "\w")
+        throw ValueError("There is no text to speak.")
+    toUtf8(s) {
+        b := Buffer(StrPut(s, "UTF-8"))
+        StrPut(s, b, "UTF-8")
+        return b
     }
-    textBuf := Buffer(StrPut(cleaned, "UTF-8"))
-    StrPut(cleaned, textBuf, "UTF-8")
-    pathBuf := Buffer(StrPut(outPath, "UTF-8"))
-    StrPut(outPath, pathBuf, "UTF-8")
-    samples := DllCall(KANTI_DLL . "\kanti_say_wav_file", "Ptr", textBuf, "UInt", seed, "Ptr", pathBuf, "Cdecl Int")
-    if (samples <= 0) {
-        throw Error("KantiSynthesisError: synthesis failed (" . samples . ")")
-    }
-    return samples
+    samples := DllCall(KANTI_DLL "\kanti_say_wav_file", "Ptr", toUtf8(Trim(text, " `t`r`n")), "UInt", seed, "Ptr", toUtf8(path), "Cdecl Int")
+    if samples <= 0
+        throw Error("Kanti could not speak (" samples ").")
+    return samples / 24000
 }
 
+; Speaks TEXT in pieces of whole sentences, so a long text starts at once. Your script goes on meanwhile.
 KantiSpeak(text, seed := 0x5EED1234) {
     KantiStop()
-    KantiSayWavFile(text, KANTI_TMP_WAV, seed)
-    DllCall("winmm\PlaySoundW", "Str", KANTI_TMP_WAV, "Ptr", 0, "UInt", 0x00020001) ; SND_FILENAME | SND_ASYNC
+    text := Trim(RegExReplace(text, "\s+", " "))
+    if !RegExMatch(text, "\w")
+        throw ValueError("There is no text to speak.")
+    KantiQueue.seed := seed
+    while text != "" {
+        cut := StrLen(text)
+        if cut > 200
+            cut := RegExMatch(text, "s)^.{60,300}?[.!?:;](?= )", &m) ? m.Len : (InStr(SubStr(text, 1, 200), " ", , -1) || 200)
+        KantiQueue.items.Push(Trim(SubStr(text, 1, cut)))
+        text := Trim(SubStr(text, cut + 1))
+    }
+    KantiNext()
+}
+
+class KantiQueue {
+    static items := [], seed := 0x5EED1234, file := A_Temp "\kanti-ahk-" ProcessExist()  ".wav"
+}
+
+KantiNext() {
+    if !KantiQueue.items.Length
+        return
+    text := KantiQueue.items.RemoveAt(1)
+    if RegExMatch(text, "\w") {
+        DllCall("winmm\PlaySoundW", "Ptr", 0, "Ptr", 0, "UInt", 0)
+        seconds := KantiSayWavFile(text, KantiQueue.file, KantiQueue.seed)
+        DllCall("winmm\PlaySoundW", "Str", KantiQueue.file, "Ptr", 0, "UInt", 0x00020003) ; file, async, no default beep
+        SetTimer(KantiNext, -Round(seconds * 1000 + 60))
+    } else
+        KantiNext()
 }
 
 KantiStop() {
+    SetTimer(KantiNext, 0)
+    KantiQueue.items := []
     DllCall("winmm\PlaySoundW", "Ptr", 0, "Ptr", 0, "UInt", 0)
+    try FileDelete(KantiQueue.file)
+}
+
+KantiSelection() {
+    before := ClipboardAll()
+    A_Clipboard := ""
+    Send("^c")
+    text := ClipWait(0.7) ? A_Clipboard : ""
+    A_Clipboard := before
+    return text
 }
 
 ^!s:: {
-    savedClip := ClipboardAll()
-    A_Clipboard := ""
-    Send("^c")
-    if ClipWait(0.5) {
-        text := A_Clipboard
-        A_Clipboard := savedClip
-        try {
-            KantiSpeak(text, KANTI_SEED)
-        } catch as err {
-            ToolTip("Kanti Tiny: " . err.Message)
-            SetTimer(() => ToolTip(), -2500)
-        }
-    } else {
-        A_Clipboard := savedClip
+    KeyWait("Alt"), KeyWait("Ctrl")
+    try
+        KantiSpeak(KantiSelection())
+    catch as problem {
+        ToolTip(problem.Message)
+        SetTimer(ToolTip, -2500)
     }
 }
-
-^!x:: {
-    KantiStop()
-}
+^!x::KantiStop()
