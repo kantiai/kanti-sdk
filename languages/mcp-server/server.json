@@ -9,8 +9,17 @@
     "source": "github",
     "subfolder": "languages/mcp-server"
   },
-  "version": "1.0.1",
+  "version": "1.0.2",
   "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "kanti-tts-mcp",
+      "version": "1.0.1",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      }
+    },
     {
       "registryType": "pypi",
       "identifier": "kanti-tts-mcp",

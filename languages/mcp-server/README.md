@@ -6,7 +6,17 @@
 
 ## Install
 
-With [uv](https://docs.astral.sh/uv/), add this to the MCP settings of your assistant:
+With Node 18 or later, in Claude Code run `claude mcp add kanti-tts -- npx -y kanti-tts-mcp`. For other assistants add this to the MCP settings:
+
+```json
+{
+  "mcpServers": {
+    "kanti-tts": { "command": "npx", "args": ["-y", "kanti-tts-mcp"] }
+  }
+}
+```
+
+With [uv](https://docs.astral.sh/uv/) instead of Node, add this to the MCP settings of your assistant:
 
 ```json
 {
@@ -33,13 +43,13 @@ The voice speaks English only.
 ## Build from source and test
 
 ```sh
-git clone https://github.com/kantiai/kanti-sdk
-cd kanti-sdk
-make -C languages/c
-python3 languages/mcp-server/test/test_mcp.py languages/mcp-server/kanti_mcp.py languages/c/build/libkanti.dylib languages/test/sentences.txt languages/test/expected.txt
+git clone https://github.com/kantiai/kanti-tts-mcp
+cd kanti-tts-mcp
+pip install .
+python test/test_mcp.py kanti_mcp.py - test/sentences.txt test/expected.txt
 ```
 
-Use `libkanti.so` on Linux. `KANTI_LIB` points the server at your own build of the library.
+The test speaks 50 sentences and compares every sample. The C source of the engine and the voice is in [kanti-tts](https://github.com/kantiai/kanti-tts).
 
 ## Licence
 
