@@ -1,51 +1,61 @@
-package.cpath=os.getenv("KANTI_LIB").."/?.so;"..package.cpath
-local bit=require("bit")
-local voice=require("voice")
-local sentences,expected,number,peak,initial= nil,nil,0,0,0
-local queue=false
-local spoke=false
+-- The real LÖVE without a window: 50 lines, one line to its end, stop, blank text.
+local bit = require("bit")
+local kanti = require("kanti")
+local sentences, expected, asked, checked = {}, {}, 0, 0
+local voice, peak, step, started = nil, 0, "lines", love.timer.getTime()
 
-function love.errorhandler(error)
-    io.stderr:write(debug.traceback(error).."\n")
+function love.errorhandler(message)
+    io.stderr:write(debug.traceback(message), "\n")
     return function() return 1 end
 end
 
-local function nextLine()
-    local text=sentences:read("*l")
-    if not text then
-        assert(number==50)
-        voice.speak("Home.",function(level)
-            peak=math.max(level,peak)
-            if peak>0 and level==0 then spoke=true end
-        end)
-        return
+local function checksum(sound)
+    local hash = 2166136261
+    local bytes = sound:getString()
+    for i = 1, #bytes do
+        local x = bit.bxor(hash, bytes:byte(i))
+        hash = bit.tobit(bit.lshift(x, 24) + x * 403)
     end
-    voice.say(text,function(wav)
-        number=number+1
-        local hash=2166136261
-        for i=45,#wav do
-            local x=bit.bxor(hash,wav:byte(i))
-            hash=bit.tobit(bit.lshift(x,24)+x*403)
-        end
-        if hash<0 then hash=hash+4294967296 end
-        local row=string.format("%d %d %.0f",number,(#wav-44)/2,hash)
-        assert(expected:read("*l")==row,row)
-        queue=true
-    end)
+    return hash < 0 and hash + 4294967296 or hash
 end
+
 function love.load()
-    initial=love.timer.getTime()
-    sentences=assert(io.open(os.getenv("KANTI_TEST").."/sentences.txt","r"))
-    expected=assert(io.open(os.getenv("KANTI_TEST").."/expected.txt","r"))
-    nextLine()
+    love.audio.setVolume(0)
+    for line in love.filesystem.lines("sentences.txt") do sentences[#sentences + 1] = line end
+    for line in love.filesystem.lines("expected.txt") do expected[#expected + 1] = line end
+    for i, text in ipairs(sentences) do
+        kanti.say(text, function(sound, message)
+            assert(sound, message)
+            local row = string.format("%d %d %.0f", i, sound:getSampleCount(), checksum(sound))
+            assert(row == expected[i], row)
+            checked = checked + 1
+        end)
+    end
+    for _, bad in ipairs({"", "  ", 5, "a\0b"}) do assert(not pcall(kanti.say, bad)) end
 end
-function love.update(dt)
-    if queue then queue=false; nextLine() end
-    voice.update(dt)
-    if spoke and love.audio.getActiveSourceCount()==0 then
-        print("LÖVE 50/50, dummy output and mouth peak",peak)
+
+function love.update()
+    kanti.update()
+    if step == "lines" and checked == 50 then
+        voice, step = kanti.newVoice(), "play"
+        voice:speak("Welcome home.")
+    elseif step == "play" then
+        peak = math.max(peak, voice.loudness)
+        if not voice:isSpeaking() then
+            assert(peak > 0.3 and voice.loudness == 0, peak)
+            voice:speak("This line is cut short.")
+            step = "stop"
+        end
+    elseif step == "stop" and voice.loudness > 0 then
+        voice:stop()
+        assert(not voice:isSpeaking() and voice.loudness == 0 and love.audio.getActiveSourceCount() == 0)
+        voice:speak("Nobody hears this one.")
+        voice:stop()
+        step = "end"
+        print(string.format("LÖVE %d.%d on %s: 50/50, a line to its end, mouth peak %.2f, stop, blank text",
+            select(1, love.getVersion()), select(2, love.getVersion()), jit.os .. " " .. jit.arch, peak))
         love.event.quit(0)
     end
-    assert(love.timer.getTime()-initial<120,"timeout")
-    love.timer.sleep(0.003)
+    assert(love.timer.getTime() - started < 60, "timeout in step " .. step .. ", " .. checked .. " lines")
+    love.timer.sleep(0.002)
 end
