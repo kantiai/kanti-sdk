@@ -8,7 +8,7 @@
   "keywords": ["ioBroker", "tts", "text-to-speech", "voice", "speech", "offline", "smart home"],
   "repository": {"type": "git", "url": "git+https://github.com/kantiai/ioBroker.kanti-tts.git"},
   "bugs": {"url": "https://github.com/kantiai/ioBroker.kanti-tts/issues"},
-  "engines": {"node": ">=20"},
+  "engines": {"node": ">=22"},
   "main": "main.js",
   "files": ["admin/", "io-package.json", "main.js", "LICENSE"],
   "dependencies": {"@iobroker/adapter-core": "^3.5.0", "kanti-tts": "^1.0.1"},
