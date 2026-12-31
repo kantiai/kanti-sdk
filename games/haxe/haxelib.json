@@ -1,0 +1,12 @@
+{
+  "name": "kanti-tts",
+  "url": "https://github.com/kantiai/kanti-tts-haxe",
+  "license": "Apache",
+  "tags": ["tts", "text-to-speech", "voice", "speech", "audio", "accessibility", "gamedev", "cpp", "js", "openfl", "flixel"],
+  "description": "Your characters talk. A small English voice that runs offline in C++ and HTML5 games, with a loudness value for the mouth.",
+  "version": "1.0.1",
+  "classPath": "src/",
+  "releasenote": "First version on Haxelib, with the Kanti Tiny 1.0.1 voice.",
+  "contributors": ["kantiai"],
+  "dependencies": {}
+}

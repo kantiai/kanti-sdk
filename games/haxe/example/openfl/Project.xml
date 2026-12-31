@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project>
+	<meta title="Kanti Tiny" package="com.kantiai.captain" version="1.0.0" company="Kanti AI" />
+	<app main="Captain" file="Captain" path="bin" />
+	<window width="960" height="600" fps="60" background="0x172A3A" />
+	<source path="." />
+	<haxelib name="openfl" />
+	<haxelib name="kanti-tts" />
+</project>
