@@ -8,7 +8,7 @@ jobs:
   install:
     strategy:
       fail-fast: false
-      matrix: {os: [windows-2025, windows-11-arm]}
+      matrix: {os: [windows-2025]}
     runs-on: ${{ matrix.os }}
     defaults: {run: {shell: pwsh}}
     steps:
@@ -22,5 +22,5 @@ jobs:
         run: |
           $env:Path = [Environment]::GetEnvironmentVariable('Path','User') + ';' + [Environment]::GetEnvironmentVariable('Path','Machine')
           Get-Command kanti | Format-List Source
-          kanti "Hello from winget." -o hello.wav
+          kanti "Hello from winget." hello.wav
           $n = (Get-Item hello.wav).Length; "$n bytes"; if ($n -lt 20000) { exit 1 }

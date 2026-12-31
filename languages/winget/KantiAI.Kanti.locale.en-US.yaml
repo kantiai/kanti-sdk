@@ -9,9 +9,11 @@ PackageName: Kanti
 PackageUrl: https://github.com/kantiai/kanti-sdk
 License: Apache-2.0
 LicenseUrl: https://github.com/kantiai/kanti-sdk/blob/main/LICENSE
-ShortDescription: Type a line and your computer says it out loud. A small offline English voice in one file.
+ShortDescription: Type a line and get it as speech in a WAV file. A small offline English voice in one file.
 Description: |-
-  Text to speech without the cloud. Kanti turns a line of English into speech on your own computer, with no account, no key and no internet. It plays through the speakers or writes a WAV file.
+  Text to speech without the cloud. Kanti turns a line of English into speech on your own computer, with no account, no key and no internet. It writes a WAV file, one at a time or a whole list of lines:
+
+  kanti "Your coffee is ready." coffee.wav
 Moniker: kanti
 Tags:
 - accessibility
