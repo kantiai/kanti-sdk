@@ -35,7 +35,7 @@ jobs:
         run: |
           get() { curl -sfL -o "$RUNNER_TEMP/$2" "https://github.com/love2d/love/releases/download/11.5/$1"; }
           case "$RUNNER_OS" in
-            Windows) get love-11.5-win64.zip love.zip; unzip -q "$RUNNER_TEMP/love.zip" -d "$RUNNER_TEMP"; love="$RUNNER_TEMP/love-11.5-win64/lovec.exe" ;;
+            Windows) get love-11.5-win64.zip love.zip; python -m zipfile -e "$RUNNER_TEMP/love.zip" "$RUNNER_TEMP"; love="$RUNNER_TEMP/love-11.5-win64/lovec.exe" ;;
             macOS) get love-11.5-macos.zip love.zip; unzip -q "$RUNNER_TEMP/love.zip" -d "$RUNNER_TEMP"; love="$RUNNER_TEMP/love.app/Contents/MacOS/love" ;;
             Linux) get love-11.5-x86_64.AppImage love; chmod +x "$RUNNER_TEMP/love"; love="$RUNNER_TEMP/love"; export APPIMAGE_EXTRACT_AND_RUN=1 ;;
           esac
@@ -46,7 +46,7 @@ jobs:
       - name: Bevy
         if: always()
         run: |
-          if [ "$RUNNER_OS" = Linux ]; then sudo apt-get update -q && sudo apt-get install -yq libasound2-dev libudev-dev; fi
+          if [ "$RUNNER_OS" = Linux ]; then sudo apt-get update -q && sudo apt-get install -yq libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev; fi
           rustup update stable && rustup default stable
           sh games/bevy/test/run.sh
   linux:

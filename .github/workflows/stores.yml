@@ -99,7 +99,7 @@ jobs:
       - name: 50 sentences from the packed package
         run: |
           mkdir app && cp languages/dotnet/Kanti.Tts.Tests/Program.cs app/ && cd app
-          sed '/ProjectReference/s/.*/    <PackageReference Include="Kanti.Tts" Version="1.0.1" \/>/' ../languages/dotnet/Kanti.Tts.Tests/Kanti.Tts.Tests.csproj > app.csproj
+          sed '/ProjectReference/s/.*/    <PackageReference Include="Kanti.Net" Version="1.0.1" \/>/' ../languages/dotnet/Kanti.Tts.Tests/Kanti.Tts.Tests.csproj > app.csproj
           echo '<configuration><packageSources><add key="local" value="../nupkg" /></packageSources></configuration>' > NuGet.config
           dotnet run -- ../languages/test/sentences.txt ../languages/test/expected.txt
           dotnet publish -c Release --self-contained -o out -p:AssemblyName=speak && ./out/speak ../languages/test/sentences.txt ../languages/test/expected.txt
