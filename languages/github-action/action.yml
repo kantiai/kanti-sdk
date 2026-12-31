@@ -39,17 +39,19 @@ runs:
   steps:
     - name: Build libkanti
       shell: bash
-      run: make -C "${{ github.action_path }}/../c" all
+      run: make -C "$GITHUB_ACTION_PATH/../c" all
     - name: Synthesize changelog audio
       id: synth
       shell: bash
+      env:
+        CHANGELOG: ${{ inputs.changelog_path }}
+        TEXT: ${{ inputs.text }}
+        OUTPUT: ${{ inputs.output_path }}
+        SEED: ${{ inputs.seed }}
       run: |
         LIB_EXT="so"
         if [ "$(uname -s)" = "Darwin" ]; then LIB_EXT="dylib"; fi
-        python3 "${{ github.action_path }}/changelog_to_speech.py" \
-          --lib "${{ github.action_path }}/../c/build/libkanti.${LIB_EXT}" \
-          --changelog "${{ inputs.changelog_path }}" \
-          --text "${{ inputs.text }}" \
-          --output "${{ inputs.output_path }}" \
-          --seed "${{ inputs.seed }}" \
+        python3 "$GITHUB_ACTION_PATH/changelog_to_speech.py" \
+          --lib "$GITHUB_ACTION_PATH/../c/build/libkanti.${LIB_EXT}" \
+          --changelog="$CHANGELOG" --text="$TEXT" --output="$OUTPUT" --seed="$SEED" \
           --github-output "${GITHUB_OUTPUT:-}"
