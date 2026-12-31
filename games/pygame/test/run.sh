@@ -1,3 +1,6 @@
 #!/bin/sh
+# Needs: pip install kanti-tts pygame-ce
 set -eu
-PYTHONPATH="native:pygame" python3 native/proof.py pygame
+cd "$(dirname "$0")/.."
+[ -f test/sentences.txt ] || export KANTI_TEST=../test
+PYTHONPATH=".:${PYTHONPATH:-}" python3 test/game.py

@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kanti-tts-pygame"
+version = "1.0.1"
+description = "Your pygame characters talk: a small English voice that runs offline, with a loudness value for the mouth"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "CMUDICT-LICENSE"]
+authors = [{ name = "Kanti AI" }]
+keywords = ["pygame", "pygame-ce", "tts", "text-to-speech", "voice", "npc", "dialogue", "offline", "accessibility"]
+classifiers = [
+  "Operating System :: MacOS",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Topic :: Multimedia :: Sound/Audio :: Speech",
+  "Topic :: Software Development :: Libraries :: pygame",
+]
+dependencies = ["kanti-tts>=1.0.1"]
+
+[project.optional-dependencies]
+pygame-ce = ["pygame-ce"]
+pygame = ["pygame"]
+
+[project.urls]
+Homepage = "https://kantiai.com/?utm_source=pypi&utm_medium=listing"
+Source = "https://github.com/kantiai/kanti-tts-pygame"
+Issues = "https://github.com/kantiai/kanti-tts-pygame/issues"
+
+[tool.setuptools]
+py-modules = ["kanti_pygame"]
