@@ -1,0 +1,61 @@
+{
+  "name": "kanti-tts-astro",
+  "version": "1.0.0",
+  "description": "A Listen button for every Astro post. One line in your layout, and the page reads itself aloud in the reader's browser. No server, no API key.",
+  "keywords": [
+    "astro-component",
+    "withastro",
+    "astro",
+    "audio",
+    "listen-button",
+    "read-aloud",
+    "blog",
+    "podcast",
+    "tts",
+    "text-to-speech",
+    "speech",
+    "speech-synthesis",
+    "voice",
+    "offline",
+    "accessibility",
+    "a11y",
+    "wasm",
+    "kanti"
+  ],
+  "homepage": "https://kantiai.com/?utm_source=npm_astro&utm_medium=listing",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kantiai/kanti-sdk.git",
+    "directory": "astro"
+  },
+  "bugs": "https://github.com/kantiai/kanti-sdk/issues",
+  "author": "Kanti AI (https://kantiai.com)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": [
+    "./listen.js",
+    "*.astro"
+  ],
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "KantiSay.astro",
+    "listen.js",
+    "picture.svg"
+  ],
+  "peerDependencies": {
+    "astro": ">=4.0.0"
+  },
+  "dependencies": {
+    "kanti-tts-player": "^1.0.0"
+  }
+}

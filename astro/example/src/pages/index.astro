@@ -1,36 +1,22 @@
 ---
-import { sampleRate } from "kanti-tts"
+import {ClientRouter} from "astro:transitions"
+import {KantiSay} from "kanti-tts-astro"
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Kanti Tiny with Astro</title>
+    <title>A post that reads itself</title>
+    <ClientRouter />
   </head>
   <body>
-    <main>
-      <h1>Kanti Tiny</h1>
-      <label>Text <input value="Hello there." /></label>
-      <button>Speak</button>
-      <output>{sampleRate} Hz</output>
-    </main>
-    <script>
-      import { speak } from "kanti-tts"
-      const button = document.querySelector("button")!
-      const result = document.querySelector("output")!
-      button.onclick = async () => {
-        button.disabled = true
-        result.value = "Speaking…"
-        try {
-          await speak(document.querySelector("input")!.value)
-          result.value = "Done"
-        } catch (error) {
-          result.value = String(error)
-        } finally {
-          button.disabled = false
-        }
-      }
-    </script>
+    <article>
+      <h1>A post that reads itself</h1>
+      <KantiSay class="say" label="Listen to this post" />
+      <p>Press the button. The voice reads this page in your browser, so the words never leave it.</p>
+      <pre>code blocks stay silent</pre>
+      <p>It starts with the first sentence and keeps going. <a href="/story/">Read a story</a>.</p>
+    </article>
   </body>
 </html>

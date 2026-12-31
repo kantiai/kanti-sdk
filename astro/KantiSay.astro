@@ -1,0 +1,23 @@
+---
+import type {HTMLAttributes} from "astro/types"
+
+export interface Props extends HTMLAttributes<"button"> {
+  /** What to say. Without it, the words of the article around the button. */
+  text?: string
+  /** A CSS selector for the part of the page to read. */
+  read?: string
+  /** Default: "Listen". */
+  label?: string
+  /** The label while it speaks. Default: "Stop". */
+  stopLabel?: string
+  seed?: number
+}
+const {text, read, label = "Listen", stopLabel = "Stop", seed, ...rest} = Astro.props
+---
+<kanti-listen data-text={text} data-read={read} data-seed={seed}>
+  <button type="button" {...rest}><span>{label}</span><span hidden>{stopLabel}</span></button>
+</kanti-listen>
+
+<script>
+  import "./listen.js"
+</script>

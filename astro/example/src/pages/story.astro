@@ -1,0 +1,19 @@
+---
+import {ClientRouter} from "astro:transitions"
+import {KantiSay} from "kanti-tts-astro"
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>The lighthouse</title>
+    <ClientRouter />
+  </head>
+  <body>
+    <main>
+      <p id="story">The light went out at nine. Nobody on the island noticed. Then the boats came home by the sound of a bell.</p>
+      <KantiSay read="#story" />
+      <a href="/">Back</a>
+    </main>
+  </body>
+</html>
