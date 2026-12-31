@@ -1,8 +1,12 @@
-# A small English voice that speaks offline, 254 KB
+# Kanti TTS for Capacitor and Ionic
 
-Hear it: https://kantiai.com/?utm_source=npm&utm_medium=listing
+**Your app talks, even in airplane mode.** Text to speech (TTS) with a small English voice inside the app: 254 KB, no API key, no server and no download at the first start. Every phone gets the same voice.
 
-Text to speech, tts, offline, speech, voice, accessibility. English only, 24 kHz mono, engine included, no network call. A custom voice is at https://kantiai.com/for-products/.
+[![Type a sentence and hear it made in your browser](https://raw.githubusercontent.com/kantiai/kanti-tts/main/assets/card.png)](https://kantiai.com/?utm_source=npm-capacitor&utm_medium=listing)
+
+[Hear it at kantiai.com](https://kantiai.com/?utm_source=npm-capacitor&utm_medium=listing) · [All toolkits](https://github.com/kantiai/kanti-sdk) · [A voice of your own](https://kantiai.com/for-products/)
+
+## Start
 
 ```sh
 npm install @kantiai/capacitor-kanti-tts
@@ -11,20 +15,23 @@ npx cap sync
 
 ```ts
 import { KantiTts } from "@kantiai/capacitor-kanti-tts";
-const pcm = await KantiTts.say("Your coffee is ready.");
+
+button.onclick = () => KantiTts.speak("Your coffee is ready.");
 ```
 
-@capacitor-community/text-to-speech uses the device voice, which can be missing or online. This plugin ships the voice inside the app. It supports Capacitor 6 and later on iOS (SwiftPM and CocoaPods) and Android (16 KB page-aligned native build).
+It works with Capacitor 6 to 9, on iPhone with Swift Package Manager or CocoaPods, and on Android.
 
-## Example
+## Why not the phone's own voice?
+
+`@capacitor-community/text-to-speech` uses the voice that is on the phone. It is different on every phone, and on some it is missing or needs the internet. This plugin brings its own voice, so what you test is what your users hear. It speaks English only.
+
+## More than one button
 
 ```ts
-import { KantiTts } from "@kantiai/capacitor-kanti-tts";
-
-const pcm = await KantiTts.say("Your coffee is ready.");
-const wav = await KantiTts.sayWav("Your coffee is ready.");
-await KantiTts.stream("Hello from Kanti Tiny.", (chunk) => console.log(chunk.length));
-await KantiTts.speak("Your coffee is ready.");
+const pcm = await KantiTts.say("Your coffee is ready.");      // Int16Array, 24 kHz
+const wav = await KantiTts.sayWav("Your coffee is ready.");   // a whole WAV file
+await KantiTts.stream("Hello from Kanti.", (chunk) => console.log(chunk.length));
+await KantiTts.stop();
 ```
 
 ## API
@@ -38,13 +45,9 @@ await KantiTts.speak("Your coffee is ready.");
 - `KantiTts.stop()`: stops active playback
 - Empty or whitespace text rejects with `KantiError` (`code: "EMPTY_TEXT"`). Long text is split automatically by the engine.
 
-## Build from source
+## Test
 
-Run the tests from this folder:
-
-```sh
-./test/run.sh
-```
+`./test/run.sh` speaks 50 sentences through the package and compares every sample with the reference.
 
 ## Licence
 

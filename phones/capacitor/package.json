@@ -1,6 +1,6 @@
 {
   "name": "@kantiai/capacitor-kanti-tts",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "A small English voice that speaks offline, 254 KB. Text to speech for Capacitor and Ionic, engine included, no network.",
   "main": "dist/plugin.cjs.js",
   "module": "dist/esm/index.js",
@@ -41,10 +41,11 @@
     "kanti-tiny"
   ],
   "license": "Apache-2.0",
-  "homepage": "https://kantiai.com",
+  "homepage": "https://kantiai.com/?utm_source=npm-capacitor&utm_medium=listing",
   "repository": {
     "type": "git",
-    "url": "https://github.com/kantiai/kanti-sdk.git"
+    "url": "git+https://github.com/kantiai/kanti-sdk.git",
+    "directory": "phones/capacitor"
   },
   "peerDependencies": {
     "@capacitor/core": ">=6.0.0"

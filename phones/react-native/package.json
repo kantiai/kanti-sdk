@@ -1,6 +1,6 @@
 {
   "name": "@kantiai/react-native-kanti-tts",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "A small English voice that speaks offline, 254 KB. Text to speech for React Native and Expo, engine included, no network.",
   "main": "dist/cjs/index.js",
   "module": "dist/esm/index.js",
@@ -38,10 +38,11 @@
     "kanti-tiny"
   ],
   "license": "Apache-2.0",
-  "homepage": "https://kantiai.com",
+  "homepage": "https://kantiai.com/?utm_source=npm-react-native&utm_medium=listing",
   "repository": {
     "type": "git",
-    "url": "https://github.com/kantiai/kanti-sdk.git"
+    "url": "git+https://github.com/kantiai/kanti-sdk.git",
+    "directory": "phones/react-native"
   },
   "peerDependencies": {
     "react": "*",

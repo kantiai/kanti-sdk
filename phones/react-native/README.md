@@ -1,29 +1,39 @@
-# A small English voice that speaks offline, 254 KB
+# Kanti TTS for React Native and Expo
 
-Hear it: https://kantiai.com/?utm_source=npm&utm_medium=listing
+**Your app talks, even in airplane mode.** Text to speech (TTS) with a small English voice inside the app: 254 KB, no API key, no server and no download at the first start. Every phone gets the same voice.
 
-Text to speech, tts, offline, speech, voice, accessibility. English only, 24 kHz mono, engine included, no network call. A custom voice is at https://kantiai.com/for-products/.
+[![Type a sentence and hear it made in your browser](https://raw.githubusercontent.com/kantiai/kanti-tts/main/assets/card.png)](https://kantiai.com/?utm_source=npm-react-native&utm_medium=listing)
+
+[Hear it at kantiai.com](https://kantiai.com/?utm_source=npm-react-native&utm_medium=listing) · [All toolkits](https://github.com/kantiai/kanti-sdk) · [A voice of your own](https://kantiai.com/for-products/)
+
+## Start
 
 ```sh
 npm install @kantiai/react-native-kanti-tts
 ```
 
-```ts
-import { say } from "@kantiai/react-native-kanti-tts";
-const samples = await say("Your coffee is ready.");
+```tsx
+import { Button } from "react-native";
+import { speak } from "@kantiai/react-native-kanti-tts";
+
+<Button title="Listen" onPress={() => speak("Your coffee is ready.")} />
 ```
 
-The phone's own voice (react-native-tts, expo-speech) can be missing, online, or different on every device. This package ships the voice inside the app. It works with the New Architecture (TurboModule), the Old Architecture and Expo Modules, and it links itself. Build the app again with `npx expo run:ios` or `npx expo run:android`. In a bare React Native app, run `pod install` in `ios` first. Expo Go cannot load it, because it contains native code.
+Then build the app again: `npx expo run:ios` or `npx expo run:android`. In a bare React Native app, run `pod install` in `ios` first. It links itself, and it works with the New Architecture, the old one and Expo Modules. Expo Go cannot load it, because it contains native code.
 
-## Example
+## Why not the phone's own voice?
+
+`expo-speech` and `react-native-tts` use the voice that is on the phone. It is different on every phone, and on some it is missing or needs the internet. This package brings its own voice, so what you test is what your users hear. It speaks English only.
+
+## More than one button
 
 ```ts
-import { say, sayWav, stream, speak } from "@kantiai/react-native-kanti-tts";
+import { say, sayWav, stream, stop } from "@kantiai/react-native-kanti-tts";
 
-const samples = await say("Your coffee is ready.");
-const wav = await sayWav("Your coffee is ready.");
-await stream("Hello from Kanti Tiny.", (chunk) => console.log(chunk.length));
-await speak("Your coffee is ready.");
+const samples = await say("Your coffee is ready.");   // Int16Array, 24 kHz
+const wav = await sayWav("Your coffee is ready.");    // a whole WAV file
+await stream("Hello from Kanti.", (chunk) => console.log(chunk.length));
+await stop();
 ```
 
 ## API
@@ -37,13 +47,9 @@ await speak("Your coffee is ready.");
 - `stop()`: stops active playback
 - Empty or whitespace text rejects with `KantiError` (`code: "EMPTY_TEXT"`). Long text is split automatically by the engine.
 
-## Build from source
+## Test
 
-Run the tests from this folder:
-
-```sh
-./test/run.sh
-```
+`./test/run.sh` speaks 50 sentences through the package and compares every sample with the reference.
 
 ## Licence
 
