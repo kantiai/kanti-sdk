@@ -1,0 +1,21 @@
+{
+  "name": "tauri-plugin-kanti-tts-api",
+  "version": "1.0.0",
+  "description": "Your Tauri app speaks. A small English voice inside your app, the same on Mac, Windows and Linux. Offline, no API key, no click needed.",
+  "keywords": ["tauri", "tauri-plugin", "tauri2", "rust", "desktop", "notification", "tts", "text-to-speech", "speech", "speech-synthesis", "voice", "offline", "accessibility", "kanti"],
+  "homepage": "https://kantiai.com/?utm_source=npm_tauri&utm_medium=listing",
+  "repository": {"type": "git", "url": "git+https://github.com/kantiai/kanti-sdk.git", "directory": "tauri"},
+  "bugs": "https://github.com/kantiai/kanti-sdk/issues",
+  "author": "Kanti AI (https://kantiai.com)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {"types": "./index.d.ts", "default": "./index.js"},
+    "./package.json": "./package.json"
+  },
+  "files": ["index.js", "index.d.ts", "picture.svg"],
+  "dependencies": {"@tauri-apps/api": "^2.0.0"}
+}

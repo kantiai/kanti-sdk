@@ -1,10 +1,20 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<title>Kanti Tiny for Tauri</title>
-<h1>Read aloud</h1>
-<label>Text <input value="Good morning."></label>
-<button>Speak</button>
-<output></output>
-<script type="module" src="./reader.js"></script>
+<meta name="viewport" content="width=device-width">
+<title>Kettle</title>
+<link rel="stylesheet" href="./style.css">
+<main>
+  <h1>Kettle</h1>
+  <label>What should I say?
+    <input id="text" value="The kettle has boiled. Your tea is waiting.">
+  </label>
+  <div>
+    <button id="remind">In ten seconds</button>
+    <button id="now">Now</button>
+    <button id="stop">Stop</button>
+  </div>
+  <output>Press "In ten seconds" and hide the window. It speaks anyway.</output>
+</main>
+<script type="module" src="./app.js"></script>
 </html>

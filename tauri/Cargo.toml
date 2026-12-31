@@ -1,0 +1,28 @@
+[package]
+name = "tauri-plugin-kanti-tts"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.85"
+license = "Apache-2.0"
+description = "Your Tauri app speaks. A small English voice inside your app, the same on Mac, Windows and Linux, offline."
+homepage = "https://kantiai.com/?utm_source=crates_tauri&utm_medium=listing"
+repository = "https://github.com/kantiai/kanti-sdk"
+readme = "README.md"
+keywords = ["tauri", "tauri-plugin", "tts", "text-to-speech", "voice"]
+categories = ["multimedia::audio", "accessibility"]
+links = "tauri-plugin-kanti-tts"
+include = ["src", "permissions/default.toml", "build.rs", "README.md", "LICENSE"]
+
+[dependencies]
+kanti-tts = { version = "1.0.1", path = "../languages/rust/kanti-tts" }
+rodio = { version = "0.23", default-features = false, features = ["playback"] }
+serde = { version = "1", features = ["derive"] }
+tauri = { version = "2", default-features = false }
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }
+
+[dev-dependencies]
+tauri = { version = "2", default-features = false, features = ["test"] }
+
+[workspace]

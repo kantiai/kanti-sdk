@@ -1,13 +1,13 @@
 {
-  "name":"kanti-tauri-reader",
-  "private":true,
-  "type":"module",
-  "scripts":{
-    "dev":"vite --host 127.0.0.1 --port 1420 --strictPort",
-    "build":"vite build",
-    "start":"tauri icon icon.svg && tauri dev",
-    "desktop":"tauri icon icon.svg && tauri build --no-bundle"
+  "name": "kanti-tauri-kettle",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 1420 --strictPort",
+    "build": "vite build",
+    "start": "tauri icon icon.svg && tauri dev",
+    "desktop": "tauri icon icon.svg && tauri build --no-bundle"
   },
-  "dependencies":{"kanti-tts":"^1.0.0"},
-  "devDependencies":{"@tauri-apps/cli":"^2.13.1","vite":"^8.0.10"}
+  "dependencies": {"@tauri-apps/api": "^2.13.0", "tauri-plugin-kanti-tts-api": "^1.0.0"},
+  "devDependencies": {"@tauri-apps/cli": "^2.13.1", "vite": "^8.0.10"}
 }

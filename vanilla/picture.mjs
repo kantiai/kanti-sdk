@@ -10,7 +10,8 @@ const cards = {
   svelte: ["Your Svelte app reads aloud.", "One button or one function. SvelteKit too.", "<KantiSay text={post.body} />"],
   solid: ["Your Solid app reads aloud.", "One button or one function. Solid 1 and 2.", "<KantiSay text={post.body} />"],
   angular: ["Your Angular app reads aloud.", "One component, or one function with signals.", "<kanti-say [text]=\"post.body\" />"],
-  astro: ["A Listen button for every post.", "One line in your layout. The page reads itself.", "<KantiSay />"]
+  astro: ["A Listen button for every post.", "One line in your layout. The page reads itself.", "<KantiSay />"],
+  tauri: ["Your Tauri app speaks.", "From Rust or JavaScript. No click, and no server.", "app.kanti().speak(\"Your tea is ready.\");"]
 }
 const line = "No server. No key. Just press the button."
 const pcm = await say(line), seconds = pcm.length / 24000
