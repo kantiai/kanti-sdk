@@ -20,7 +20,6 @@ build-cmake/
 !phones/capacitor/dist/
 !games/native/bin/*
 !games/godot/addons/kanti/bin/*
-!games/love/kanti_native.so
-!games/solar2d/plugin/kanti.so
+!games/solar2d/plugin/*.tgz
 !games/unity/Assets/KantiTiny/Runtime/Plugins/**
 !games/gmod/addon/sound/kanti/*.wav

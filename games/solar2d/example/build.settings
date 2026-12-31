@@ -1,0 +1,16 @@
+local files = "https://raw.githubusercontent.com/kantiai/kanti-tts-solar2d/v1.0.1/plugin/"
+
+settings = {
+	plugins = {
+		["plugin.kanti"] = {
+			publisherId = "com.kantiai",
+			supportedPlatforms = {
+				["mac-sim"] = { url = files .. "mac-sim.tgz" },
+				macos = { url = files .. "mac-sim.tgz" },
+				iphone = { url = files .. "iphone.tgz" },
+				["iphone-sim"] = { url = files .. "iphone-sim.tgz" },
+				android = { url = files .. "android.tgz" },
+			},
+		},
+	},
+}
