@@ -8,14 +8,13 @@
 #include <stdlib.h>
 
 typedef struct {
-    pTHX;
     SV *cb;
     int aborted;
 } perl_stream_ctx;
 
 static int perl_stream_trampoline(const int16_t *pcm, size_t count, void *user) {
     perl_stream_ctx *ctx = (perl_stream_ctx *)user;
-    dTHXa(ctx->my_perl);
+    dTHX;
     dSP;
     ENTER;
     SAVETMPS;
@@ -120,7 +119,6 @@ _stream(text, cb, seed = 0)
             croak("kanti: callback must be a CODE reference");
         }
         perl_stream_ctx ctx;
-        ctx.my_perl = aTHX;
         ctx.cb = cb;
         ctx.aborted = 0;
         int r = kanti_stream(text, (uint32_t)seed, perl_stream_trampoline, &ctx);
