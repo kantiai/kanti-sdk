@@ -1,0 +1,10 @@
+#!/bin/sh
+# say "text": speaks it with Kanti Tiny. KANTI_SAY_FILE writes the text to a file instead (for the tests).
+set -eu
+HERE="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+[ -z "${KANTI_SAY_FILE:-}" ] || { echo "$1" >> "$KANTI_SAY_FILE"; exit 0; }
+WAV="$(mktemp "${TMPDIR:-/tmp}/kanti.XXXXXX")"
+trap 'rm -f "$WAV"' EXIT
+BIN="$HERE/bin/darwin-$(uname -m)/kanti-tts"
+"$BIN" " $1" "$WAV"
+afplay "$WAV"

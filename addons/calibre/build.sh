@@ -2,7 +2,7 @@
 set -eu
 DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 REPO_ROOT="$(CDPATH= cd -- "$DIR/.." && pwd)"
-CROSS="$REPO_ROOT/core/native/build/cross"
+CROSS="${KANTI_CROSS_OUT:-$REPO_ROOT/core/native/build/cross}"
 
 rm -rf "$DIR/plugin/native"
 mkdir -p "$DIR/plugin/native" "$DIR/dist"
@@ -27,6 +27,6 @@ else
 fi
 
 rm -rf "$DIR/plugin/__pycache__"
-rm -f "$DIR/dist/kanti-calibre-1.0.1.zip"
-(cd "$DIR/plugin" && zip -rq "$DIR/dist/kanti-calibre-1.0.1.zip" . -x "*/__pycache__/*" "*.pyc")
-ls -lh "$DIR/dist/kanti-calibre-1.0.1.zip"
+rm -f "$DIR/dist/kanti-calibre-1.0.2.zip"
+(cd "$DIR/plugin" && zip -rq "$DIR/dist/kanti-calibre-1.0.2.zip" . -x "*/__pycache__/*" "*.pyc")
+ls -lh "$DIR/dist/kanti-calibre-1.0.2.zip"

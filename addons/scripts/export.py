@@ -27,6 +27,7 @@ def main():
     p.add_argument("--libs", action="append", default=[])
     p.add_argument("--extra", action="append", default=[], help="FROM=TO, from the top of kanti-sdk")
     p.add_argument("--natives", default=os.environ.get("KANTI_CROSS_OUT", os.path.join(ROOT, "core/native/build/cross")))
+    p.add_argument("--only", default="", help="darwin, linux or windows: leave the other systems out")
     a = p.parse_args()
     src = a.addon if os.path.isdir(a.addon) else os.path.join(ROOT, a.addon)
     os.makedirs(a.dest, exist_ok=True)
@@ -37,7 +38,8 @@ def main():
     shutil.copytree(src, a.dest, dirs_exist_ok=True, symlinks=True,
                     ignore=shutil.ignore_patterns("build", "dist", "node_modules", "__pycache__", ".gradle", "*.wav"))
     for f in ("LICENSE", "NOTICE", "CMUDICT-LICENSE"):
-        own = os.path.exists(os.path.join(a.dest, f))  # Blender add-ons are GPL, only the voice is Apache-2.0.
+        there = os.path.join(a.dest, f)  # Blender add-ons are GPL, only the voice is Apache-2.0.
+        own = os.path.exists(there) and open(there, "rb").read() != open(os.path.join(ROOT, f), "rb").read()
         shutil.copy2(os.path.join(ROOT, f), os.path.join(a.dest, f + "-VOICE" if own else f))
     os.makedirs(os.path.join(a.dest, "test"), exist_ok=True)
     for f in ("sentences.txt", "expected.txt"):
@@ -59,6 +61,8 @@ def main():
     for spec in a.libs:
         kind, where = spec.split("=")
         for plat, name in KIND[kind].items():
+            if not plat.startswith(a.only):
+                continue
             d = os.path.join(a.dest, where, plat)
             os.makedirs(d, exist_ok=True)
             shutil.copy2(os.path.join(a.natives, plat, name), d)

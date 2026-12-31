@@ -10,15 +10,17 @@ The voice runs on your computer. There is no account, no API key and no network 
 
 1. Download `kanti-tts-1.0.1.zip` from the [latest release](https://github.com/kantiai/kanti-tts-jetbrains/releases/latest).
 2. In the IDE, open **Settings > Plugins**, click the gear, choose **Install Plugin from Disk...** and pick the file.
-3. Select some text and press Ctrl+Alt+Shift+K.
+3. Select some text and press Ctrl+Alt+Shift+G.
 
 ## What it does
 
-| Command | Keys | What you hear |
-|---|---|---|
-| Read Selection Aloud | Ctrl+Alt+Shift+K | The selected text, or the line you are on |
-| Read Error Line | Ctrl+Alt+Shift+E | The worst error or warning on the line |
-| Stop Speaking | Ctrl+Alt+Shift+X | Nothing, at once |
+| Command | What you hear |
+|---|---|
+| Read Selection Aloud, Ctrl+Alt+Shift+G | The selected text, or the line you are on. Press the keys again to stop |
+| Read Error Line | The worst error or warning on the line |
+| Stop Speaking | Nothing, at once |
+
+They are in the **Tools > Kanti Tiny** menu and in the right-click menu of the editor. Give the last two keys of your own in **Settings > Keymap**.
 
 You also hear when a run, a build or a test that took five seconds or more is done, and if it failed. Change the time or turn it off in **Settings > Tools > Kanti Tiny**.
 
@@ -31,7 +33,7 @@ English only. Good for long builds, proofreading and accessibility.
 
 ## Tested
 
-Every change runs [inside the real IntelliJ IDEA](.github/workflows/test.yml) on a Linux machine: 50 sentences are compared sample for sample, the keys are checked against the IDE's own keymap, and a recording proves that the speech reaches the sound card. The JetBrains Plugin Verifier checks it against 2023.2, 2024.3 and 2026.3.
+Every change runs [inside the real IntelliJ IDEA](.github/workflows/test.yml) on a Linux machine: 50 sentences are compared sample for sample, the shortcut is checked against the IDE's own keymap, and a recording proves that the speech reaches the sound card. The JetBrains Plugin Verifier checks it against 2023.2, 2024.3 and 2026.3.
 
 ## Build from source
 

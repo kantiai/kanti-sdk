@@ -2,11 +2,12 @@
 set -eu
 DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 REPO_ROOT="$(CDPATH= cd -- "$DIR/.." && pwd)"
-CROSS="$REPO_ROOT/core/native/build/cross"
+CROSS="${KANTI_CROSS_OUT:-$REPO_ROOT/core/native/build/cross}"
 
 rm -rf "$DIR/ext/native"
 mkdir -p "$DIR/ext/native" "$DIR/ext/icons" "$DIR/dist"
 cp "$REPO_ROOT/assets/icons/icon-32.png" "$DIR/ext/icons/icon-32.png"
+cp "$REPO_ROOT/core/python/kanti_voice.py" "$DIR/ext/"
 cp "$REPO_ROOT/LICENSE" "$REPO_ROOT/NOTICE" "$REPO_ROOT/CMUDICT-LICENSE" "$DIR/ext/"
 
 if [ -d "$CROSS" ]; then
@@ -26,6 +27,6 @@ else
   fi
 fi
 
-rm -f "$DIR/dist/kanti-tts-1.0.1.oxt"
-(cd "$DIR/ext" && zip -rq "$DIR/dist/kanti-tts-1.0.1.oxt" . -x "*/__pycache__/*" "*.pyc")
-ls -lh "$DIR/dist/kanti-tts-1.0.1.oxt"
+rm -f "$DIR/dist/kanti-tts-1.0.2.oxt"
+(cd "$DIR/ext" && zip -rq "$DIR/dist/kanti-tts-1.0.2.oxt" . -x "*/__pycache__/*" "*.pyc")
+ls -lh "$DIR/dist/kanti-tts-1.0.2.oxt"

@@ -1,42 +1,56 @@
-# Kanti Tiny for Emacs
+# Emacs, read aloud
 
-This Emacs package reads regions and Flymake diagnostics aloud and tells you when a long `M-x compile` is done. The voice runs on your computer and needs no API key.
+Your compile is done. Emacs tells you, out loud, while you look at something else.
+
+![Emacs after a compilation: the voice says that it finished](preview.png)
+
+A small English voice for Emacs. 254 KB, on your computer, with no account and no network request when it speaks.
+
+**[Hear it first](https://kantiai.com/?utm_source=emacs&utm_medium=listing)**: type a sentence and listen in your browser.
 
 ## Install
 
-Build the command line voice and put it on your `PATH`:
-
-```sh
-git clone https://github.com/kantiai/kanti-sdk
-cd kanti-sdk/addons
-make -C core/native cli
-sudo install core/native/build/kanti-tts /usr/local/bin/
-```
-
-Then add the package to your init file:
+Emacs 29 or newer. Paste this into `*scratch*` and press `C-x C-e` after the last bracket:
 
 ```elisp
-(add-to-list 'load-path "/path/to/kanti-sdk/addons/emacs")
-(require 'kanti-tts)
-(kanti-compilation-notify-mode 1)
+(package-vc-install "https://github.com/kantiai/kanti-tts.el")
 ```
 
-## Example
+Then `M-x kanti-tts-speak RET Your coffee is ready. RET`
+
+That is all: the voice program for Linux, macOS and Windows is in the package.
+
+Emacs 27 and 28: clone this repository, add its folder to `load-path` and `(require 'kanti-tts)`.
+
+## Set it up
 
 ```elisp
-(require 'kanti-tts)
-(global-set-key (kbd "C-c k r") #'kanti-read-region)
-(global-set-key (kbd "C-c k e") #'kanti-read-error)
-(global-set-key (kbd "C-c k x") #'kanti-stop)
-(kanti-speak "Compilation finished with zero errors.")
+(kanti-tts-compilation-mode 1)                       ; say when a long compile is done
+(global-set-key (kbd "C-c v") #'kanti-tts-read-dwim) ; read the region or paragraph, press again to stop
+(global-set-key (kbd "C-c e") #'kanti-tts-read-error); read the error on this line
 ```
 
-## Build from source
+| Command | What it does |
+|---|---|
+| `kanti-tts-read-dwim` | Reads the region, or the paragraph at point. Again: stops |
+| `kanti-tts-read-error` | Reads the Flymake or Flycheck errors of this line |
+| `kanti-tts-compilation-mode` | "Compilation finished after 42 seconds." |
+| `kanti-tts-speak` | Speaks what you type. From Lisp: `(kanti-tts-speak "Done.")` |
+| `kanti-tts-write-wav` | Writes the region to a WAV file, 24 kHz mono |
+| `kanti-tts-stop` | Stops |
 
-```sh
-make -C core/native all && ./emacs/test/proof.sh
+A hook for Org timers:
+
+```elisp
+(add-hook 'org-timer-done-hook (lambda () (kanti-tts-speak "Time is up.")))
 ```
+
+English only. On Linux it plays through `paplay`, `pw-play`, `aplay` or `ffplay`.
+
+## Tested
+
+[Every change runs in the real Emacs](.github/workflows/test.yml): 27.2, 28.2, 29.4 and 30.2 on Linux, and 30.2 on macOS and Windows. 50 sentences are compared sample for sample.
 
 ## Licence
 
-Apache-2.0. Includes `NOTICE` and `CMUDICT-LICENSE`.
+Apache-2.0. The voice comes from the [Kanti SDK](https://github.com/kantiai/kanti-sdk), with `NOTICE` and `CMUDICT-LICENSE`.

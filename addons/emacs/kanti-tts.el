@@ -1,226 +1,251 @@
-;;; kanti-tts.el --- Offline English text to speech with Kanti Tiny -*- lexical-binding: t; -*-
+;;; kanti-tts.el --- Speak text with a small offline voice -*- lexical-binding: t; -*-
 
 ;; Copyright (C) 2026 Kanti AI
+
 ;; Author: Kanti AI <desk@kantiai.com>
-;; URL: https://kantiai.com
+;; Assisted-by: Claude:claude-opus-5-6
+;; URL: https://github.com/kantiai/kanti-tts.el
 ;; Version: 1.0.1
 ;; Package-Requires: ((emacs "27.1"))
-;; Keywords: multimedia, tools, convenience
-
-;; Licensed under the Apache License, Version 2.0 (the "License").
-;; Ships NOTICE and CMUDICT-LICENSE.
+;; Keywords: multimedia, convenience
+;; SPDX-License-Identifier: Apache-2.0
 
 ;;; Commentary:
 
-;; English text to speech in 254 KB, engine included.
-;; Read regions, Flymake/Flycheck diagnostics, and long compilation finishes
-;; offline with no API key.
+;; Emacs reads aloud: a region, a paragraph, the error at point, and
+;; "Compilation finished in 42 seconds" when you have looked away.
+;; The voice is Kanti Tiny.  It is 254 KB, speaks English and runs on
+;; your computer, with no account and no network request.
+;;
+;;   M-x kanti-tts-read-dwim          region, or the paragraph at point
+;;   M-x kanti-tts-read-error         the Flymake or Flycheck error here
+;;   M-x kanti-tts-stop               be quiet
+;;   M-x kanti-tts-compilation-mode   say when a long compile is done
+;;
+;; A package installed from the repository finds the voice program in its
+;; own folder.  From MELPA, install it with: npm install -g kanti-tts
 
 ;;; Code:
 
 (require 'subr-x)
+(require 'thingatpt)
 
 (declare-function flymake-diagnostics "flymake" (&optional beg end))
-(declare-function flymake-diagnostic-text "flymake" (diag))
+(declare-function flymake-diagnostic-text "flymake" (diag &rest parts))
+(declare-function flycheck-overlay-errors-at "flycheck" (pos))
+(declare-function flycheck-error-message "flycheck" (err))
+
+(defvar w32-ansi-code-page)
 
 (defgroup kanti-tts nil
-  "Offline English text to speech using Kanti Tiny."
-  :group 'tools
-  :prefix "kanti-")
+  "Speak text with a small offline voice."
+  :group 'multimedia
+  :prefix "kanti-tts-")
 
-(defcustom kanti-cli "kanti-tts"
-  "Path to the kanti-tts CLI binary."
-  :type 'string
-  :group 'kanti-tts)
+(defcustom kanti-tts-program nil
+  "The voice program, or nil to find it.
+Nil means the program in this package's folder, then `kanti-tts' on PATH."
+  :type '(choice (const :tag "Find it" nil) file))
 
-(defcustom kanti-seed #x5EED1234
-  "Deterministic synthesis seed."
-  :type 'integer
-  :group 'kanti-tts)
+(defcustom kanti-tts-player nil
+  "Command that plays a WAV file, as a list of strings, or nil to find one.
+The name of the file is added at the end."
+  :type '(choice (const :tag "Find one" nil) (repeat string)))
 
-(defcustom kanti-compile-min-seconds 5
-  "Minimum compilation duration in seconds before announcing finish."
-  :type 'number
-  :group 'kanti-tts)
+(defcustom kanti-tts-seed nil
+  "A number for another way of saying the same words, or nil.
+The same number always gives the same sound."
+  :type '(choice (const :tag "Default" nil) integer))
 
-(defconst kanti-sample-rate 24000
-  "Output sample rate in Hz.")
+(defcustom kanti-tts-compilation-seconds 5
+  "Say that a compilation is done only if it took this many seconds."
+  :type 'number)
 
-(defvar kanti--queue nil)
-(defvar kanti--active-proc nil)
-(defvar kanti--active-wav nil)
-(defvar kanti--compile-start-time nil)
+(defconst kanti-tts--folder
+  (file-name-directory (or load-file-name buffer-file-name default-directory))
+  "Where this package is installed.")
 
-(defun kanti--resolve-cli ()
-  "Return the executable path for `kanti-cli' or signal a clear error."
-  (or (and (file-executable-p kanti-cli) (not (file-directory-p kanti-cli)) kanti-cli)
-      (executable-find kanti-cli)
-      (and (eq system-type 'windows-nt) (executable-find (concat kanti-cli ".exe")))
-      (user-error "KantiError: could not find %s on PATH (customize `kanti-cli')" kanti-cli)))
+(defvar kanti-tts--queue nil "Pieces of text that wait.")
+(defvar kanti-tts--process nil "The process that speaks now.")
 
-(defun kanti--player-command (wav-file)
-  "Return the command list to play WAV-FILE on the current OS."
-  (let ((override (getenv "KANTI_AUDIO_PLAYER")))
-    (cond
-     ((and override (not (string-empty-p override)))
-      (list override wav-file))
-     ((eq system-type 'darwin) (list "afplay" wav-file))
-     ((eq system-type 'windows-nt)
-      (let ((esc (replace-regexp-in-string "'" "''" wav-file t t)))
-        (list "powershell" "-NoProfile" "-NonInteractive" "-Command"
-              (format "(New-Object System.Media.SoundPlayer '%s').PlaySync()" esc))))
-     ((executable-find "paplay") (list "paplay" wav-file))
-     ((executable-find "aplay") (list "aplay" "-q" wav-file))
-     ((executable-find "pw-play") (list "pw-play" wav-file))
-     ((executable-find "ffplay") (list "ffplay" "-nodisp" "-autoexit" "-loglevel" "quiet" wav-file))
-     (t (error "No audio player found (afplay, paplay, aplay, pw-play, ffplay)")))))
+(defun kanti-tts--program ()
+  "Return the voice program, or signal an error with the way to get it."
+  (let* ((arm (string-match-p "\\`\\(aarch64\\|arm64\\)" system-configuration))
+         (own (expand-file-name
+               (pcase system-type
+                 ('darwin (if arm "bin/darwin-arm64/kanti-tts" "bin/darwin-x86_64/kanti-tts"))
+                 ('windows-nt "bin/windows-x86_64/kanti-tts.exe")
+                 (_ (if arm "bin/linux-aarch64/kanti-tts" "bin/linux-x86_64/kanti-tts")))
+               kanti-tts--folder)))
+    (or (and kanti-tts-program (executable-find kanti-tts-program))
+        (and (not kanti-tts-program) (file-executable-p own) own)
+        (and (not kanti-tts-program) (executable-find "kanti-tts"))
+        (user-error "No voice program found.  Run: npm install -g kanti-tts"))))
 
-(defun kanti--cleanup-wav (wav)
-  "Delete temporary WAV file if it exists."
-  (when (and wav (file-exists-p wav))
-    (ignore-errors (delete-file wav))))
+(defun kanti-tts--player (wav)
+  "Return the command that plays WAV."
+  (cond
+   (kanti-tts-player (append kanti-tts-player (list wav)))
+   ((eq system-type 'darwin) (list "afplay" wav))
+   ((eq system-type 'windows-nt)
+    (list "powershell" "-NoProfile" "-NonInteractive" "-Command"
+          (format "(New-Object System.Media.SoundPlayer '%s').PlaySync()"
+                  (replace-regexp-in-string "'" "''" wav t t))))
+   ((executable-find "paplay") (list "paplay" wav))
+   ((executable-find "pw-play") (list "pw-play" wav))
+   ((executable-find "aplay") (list "aplay" "-q" wav))
+   ((executable-find "ffplay") (list "ffplay" "-nodisp" "-autoexit" "-loglevel" "quiet" wav))
+   (t (user-error "No sound player found.  Set `kanti-tts-player'"))))
 
-(defun kanti--drain-queue ()
-  "Start synthesizing and playing the next queued utterance."
-  (when (and (not kanti--active-proc) kanti--queue)
-    (let* ((cli (kanti--resolve-cli))
-           (item (pop kanti--queue))
-           (text (plist-get item :text))
-           (seed (or (plist-get item :seed) kanti-seed))
-           (wav (make-temp-file "kanti-emacs-" nil ".wav"))
-           (started nil))
-      (unwind-protect
-          (let ((proc (make-process
-                       :name "kanti-tts-synth"
-                       :command (list cli "--stdin" "-o" wav "--seed" (format "0x%X" seed))
-                       :connection-type 'pipe
-                       :sentinel
-                       (lambda (p _event)
-                         (when (memq (process-status p) '(exit signal))
-                           (if (not (eq p kanti--active-proc))
-                               (kanti--cleanup-wav wav)
-                             (if (and (eq (process-status p) 'exit)
-                                      (= (process-exit-status p) 0)
-                                      (file-exists-p wav))
-                                 (let ((play-proc
-                                        (condition-case nil
-                                            (make-process
-                                             :name "kanti-tts-play"
-                                             :command (kanti--player-command wav)
-                                             :connection-type 'pipe
-                                             :sentinel
-                                             (lambda (pp _ev)
-                                               (when (memq (process-status pp) '(exit signal))
-                                                 (kanti--cleanup-wav wav)
-                                                 (when (eq pp kanti--active-proc)
-                                                   (setq kanti--active-proc nil
-                                                         kanti--active-wav nil)
-                                                   (kanti--drain-queue)))))
-                                          (error nil))))
-                                   (if play-proc
-                                       (setq kanti--active-proc play-proc)
-                                     (kanti--cleanup-wav wav)
-                                     (setq kanti--active-proc nil
-                                           kanti--active-wav nil)
-                                     (kanti--drain-queue)))
-                               (kanti--cleanup-wav wav)
-                               (setq kanti--active-proc nil
-                                     kanti--active-wav nil)
-                               (kanti--drain-queue))))))))
-            (setq kanti--active-wav wav
-                  kanti--active-proc proc
-                  started t)
-            (process-send-string proc text)
-            (process-send-eof proc))
-        (unless started
-          (kanti--cleanup-wav wav))))))
+(defun kanti-tts--pieces (text)
+  "Cut TEXT into pieces of whole sentences, for a quick start."
+  (let (pieces)
+    (with-temp-buffer
+      (insert (string-trim (replace-regexp-in-string "[ \t\n\r\f]+" " " text)))
+      (goto-char (point-min))
+      (while (not (eobp))
+        (let ((from (point)))
+          (forward-char (min 300 (- (point-max) (point))))
+          (unless (eobp)
+            (cond ((re-search-backward "[.!?;] " from t) (forward-char 2))
+                  ((re-search-backward " " (1+ from) t) (forward-char 1))))
+          (push (string-trim (buffer-substring-no-properties from (point))) pieces))))
+    (delete "" (nreverse pieces))))
 
-;;;###autoload
-(defun kanti-speak (text &optional seed)
-  "Speak TEXT offline using Kanti Tiny without blocking Emacs."
-  (interactive "sSpeak text: ")
-  (let ((clean (string-trim (or text ""))))
-    (when (string-empty-p clean)
-      (user-error "KantiEmptyTextError: text to speak must not be empty"))
-    (setq kanti--queue (append kanti--queue (list (list :text clean :seed (or seed kanti-seed)))))
-    (kanti--drain-queue)))
+(defun kanti-tts--command (text wav)
+  "Return the command that writes TEXT, spoken, to the file WAV."
+  ;; A leading space keeps a text such as "-5 degrees" from looking like an option.
+  (append (list (kanti-tts--program)
+                (if (string-prefix-p "-" text) (concat " " text) text)
+                wav)
+          (and kanti-tts-seed (list "--seed" (number-to-string kanti-tts-seed)))))
+
+(defun kanti-tts--run (command wav next)
+  "Run COMMAND, then call NEXT.  Delete WAV on an error."
+  (let ((errors (generate-new-buffer " *kanti-tts*"))
+        (coding-system-for-write (kanti-tts--coding)))
+    (setq kanti-tts--process
+          (make-process
+           :name "kanti-tts" :command command :buffer errors :connection-type 'pipe :noquery t
+           :sentinel
+           (lambda (process _event)
+             (unless (process-live-p process)
+               (let ((problem (and (/= 0 (process-exit-status process))
+                                   (with-current-buffer errors (string-trim (buffer-string))))))
+                 (kill-buffer errors)
+                 (cond
+                  ((not (eq process kanti-tts--process)) (delete-file wav)) ; stopped
+                  (problem
+                   (delete-file wav)
+                   (setq kanti-tts--process nil kanti-tts--queue nil)
+                   (message "Kanti could not speak: %s" problem))
+                  (t (setq kanti-tts--process nil)
+                     (funcall next))))))))))
+
+(defun kanti-tts--next ()
+  "Speak the next piece that waits."
+  (when (and kanti-tts--queue (not kanti-tts--process))
+    (let ((wav (make-temp-file "kanti-tts-" nil ".wav")))
+      (kanti-tts--run (kanti-tts--command (pop kanti-tts--queue) wav) wav
+                      (lambda ()
+                        (kanti-tts--run (kanti-tts--player wav) wav
+                                        (lambda ()
+                                          (delete-file wav)
+                                          (kanti-tts--next))))))))
+
+(defun kanti-tts--coding ()
+  "Return how a program gets its arguments: Windows wants its own code page."
+  (if (boundp 'w32-ansi-code-page) (intern (format "cp%d" w32-ansi-code-page)) 'utf-8))
 
 ;;;###autoload
-(defun kanti-say (text out-wav &optional seed)
-  "Synthesize TEXT to 24 kHz mono WAV file at OUT-WAV."
-  (let ((clean (string-trim (or text ""))))
-    (when (string-empty-p clean)
-      (error "KantiEmptyTextError: text to speak must not be empty"))
-    (let ((cli (kanti--resolve-cli)))
-      (with-temp-buffer
-        (insert clean)
-        (let ((rc (call-process-region
-                   (point-min) (point-max) cli nil nil nil
-                   "--stdin" "-o" out-wav "--seed" (format "0x%X" (or seed kanti-seed)))))
-          (unless (= rc 0)
-            (error "KantiSynthesisError: kanti-tts exited with %d" rc)))))
-    out-wav))
+(defun kanti-tts-speak (text)
+  "Speak TEXT.  Emacs stays free while it speaks."
+  (interactive "sSpeak: ")
+  (let ((pieces (kanti-tts--pieces text)))
+    (unless pieces (user-error "There is no text to speak"))
+    (kanti-tts--program)
+    (setq kanti-tts--queue (append kanti-tts--queue pieces))
+    (kanti-tts--next)))
 
 ;;;###autoload
-(defun kanti-stop ()
-  "Stop any ongoing Kanti Tiny playback and clear the queue."
+(defun kanti-tts-write-wav (text file)
+  "Write TEXT, spoken, to FILE: a WAV file, 24 kHz mono."
+  (interactive
+   (list (if (use-region-p)
+             (buffer-substring-no-properties (region-beginning) (region-end))
+           (read-string "Speak: "))
+         (read-file-name "Write to WAV file: ")))
+  (setq file (expand-file-name file))
+  (when (string-empty-p (string-trim text)) (user-error "There is no text to speak"))
+  (with-temp-buffer
+    (let* ((coding-system-for-write (kanti-tts--coding))
+           (command (kanti-tts--command (string-trim text) file))
+           (status (apply #'call-process (car command) nil t nil (cdr command))))
+      (unless (eq status 0)
+        (error "Kanti could not speak: %s" (string-trim (buffer-string))))))
+  file)
+
+;;;###autoload
+(defun kanti-tts-stop ()
+  "Stop speaking and forget what waits."
   (interactive)
-  (setq kanti--queue nil)
-  (when (process-live-p kanti--active-proc)
-    (delete-process kanti--active-proc))
-  (setq kanti--active-proc nil)
-  (kanti--cleanup-wav kanti--active-wav)
-  (setq kanti--active-wav nil))
+  (setq kanti-tts--queue nil)
+  (let ((process kanti-tts--process))
+    (setq kanti-tts--process nil)
+    (when (process-live-p process) (delete-process process))))
 
 ;;;###autoload
-(defun kanti-read-region (start end)
-  "Speak active region between START and END, or the current line."
-  (interactive (if (use-region-p)
-                   (list (region-beginning) (region-end))
-                 (list (line-beginning-position) (line-end-position))))
-  (kanti-speak (buffer-substring-no-properties start end)))
-
-;;;###autoload
-(defun kanti-read-error ()
-  "Speak the Flymake diagnostic at point, if available."
+(defun kanti-tts-read-dwim ()
+  "Read the region aloud, or the paragraph at point.  Stop if it already speaks."
   (interactive)
-  (if (and (bound-and-true-p flymake-mode) (fboundp 'flymake-diagnostics))
-      (let ((diags (flymake-diagnostics (line-beginning-position) (line-end-position))))
-        (if diags
-            (kanti-speak (format "Line %d: %s"
-                                 (line-number-at-pos)
-                                 (flymake-diagnostic-text (car diags))))
-          (kanti-speak "No errors on this line.")))
-    (kanti-speak (buffer-substring-no-properties (line-beginning-position) (line-end-position)))))
-
-(defun kanti--on-compilation-start (_proc)
-  "Record compilation start timestamp."
-  (setq kanti--compile-start-time (float-time)))
-
-(defun kanti--on-compilation-finish (_buf status)
-  "Announce compilation completion if duration exceeds `kanti-compile-min-seconds'."
-  (let ((elapsed (if kanti--compile-start-time
-                     (- (float-time) kanti--compile-start-time)
-                   0)))
-    (setq kanti--compile-start-time nil)
-    (when (>= elapsed kanti-compile-min-seconds)
-      (let ((secs (max 1 (round elapsed)))
-            (clean-status (string-trim status)))
-        (if (string-prefix-p "finished" clean-status)
-            (kanti-speak (format "Compilation finished in %d seconds." secs))
-          (kanti-speak (format "Compilation failed: %s after %d seconds." clean-status secs)))))))
+  (if kanti-tts--process
+      (kanti-tts-stop)
+    (kanti-tts-speak (if (use-region-p)
+                         (buffer-substring-no-properties (region-beginning) (region-end))
+                       (or (thing-at-point 'paragraph t) "")))))
 
 ;;;###autoload
-(define-minor-mode kanti-compilation-notify-mode
-  "Speak when long compilations finish."
+(defun kanti-tts-read-error ()
+  "Read the Flymake or Flycheck errors of this line aloud."
+  (interactive)
+  (let ((errors
+         (append
+          (and (bound-and-true-p flymake-mode)
+               (mapcar #'flymake-diagnostic-text
+                       (flymake-diagnostics (line-beginning-position) (line-end-position))))
+          (and (bound-and-true-p flycheck-mode)
+               (delq nil (mapcar #'flycheck-error-message (flycheck-overlay-errors-at (point))))))))
+    (kanti-tts-speak (if errors
+                         (format "Line %d. %s" (line-number-at-pos) (string-join errors ". "))
+                       "No error on this line."))))
+
+(defvar-local kanti-tts--compilation-start nil)
+
+(defun kanti-tts--compilation-start (_process)
+  "Remember when the compilation began."
+  (setq kanti-tts--compilation-start (float-time)))
+
+(defun kanti-tts--compilation-finish (buffer status)
+  "Say how the compilation in BUFFER went.  STATUS is the text from Emacs."
+  (let* ((start (buffer-local-value 'kanti-tts--compilation-start buffer))
+         (seconds (if start (- (float-time) start) 0)))
+    ;; Grep and friends also run as compilations: only speak for real ones.
+    (when (and start (>= seconds kanti-tts-compilation-seconds)
+               (with-current-buffer buffer (eq major-mode 'compilation-mode)))
+      (kanti-tts-speak (format "Compilation %s after %s."
+                               (if (string-prefix-p "finished" status) "finished" "failed")
+                               (format-seconds "%H, %M, %z%S" (max 1 (round seconds))))))))
+
+;;;###autoload
+(define-minor-mode kanti-tts-compilation-mode
+  "Say when a long compilation is done, and whether it worked."
   :global t
-  :group 'kanti-tts
-  (if kanti-compilation-notify-mode
+  (if kanti-tts-compilation-mode
       (progn
-        (add-hook 'compilation-start-hook #'kanti--on-compilation-start)
-        (add-hook 'compilation-finish-functions #'kanti--on-compilation-finish))
-    (remove-hook 'compilation-start-hook #'kanti--on-compilation-start)
-    (remove-hook 'compilation-finish-functions #'kanti--on-compilation-finish)))
+        (add-hook 'compilation-start-hook #'kanti-tts--compilation-start)
+        (add-hook 'compilation-finish-functions #'kanti-tts--compilation-finish))
+    (remove-hook 'compilation-start-hook #'kanti-tts--compilation-start)
+    (remove-hook 'compilation-finish-functions #'kanti-tts--compilation-finish)))
 
 (provide 'kanti-tts)
 ;;; kanti-tts.el ends here

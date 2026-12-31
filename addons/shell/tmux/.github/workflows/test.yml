@@ -1,0 +1,36 @@
+name: Test in the real tmux
+on:
+  push: { paths-ignore: ["*.md", "*.png"] }
+  workflow_dispatch:
+jobs:
+  test:
+    strategy: { matrix: { os: [ubuntu-24.04, ubuntu-22.04, ubuntu-24.04-arm, macos-15] }, fail-fast: false }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          if [ $RUNNER_OS = Linux ]; then sudo apt-get update -qq; sudo apt-get install -y -qq tmux >/dev/null; else brew install -q tmux; fi
+      - run: sh test/test.sh
+      - name: Installed by the real TPM
+        run: |
+          export HOME=$RUNNER_TEMP/h; mkdir -p $HOME/.tmux/plugins; cd $HOME
+          git clone -q --depth 1 https://github.com/tmux-plugins/tpm .tmux/plugins/tpm
+          printf "set -g @plugin 'tmux-plugins/tpm'\nset -g @plugin 'kantiai/tmux-kanti'\nrun '~/.tmux/plugins/tpm/tpm'\n" > .tmux.conf
+          tmux new-session -d; .tmux/plugins/tpm/bin/install_plugins; tmux source .tmux.conf; sleep 2
+          tmux list-keys -T prefix | grep tmux-kanti
+          sh .tmux/plugins/tmux-kanti/test/test.sh
+  picture:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq tmux xterm xvfb imagemagick fonts-jetbrains-mono >/dev/null
+          printf '#!/bin/sh\nexec sleep 1\n' | sudo tee /usr/local/bin/paplay >/dev/null; sudo chmod +x /usr/local/bin/paplay
+          mkdir /tmp/api; printf 'all:\n\t@for i in 41 42 43 44 45 46 47; do echo "[$$i/60] compiling src/module_$$i.c"; sleep 1; done\n' > /tmp/api/Makefile
+          export DISPLAY=:9; Xvfb :9 -screen 0 1200x420x24 & sleep 2
+          xterm -fa "JetBrains Mono" -fs 17 -bg '#11131a' -fg '#e6e6e6' -bw 0 -geometry 85x12+0+0 -e "cd /tmp/api; tmux -f /dev/null new-session -n api 'PS1=\"$ \" sh'" & sleep 3
+          tmux run-shell "$PWD/kanti.tmux"; tmux set -g status-style bg='#34D399',fg='#11131a'; tmux set -g message-style bg='#34D399',fg='#11131a'; tmux set -g display-time 5000
+          tmux send-keys 'make' Enter; sleep 5
+          tmux run-shell -b "$PWD/scripts/announce.sh '#{pane_id}'"; sleep 1; import -window root preview.png
+      - uses: actions/upload-artifact@v4
+        with: { name: picture, path: preview.png }

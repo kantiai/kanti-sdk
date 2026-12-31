@@ -1,0 +1,36 @@
+name: Test in real shells
+on:
+  push: { paths-ignore: ["*.md", "*.png"] }
+  workflow_dispatch:
+jobs:
+  unix:
+    strategy: { matrix: { os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15] }, fail-fast: false }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          if [ $RUNNER_OS = Linux ]; then sudo apt-get update -qq; sudo apt-get install -y -qq zsh tmux pulseaudio pulseaudio-utils >/dev/null; else brew install -q tmux; fi
+      - name: Oh My Zsh, installed the way the page says
+        run: |
+          export HOME=$RUNNER_TEMP/home; mkdir $HOME; echo OMZ_HOME=$HOME >> $GITHUB_ENV; touch $HOME/.zshrc
+          CHSH=no RUNZSH=no sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" >/dev/null
+          cp -R $PWD $HOME/.oh-my-zsh/custom/plugins/kanti-notify
+          zsh -ic 'omz plugin enable kanti-notify' || true
+          grep '^plugins' $HOME/.zshrc
+      - run: sh test/test.sh
+      - name: The sound card hears it
+        if: runner.os == 'Linux'
+        run: |
+          pulseaudio --start --exit-idle-time=-1; pactl load-module module-null-sink sink_name=out rate=24000 channels=1 format=s16le; pactl set-default-sink out
+          parec --latency-msec=30 -d out.monitor --raw --format=s16le --rate=24000 --channels=1 > /tmp/a.raw & P=$!
+          ./kanti-notify "Your coffee is ready."; ./kanti-notify "One." & ./kanti-notify "Two." ; wait %2
+          ./kanti-notify "This is a long sentence that nobody will hear until its end, because somebody stops it." & sleep 1; ./kanti-notify --stop; wait $!
+          test ! -e /tmp/kanti-notify-$(id -u).lock
+          kill $P; python3 test/heard.py /tmp/a.raw 2
+  windows:
+    runs-on: windows-2025
+    strategy: { matrix: { shell: [pwsh, powershell] } }
+    steps:
+      - uses: actions/checkout@v4
+      - shell: cmd
+        run: ${{ matrix.shell }} -NoProfile -ExecutionPolicy Bypass -File test\windows.ps1

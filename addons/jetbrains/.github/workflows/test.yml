@@ -23,7 +23,7 @@ jobs:
           printf 'pcm.!default pulse\nctl.!default pulse\n' > ~/.asoundrc
       - name: Tests inside IntelliJ IDEA
         run: |
-          parec -d out.monitor --raw --format=s16le --rate=24000 --channels=1 > /tmp/heard.raw & P=$!
+          parec --latency-msec=30 -d out.monitor --raw --format=s16le --rate=24000 --channels=1 > /tmp/heard.raw & P=$!
           KANTI_JNI_PATH=$PWD/build/native/linux-x86_64/libkanti_jni.so gradle test --console=plain
           kill $P
           python3 test/heard.py /tmp/heard.raw

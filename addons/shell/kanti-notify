@@ -1,26 +1,27 @@
 #!/bin/sh
 set -eu
 
-# kanti-notify: announce when a command finishes, or speak a message offline via Kanti Tiny.
-# Usage:
-#   kanti-notify "Build finished."
-#   kanti-notify --status 0 --duration 14 --cmd "cargo test"
+# kanti-notify: say when a command is done, or say anything else.
+#   kanti-notify "Your coffee is ready."
 #   kanti-notify -- make test
-#   kanti-notify --lines test/sentences.txt
+#   some-command | kanti-notify --stdin
+#   kanti-notify --stop
 
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
-KANTI_BIN="${KANTI_BIN:-}"
-if [ -z "$KANTI_BIN" ]; then
-  if [ -x "$SCRIPT_DIR/../core/native/build/kanti-tts" ]; then
-    KANTI_BIN="$SCRIPT_DIR/../core/native/build/kanti-tts"
-  else
-    KANTI_BIN="kanti-tts"
-  fi
+if [ -z "${KANTI_BIN:-}" ]; then
+  case "$(uname -s)-$(uname -m)" in
+    Darwin-arm64) KANTI_BIN="$SCRIPT_DIR/bin/darwin-arm64/kanti-tts" ;;
+    Darwin-*) KANTI_BIN="$SCRIPT_DIR/bin/darwin-x86_64/kanti-tts" ;;
+    Linux-aarch64|Linux-arm64) KANTI_BIN="$SCRIPT_DIR/bin/linux-aarch64/kanti-tts" ;;
+    Linux-x86_64) KANTI_BIN="$SCRIPT_DIR/bin/linux-x86_64/kanti-tts" ;;
+    *) KANTI_BIN="$SCRIPT_DIR/bin/windows-x86_64/kanti-tts.exe" ;;
+  esac
+  [ -x "$KANTI_BIN" ] || KANTI_BIN="$SCRIPT_DIR/../core/native/build/kanti-tts"
+  [ -x "$KANTI_BIN" ] || KANTI_BIN="kanti-tts" # npm install -g kanti-tts
 fi
 
-KANTI_SEED="${KANTI_SEED:-0x5EED1234}"
 TMP_BASE="${KANTI_TMPDIR:-${TMPDIR:-/tmp}}"
-LOCK_DIR="$TMP_BASE/kanti-notify.lock"
+LOCK_DIR="$TMP_BASE/kanti-notify-$(id -u).lock"
 
 format_duration() {
   secs="$1"
@@ -42,28 +43,35 @@ format_duration() {
 }
 
 play_wav() {
-  wav="$1"
-  if command -v afplay >/dev/null 2>&1 && afplay "$wav"; then return 0; fi
-  if command -v paplay >/dev/null 2>&1 && paplay "$wav"; then return 0; fi
-  if command -v aplay >/dev/null 2>&1 && aplay -q "$wav"; then return 0; fi
-  if command -v pw-play >/dev/null 2>&1 && pw-play "$wav"; then return 0; fi
-  if command -v ffplay >/dev/null 2>&1 && ffplay -nodisp -autoexit -loglevel quiet "$wav"; then return 0; fi
+  for player in afplay paplay pw-play "aplay -q" "ffplay -nodisp -autoexit -loglevel quiet"; do
+    command -v "${player%% *}" >/dev/null 2>&1 || continue
+    $player "$1" &
+    echo $! > "$LOCK_DIR/pid"
+    wait $! && return 0
+    [ -f "$LOCK_DIR/pid" ] || return 0 # stopped by kanti-notify --stop
+  done
+  echo "kanti-notify: no sound player worked (afplay, paplay, pw-play, aplay, ffplay)." >&2
   return 1
 }
 
-acquire_lock() {
-  tries=0
+stop_speaking() {
+  pid="$(cat "$LOCK_DIR/pid" 2>/dev/null || true)"
+  [ -n "$pid" ] || return 1
+  rm -f "$LOCK_DIR/pid"
+  kill "$pid" 2>/dev/null
+}
+
+acquire_lock() { # one voice at a time; a lock without a living owner is taken over
   while ! mkdir "$LOCK_DIR" 2>/dev/null; do
-    tries=$((tries + 1))
-    if [ "$tries" -gt 100 ]; then
-      rmdir "$LOCK_DIR" 2>/dev/null || true
-      break
-    fi
+    owner="$(cat "$LOCK_DIR/owner" 2>/dev/null || true)"
+    if [ -n "$owner" ] && ! kill -0 "$owner" 2>/dev/null; then release_lock; continue; fi
     sleep 0.1
   done
+  echo $$ > "$LOCK_DIR/owner"
 }
 
 release_lock() {
+  rm -f "$LOCK_DIR/pid" "$LOCK_DIR/owner"
   rmdir "$LOCK_DIR" 2>/dev/null || true
 }
 
@@ -73,22 +81,23 @@ speak_text() {
   dry_run="${3:-0}"
   trimmed="$(printf "%s" "$msg" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
   if [ -z "$trimmed" ]; then
-    echo "KantiEmptyTextError: text to speak must not be empty." >&2
+    echo "kanti-notify: there is no text to speak." >&2
     exit 3
   fi
   if [ "$dry_run" = "1" ]; then
     printf "%s\n" "$trimmed"
     return 0
   fi
+  case "$trimmed" in -*) trimmed=" $trimmed" ;; esac # "-5 degrees" is not an option
   if [ -n "$out_wav" ]; then
-    printf "%s" "$trimmed" | "$KANTI_BIN" --stdin -o "$out_wav" --seed "$KANTI_SEED"
+    "$KANTI_BIN" "$trimmed" "$out_wav"
     return 0
   fi
   acquire_lock
   wav="$TMP_BASE/kanti-notify-$$.wav"
   trap 'rm -f "$wav"; release_lock' EXIT INT TERM
-  printf "%s" "$trimmed" | "$KANTI_BIN" --stdin -o "$wav" --seed "$KANTI_SEED"
-  play_wav "$wav" || true
+  "$KANTI_BIN" "$trimmed" "$wav"
+  play_wav "$wav"
   rm -f "$wav"
   release_lock
   trap - EXIT INT TERM
@@ -111,7 +120,7 @@ while [ $# -gt 0 ]; do
     --status) EXIT_CODE="$2"; shift 2 ;;
     --duration) DURATION="$2"; shift 2 ;;
     -o|--wav) OUT_WAV="$2"; shift 2 ;;
-    --seed) KANTI_SEED="$2"; shift 2 ;;
+    --stop) stop_speaking; exit $? ;;
     --dry-run) DRY_RUN="1"; shift ;;
     --stdin) FROM_STDIN="1"; shift ;;
     --)

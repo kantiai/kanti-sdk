@@ -1,176 +1,94 @@
-"""Kanti Tiny LibreOffice UNO Python extension."""
-import ctypes
+"""Kanti Tiny for LibreOffice: reads the selection, or the text from the cursor on."""
 import os
-import platform
-import shutil
-import subprocess
-import tempfile
-import threading
+import sys
 
-SAMPLE_RATE = 24000
-DEFAULT_SEED = 0x5EED1234
+import uno
+import unohelper
+from com.sun.star.awt.MessageBoxType import ERRORBOX, INFOBOX
+from com.sun.star.task import XJobExecutor
 
-
-class KantiEmptyTextError(ValueError):
-    pass
+NAME = "com.kantiai.KantiTinyJob"
+_speaker = None
 
 
-def _platform_tag():
-    sys_name = platform.system()
-    mach = platform.machine().lower()
-    if sys_name == "Darwin":
-        arch = "arm64" if mach in ("arm64", "aarch64") else "x86_64"
-        return f"darwin-{arch}", "libkanti.dylib"
-    if sys_name == "Windows":
-        return "windows-x86_64", "kanti.dll"
-    arch = "aarch64" if mach in ("arm64", "aarch64") else "x86_64"
-    return f"linux-{arch}", "libkanti.so"
+def text_of(doc):
+    """What the person means: the selection in Writer, Calc, Impress and Draw, or in Writer the text after the cursor."""
+    sel = doc.getCurrentSelection()
+    if sel is None:
+        return ""
+    if hasattr(sel, "getDataArray"):
+        return "\n".join(", ".join(cell_text(c) for c in row if c != "") for row in sel.getDataArray())
+    parts = []
+    if hasattr(sel, "getCount"):
+        for i in range(sel.getCount()):
+            item = sel.getByIndex(i)
+            if hasattr(item, "getDataArray"):
+                parts += [", ".join(cell_text(c) for c in row if c != "") for row in item.getDataArray()]
+            elif hasattr(item, "getString"):
+                parts.append(item.getString())
+    elif hasattr(sel, "getString"):
+        parts.append(sel.getString())
+    text = "\n".join(parts)
+    if not text.strip() and doc.supportsService("com.sun.star.text.TextDocument"):
+        here = doc.getCurrentController().getViewCursor()
+        rest = here.getText().createTextCursorByRange(here)
+        rest.gotoEnd(True)
+        text = rest.getString()
+    return text
 
 
-def find_library(explicit_path=None):
-    if explicit_path and os.path.isfile(explicit_path):
-        return explicit_path
-    env_path = os.environ.get("KANTI_LIB_PATH")
-    if env_path and os.path.isfile(env_path):
-        return env_path
-    tag, name = _platform_tag()
-    here = os.path.dirname(os.path.abspath(__file__))
-    for cand in (
-        os.path.join(here, "native", tag, name),
-        os.path.join(here, "native", name),
-        os.path.join(here, name),
-        os.path.join(here, "..", "..", "core", "native", "build", "cross", tag, name),
-        os.path.join(here, "..", "..", "core", "native", "build", name),
-    ):
-        if os.path.isfile(cand):
-            return cand
-    raise RuntimeError(f"Could not locate {tag}/{name}")
+def cell_text(value):
+    return str(int(value)) if isinstance(value, float) and value == int(value) else str(value)
 
 
-class KantiLibreOfficeEngine:
-    sample_rate = SAMPLE_RATE
-    default_seed = DEFAULT_SEED
+class KantiTinyJob(unohelper.Base, XJobExecutor):
+    def __init__(self, ctx):
+        self.ctx = ctx
 
-    def __init__(self, lib_path=None):
-        self._lib = ctypes.CDLL(find_library(lib_path))
-        self._lib.kanti_init.argtypes = []
-        self._lib.kanti_say_pcm.argtypes = [ctypes.c_char_p, ctypes.c_uint32, ctypes.POINTER(ctypes.POINTER(ctypes.c_int16))]
-        self._lib.kanti_say_pcm.restype = ctypes.c_int
-        self._lib.kanti_say_wav_file.argtypes = [ctypes.c_char_p, ctypes.c_uint32, ctypes.c_char_p]
-        self._lib.kanti_say_wav_file.restype = ctypes.c_int
-        self._lib.kanti_free.argtypes = [ctypes.c_void_p]
-        self._lock = threading.Lock()
-        self._proc_lock = threading.Lock()
-        self._proc = None
-        self._epoch = 0
-        self._lib.kanti_init()
+    def make(self, service):
+        return self.ctx.ServiceManager.createInstanceWithContext(service, self.ctx)
 
-    def say(self, text, seed=DEFAULT_SEED):
-        if not isinstance(text, str) or not text.strip():
-            raise KantiEmptyTextError("Text to speak must not be empty.")
-        ptr = ctypes.POINTER(ctypes.c_int16)()
-        with self._lock:
-            n = self._lib.kanti_say_pcm(text.encode("utf-8"), ctypes.c_uint32(seed), ctypes.byref(ptr))
-            if n == -2:
-                raise KantiEmptyTextError("Text to speak must not be empty.")
-            if n <= 0 or not ptr:
-                raise RuntimeError(f"Synthesis failed ({n})")
-            try:
-                return [ptr[i] for i in range(n)]
-            finally:
-                self._lib.kanti_free(ptr)
+    def tell(self, message, kind=ERRORBOX):
+        frame = self.make("com.sun.star.frame.Desktop").getCurrentFrame()
+        if frame is None:
+            print(message, file=sys.stderr)
+            return
+        window = frame.getContainerWindow()
+        window.getToolkit().createMessageBox(window, kind, 1, "Kanti Tiny", message).execute()
 
-    def speak_async(self, text, seed=DEFAULT_SEED):
-        if not isinstance(text, str) or not text.strip():
-            raise KantiEmptyTextError("Text to speak must not be empty.")
-        self.stop()
-        with self._proc_lock:
-            self._epoch += 1
-            my_epoch = self._epoch
+    def trigger(self, what):
+        try:
+            self.run(what)
+        except Exception as problem:
+            self.tell(str(problem))
 
-        def _job():
-            fd, path = tempfile.mkstemp(prefix="kanti-lo-", suffix=".wav")
-            os.close(fd)
-            proc = None
-            try:
-                with self._lock:
-                    rc = self._lib.kanti_say_wav_file(text.encode("utf-8"), ctypes.c_uint32(seed), path.encode("utf-8"))
-                if rc <= 0:
-                    return
-                with self._proc_lock:
-                    if my_epoch != self._epoch:
-                        return
-                esc = path.replace("'", "''")
-                cmd = (
-                    ["afplay", path] if platform.system() == "Darwin"
-                    else (["powershell", "-NoProfile", "-NonInteractive", "-Command", f"(New-Object System.Media.SoundPlayer '{esc}').PlaySync()"]
-                          if platform.system() == "Windows"
-                          else next((c for c in (["paplay", path], ["aplay", "-q", path], ["pw-play", path], ["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet", path]) if shutil.which(c[0])), None))
-                )
-                if cmd:
-                    with self._proc_lock:
-                        if my_epoch != self._epoch:
-                            return
-                        proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                        self._proc = proc
-                    proc.wait()
-            finally:
-                with self._proc_lock:
-                    if self._proc is proc:
-                        self._proc = None
-                try:
-                    os.unlink(path)
-                except OSError:
-                    pass
-        t = threading.Thread(target=_job, daemon=True)
-        t.start()
-        return t
+    def run(self, what):
+        global _speaker
+        here = os.path.dirname(os.path.abspath(__file__))
+        if here not in sys.path:
+            sys.path.insert(0, here)
+        import kanti_voice
 
-    def stop(self):
-        with self._proc_lock:
-            self._epoch += 1
-            if self._proc and self._proc.poll() is None:
-                try:
-                    self._proc.terminate()
-                except OSError:
-                    pass
+        if _speaker is None:
+            _speaker = kanti_voice.Speaker(here, self.tell)
+        if what == "stop":
+            return _speaker.stop()
+        doc = self.make("com.sun.star.frame.Desktop").getCurrentComponent()
+        text = text_of(doc) if doc is not None and hasattr(doc, "getCurrentSelection") else ""
+        if not text.strip():
+            return self.tell("Select some text first.", INFOBOX)
+        if what != "save":
+            _speaker.stop()
+            return _speaker.speak(text)
+        picker = self.make("com.sun.star.ui.dialogs.FilePicker")
+        picker.initialize((uno.getConstantByName("com.sun.star.ui.dialogs.TemplateDescription.FILESAVE_AUTOEXTENSION"),))
+        picker.appendFilter("WAV sound", "*.wav")
+        picker.setDefaultName("speech.wav")
+        if picker.execute():
+            path = uno.fileUrlToSystemPath(picker.getSelectedFiles()[0])
+            seconds = kanti_voice.Voice(here).write(text, path)
+            self.tell("Saved %d seconds of speech to %s" % (round(seconds), path), INFOBOX)
 
 
-try:
-    import unohelper
-    from com.sun.star.task import XJobExecutor
-
-    _ENGINE = None
-
-    class KantiTinyJob(unohelper.Base, XJobExecutor):
-        def __init__(self, ctx):
-            self.ctx = ctx
-
-        def trigger(self, args):
-            global _ENGINE
-            if _ENGINE is None:
-                _ENGINE = KantiLibreOfficeEngine()
-            if args == "stop":
-                _ENGINE.stop()
-                return
-            desktop = self.ctx.ServiceManager.createInstanceWithContext("com.sun.star.frame.Desktop", self.ctx)
-            doc = desktop.getCurrentComponent()
-            if not doc:
-                return
-            sel = doc.getCurrentSelection()
-            text = ""
-            if hasattr(sel, "getByIndex") and sel.getCount() > 0:
-                text = sel.getByIndex(0).getString()
-            elif hasattr(sel, "getString"):
-                text = sel.getString()
-            if text and text.strip():
-                _ENGINE.speak_async(text)
-
-    g_ImplementationHelper = unohelper.ImplementationHelper()
-    g_ImplementationHelper.addImplementation(
-        KantiTinyJob,
-        "com.kantiai.KantiTinyJob",
-        ("com.kantiai.KantiTinyJob", "com.sun.star.task.JobExecutor"),
-    )
-except ImportError:
-    pass
+g_ImplementationHelper = unohelper.ImplementationHelper()
+g_ImplementationHelper.addImplementation(KantiTinyJob, NAME, (NAME, "com.sun.star.task.JobExecutor"))

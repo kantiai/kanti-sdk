@@ -39,21 +39,17 @@
             <action id="KantiTiny.ReadSelection"
                     class="com.kantiai.jetbrains.ReadSelectionAction"
                     text="Read Selection Aloud"
-                    description="Speak selected text or current line offline with Kanti Tiny">
-                <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt shift K"/>
+                    description="Speak the selected text or the current line. While it speaks: stop">
+                <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt shift G"/>
             </action>
             <action id="KantiTiny.ReadErrorLine"
                     class="com.kantiai.jetbrains.ReadErrorLineAction"
                     text="Read Error Line"
-                    description="Speak the error or warning message at the current line">
-                <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt shift E"/>
-            </action>
+                    description="Speak the error or warning message at the current line"/>
             <action id="KantiTiny.StopSpeaking"
                     class="com.kantiai.jetbrains.StopSpeakingAction"
                     text="Stop Speaking"
-                    description="Stop Kanti Tiny playback immediately">
-                <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt shift X"/>
-            </action>
+                    description="Stop Kanti Tiny playback immediately"/>
         </group>
     </actions>
 </idea-plugin>

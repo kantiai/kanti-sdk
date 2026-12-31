@@ -1,0 +1,18 @@
+name: Test in the real Xcode
+on:
+  push: { paths-ignore: ["*.md", "*.png"] }
+  workflow_dispatch:
+jobs:
+  test:
+    strategy: { matrix: { os: [macos-15, macos-26] }, fail-fast: false }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install -q xcodegen; xcodebuild -version
+      - run: sh test/test.sh
+      - if: always()
+        run: screencapture -x last.png || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "${{ matrix.os }}", path: "*.png" }

@@ -61,6 +61,8 @@ class KantiService : Disposable {
         player.speakAsync(trimmed, st.seed)
     }
 
+    val isSpeaking: Boolean get() = player.speaking
+
     fun stop() {
         player.stop()
     }

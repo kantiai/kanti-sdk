@@ -21,6 +21,10 @@ class ReadSelectionAction : AnAction() {
 
     override fun actionPerformed(e: AnActionEvent) {
         val editor = e.getData(CommonDataKeys.EDITOR) ?: return
+        if (KantiService.getInstance().isSpeaking) {
+            KantiService.getInstance().stop()
+            return
+        }
         val selected = editor.selectionModel.selectedText
         val text = if (!selected.isNullOrBlank()) {
             selected

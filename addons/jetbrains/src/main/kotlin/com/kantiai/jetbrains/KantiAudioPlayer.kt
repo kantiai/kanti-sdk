@@ -19,6 +19,7 @@ class KantiAudioPlayer(private val onError: (Throwable) -> Unit = {}) {
         if (text.isBlank()) throw KantiEmptyTextException()
         val myEpoch = epoch.incrementAndGet()
         stopActiveLine()
+        speaking = true
         executor.submit {
             if (epoch.get() != myEpoch) return@submit
             try {
@@ -26,11 +27,19 @@ class KantiAudioPlayer(private val onError: (Throwable) -> Unit = {}) {
             } catch (e: Throwable) {
                 // Pressing Stop closes the line under the writer. That is not a fault.
                 if (epoch.get() == myEpoch) onError(e)
+            } finally {
+                if (epoch.get() == myEpoch) speaking = false
             }
         }
     }
 
+    /** True from the call to speak until the last sample is played. */
+    @Volatile
+    var speaking: Boolean = false
+        private set
+
     fun stop() {
+        speaking = false
         epoch.incrementAndGet()
         stopActiveLine()
     }

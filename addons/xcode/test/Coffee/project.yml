@@ -1,0 +1,6 @@
+name: CoffeeApp
+options: { bundleIdPrefix: com.kantiai.test, deploymentTarget: { macOS: "13.0" } }
+settings: { CODE_SIGN_IDENTITY: "-", GENERATE_INFOPLIST_FILE: YES }
+targets:
+  Coffee: { type: framework, platform: macOS, sources: [App], scheme: { testTargets: [CoffeeTests] } }
+  CoffeeTests: { type: bundle.unit-test, platform: macOS, sources: [Tests], dependencies: [{ target: Coffee }] }

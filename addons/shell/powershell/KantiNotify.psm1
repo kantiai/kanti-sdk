@@ -2,7 +2,8 @@
 
 $Script:KantiSampleRate = 24000
 $Script:KantiDefaultSeed = 0x5EED1234
-$Script:KantiCli = if ($env:KANTI_BIN) { $env:KANTI_BIN } else { "kanti-tts.exe" }
+$own = Join-Path $PSScriptRoot '../bin/windows-x86_64/kanti-tts.exe'
+$Script:KantiCli = if ($env:KANTI_BIN) { $env:KANTI_BIN } elseif (($env:OS -eq 'Windows_NT') -and (Test-Path $own)) { $own } else { "kanti-tts" }
 
 function Send-KantiSpeech {
     [CmdletBinding()]
@@ -18,6 +19,7 @@ function Send-KantiSpeech {
     }
     $target = if ($OutWav) { $OutWav } else { Join-Path ([System.IO.Path]::GetTempPath()) ("kanti-ps-" + [Guid]::NewGuid().ToString("N") + ".wav") }
     $seedHex = ("0x{0:X}" -f $Seed)
+    $OutputEncoding = New-Object System.Text.UTF8Encoding $false # Windows PowerShell would send plain ASCII
     $trimmed | & $Script:KantiCli --stdin -o $target --seed $seedHex
     if ($LASTEXITCODE -ne 0) {
         throw "KantiSynthesisError: kanti-tts exited with code $LASTEXITCODE"

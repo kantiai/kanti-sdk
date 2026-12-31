@@ -18,3 +18,8 @@
 *.wav
 .DS_Store
 test/got.txt
+sublime/kanti_voice.py
+sublime/native/
+libreoffice/ext/kanti_voice.py
+libreoffice/ext/native/
+calibre/plugin/native/

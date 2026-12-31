@@ -7,18 +7,18 @@
     <node oor:name="OfficeMenuBar">
       <node oor:name="com.kantiai.kanti-tts.menu" oor:op="replace">
         <prop oor:name="Title" oor:type="xs:string">
-          <value xml:lang="en">Kanti Tiny</value>
+          <value xml:lang="en">Read Aloud</value>
         </prop>
         <prop oor:name="Context" oor:type="xs:string">
-          <value>com.sun.star.text.TextDocument,com.sun.star.sheet.SpreadsheetDocument,com.sun.star.presentation.PresentationDocument</value>
+          <value>com.sun.star.text.TextDocument,com.sun.star.sheet.SpreadsheetDocument,com.sun.star.presentation.PresentationDocument,com.sun.star.drawing.DrawingDocument</value>
         </prop>
         <node oor:name="Submenu">
           <node oor:name="m1" oor:op="replace">
             <prop oor:name="URL" oor:type="xs:string">
-              <value>service:com.kantiai.KantiTinyJob?readSelection</value>
+              <value>service:com.kantiai.KantiTinyJob?read</value>
             </prop>
             <prop oor:name="Title" oor:type="xs:string">
-              <value xml:lang="en">Read Selection Aloud</value>
+              <value xml:lang="en">Read Selection, or From the Cursor</value>
             </prop>
             <prop oor:name="Target" oor:type="xs:string">
               <value>_self</value>
@@ -30,6 +30,17 @@
             </prop>
             <prop oor:name="Title" oor:type="xs:string">
               <value xml:lang="en">Stop Speaking</value>
+            </prop>
+            <prop oor:name="Target" oor:type="xs:string">
+              <value>_self</value>
+            </prop>
+          </node>
+          <node oor:name="m3" oor:op="replace">
+            <prop oor:name="URL" oor:type="xs:string">
+              <value>service:com.kantiai.KantiTinyJob?save</value>
+            </prop>
+            <prop oor:name="Title" oor:type="xs:string">
+              <value xml:lang="en">Save as WAV File...</value>
             </prop>
             <prop oor:name="Target" oor:type="xs:string">
               <value>_self</value>

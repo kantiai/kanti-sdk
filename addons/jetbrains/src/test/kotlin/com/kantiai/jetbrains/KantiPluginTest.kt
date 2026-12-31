@@ -33,27 +33,25 @@ class KantiPluginTest : BasePlatformTestCase() {
         println("50 of 50 sentences match, sample for sample")
     }
 
-    fun testCommandsAreThereAndTheirKeysAreFree() {
+    fun testCommandsAreThereAndTheKeyIsFree() {
+        for (id in ids) assertNotNull(ActionManager.getInstance().getAction(id))
         val keymap = KeymapManager.getInstance().getKeymap("\$default")!!
-        val free = ('A'..'Z').filter {
-            keymap.getActionIds(KeyboardShortcut.fromString("ctrl alt shift $it")).isEmpty() &&
-                keymap.getActionIds(KeyboardShortcut.fromString("ctrl alt $it")).isEmpty()
-        }
-        println("letters without any use yet: $free")
-        for (id in ids) {
-            assertNotNull(ActionManager.getInstance().getAction(id))
-            val own = keymap.getShortcuts(id).filterIsInstance<KeyboardShortcut>()
-            assertEquals(1, own.size)
-            assertEquals(listOf(id), keymap.getActionIds(own[0]).toList())
-        }
+        val key = keymap.getShortcuts(ids[0]).filterIsInstance<KeyboardShortcut>().single()
+        assertEquals(listOf(ids[0]), keymap.getActionIds(key).toList())
     }
 
     /** Speaks through the real sound system. The CI job records it and checks the recording. */
     fun testReadSelectionReachesTheSpeakers() {
         myFixture.configureByText(PlainTextFileType.INSTANCE, "First line.\n<selection>Your build is done.</selection>\n")
         myFixture.testAction(ActionManager.getInstance().getAction(ids[0]))
+        assertTrue(KantiService.getInstance().isSpeaking)
         Thread.sleep(3000)
-        myFixture.testAction(ActionManager.getInstance().getAction(ids[2]))
+        assertFalse("still speaking", KantiService.getInstance().isSpeaking)
+        // Pressing the key again while it speaks is Stop.
+        myFixture.testAction(ActionManager.getInstance().getAction(ids[0]))
+        Thread.sleep(300)
+        myFixture.testAction(ActionManager.getInstance().getAction(ids[0]))
+        assertFalse(KantiService.getInstance().isSpeaking)
     }
 
     fun testReadErrorSaysTheWorstProblemOnTheLine() {
@@ -81,6 +79,11 @@ class KantiPluginTest : BasePlatformTestCase() {
     }
 
     fun testEmptyTextIsRefused() {
-        assertThrows(KantiEmptyTextException::class.java) { KantiService.getInstance().say("  \t") }
+        try {
+            KantiService.getInstance().say("  \t")
+        } catch (_: KantiEmptyTextException) {
+            return
+        }
+        fail("empty text was accepted")
     }
 }
