@@ -49,7 +49,7 @@ jobs:
               for (line, row) in text.lines().zip(want.lines()) {
                   let pcm = kanti_tts::say(line).unwrap();
                   let sum = pcm.iter().flat_map(|s| s.to_le_bytes()).fold(2166136261u32, |h, b| (h ^ b as u32).wrapping_mul(16777619));
-                  assert_eq!(row, format!("{n} {} {sum}", pcm.len()));
+                  assert_eq!(row, format!("{} {} {sum}", n + 1, pcm.len()));
                   n += 1;
               }
               assert_eq!(n, 50);
