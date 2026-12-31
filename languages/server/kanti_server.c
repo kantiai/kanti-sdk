@@ -517,8 +517,13 @@ int main(int argc, char **argv) {
         }
     }
 
-    signal(SIGINT, handle_sig);
-    signal(SIGTERM, handle_sig);
+    /* sigaction without SA_RESTART: signal() restarts accept() on macOS. */
+    struct sigaction sa;
+    memset(&sa, 0, sizeof sa);
+    sa.sa_handler = handle_sig;
+    sigemptyset(&sa.sa_mask);
+    sigaction(SIGINT, &sa, NULL);
+    sigaction(SIGTERM, &sa, NULL);
     signal(SIGPIPE, SIG_IGN);
 
     kanti_init();
