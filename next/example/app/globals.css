@@ -1,0 +1,14 @@
+:root { color-scheme: dark; --back: #101827; --text: #e8ecf5; --quiet: #a3aec4; --mint: #7ce0c3; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--back); color: var(--text); font: 1.2rem/1.7 ui-serif, Georgia, serif; -webkit-font-smoothing: antialiased; }
+main { max-width: 38rem; margin: 0 auto; padding: clamp(1.5rem, 6vw, 5rem) 1.5rem; }
+h1 { font-size: clamp(2.2rem, 7vw, 3.4rem); line-height: 1.1; letter-spacing: -0.02em; margin: 2rem 0 1.5rem; text-wrap: balance; }
+h2 { font-size: 1.5rem; margin: 2.5rem 0 0.5rem; }
+p { margin: 0 0 1.2rem; text-wrap: pretty; }
+.player { position: sticky; top: 1rem; display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1rem; border-radius: 1.25rem; background: #1b2540; box-shadow: 0 10px 30px #0006; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 1rem; }
+.player svg { flex: none; width: 3.5rem; height: 3.5rem; }
+button { min-height: 44px; padding: 0.6rem 1.3rem; border: 0; border-radius: 999px; background: var(--mint); color: var(--back); font: inherit; font-weight: 650; cursor: pointer; touch-action: manipulation; }
+button:hover { background: #a2f0da; }
+button:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+footer { margin-top: 4rem; color: var(--quiet); font: 0.95rem ui-sans-serif, system-ui, sans-serif; }
+a { color: inherit; }

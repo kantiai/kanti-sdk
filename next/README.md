@@ -1,13 +1,23 @@
-# Next.js
+# Next.js pages that read themselves aloud
 
-From `example`, run `npm install` and `npm run dev`. The Pages Router renders the sample rate on the server. Speech starts in the browser on click.
+```sh
+npm install kanti-tts-react
+```
 
 ```jsx
-import { speak } from "kanti-tts"
-export default function Reader() {
-  const read = () => speak("Good morning.")
-  return <button onClick={read}>Speak</button>
+// app/page.jsx, a server component
+import { KantiSay } from "kanti-tts-react"
+
+export default function Page() {
+  return <KantiSay text="Good morning. This page can talk.">Listen</KantiSay>
 }
 ```
 
-Build from source with `npm run build` in `example`. For the App Router put the button in a client component.
+A click reads the text, a second click stops it. The button is in the HTML that your server sends. The voice runs in the visitor's browser: no route, no API key, no bill per word. [Hear it](https://kantiai.com/?utm_source=github_next&utm_medium=listing).
+
+- Everything the package can do, with a hook and a moving mouth: [kanti-tts-react](../react/README.md)
+- A finished page to start from: [example](example/)
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fkantiai%2Fkanti-sdk%2Ftree%2Fmain%2Fnext%2Fexample&project-name=read-aloud&repository-name=read-aloud)
+
+Checked in Next.js 16.5 with the App Router, in development and in a production build.
