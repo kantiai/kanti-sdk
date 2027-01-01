@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.3 (1 January 2027)
+
+Only the folders in [`boards`](boards) change. They carry the [Kanti Tiny 1.0.3](https://github.com/kantiai/kanti-tts/blob/main/CHANGELOG.md) engine, which reads short lines on a microcontroller right again:
+
+- `1/2 cup`, `No. 5`, `ext. 204` and `=` are "one half cup", "number five", "extension two hundred four" and "equals". In 1.0.2 a chip said "one two" and "no. five", and left out the `=`.
+- `10-20kg` is a range again, `45:30` is a time and not a ratio, and `the CPU's`, `Schedule IV`, "the sensor read 20 degrees" and "live album" sound right.
+
+The voice and the memory it uses are the same. It takes 257,409 bytes on an ESP32-S3 with the fast options, 66 fewer than before, and still 251 KB.
+
+The npm and Python packages, the containers and the phone, desktop and language packages stay at 1.0.2. Their copy of the engine source is updated too, but it compiles to the same code. They always read these lines with the full set of rules.
+
 ## 1.0.2 (1 January 2027)
 
 The npm and Python packages, the C library, and every phone, language and board folder that builds from source carry the [Kanti Tiny 1.0.2](https://github.com/kantiai/kanti-tts/blob/main/CHANGELOG.md) engine. The React Native and Capacitor packages with it are 1.0.4. Add-ons and games that ship a ready-made voice file still carry 1.0.1.
