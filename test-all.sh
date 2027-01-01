@@ -109,6 +109,11 @@ fi
 # ---------------------------------------------------------------------------
 if have node; then
   run_step "web/npm (50/50)" node "$REPO_ROOT/npm/test/proof.mjs"
+  if [ -f "$REPO_ROOT/npm/build/relaxed.wasm" ]; then
+    run_step "web/npm three builds (50/50 each)" node "$REPO_ROOT/npm/test/tiers.mjs"
+  else
+    skip_step "web/npm three builds" "run npm/build.sh first"
+  fi
 else
   skip_step "web/npm" "node missing"
 fi
@@ -140,9 +145,9 @@ if have cc && have make; then
     cd "'"$REPO_ROOT"'/languages"
     make -C c test
     if [[ "$(uname -s)" == "Darwin" ]]; then
-      ./c/test/check_symbols.sh c/build/libkanti.1.0.1.dylib
+      ./c/test/check_symbols.sh c/build/libkanti.1.0.2.dylib
     else
-      ./c/test/check_symbols.sh c/build/libkanti.so.1.0.1
+      ./c/test/check_symbols.sh c/build/libkanti.so.1.0.2
     fi
   '
   if have c++ || have g++ || have clang++; then
@@ -398,6 +403,7 @@ fi
 # ---------------------------------------------------------------------------
 if have cc && (have c++ || have g++ || have clang++); then
   run_step "boards/c-profiles (50/50 flash+compact+psram)" "$REPO_ROOT/boards/test/run.sh"
+  run_step "boards/esp-idf two cores (50/50)" "$REPO_ROOT/boards/test/idf/run.sh"
   run_step "boards/arduino-guards (8/8)" "$REPO_ROOT/boards/arduino/test/guards.sh"
 else
   skip_step "boards/c-profiles" "cc or c++ missing"

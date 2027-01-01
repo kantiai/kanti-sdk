@@ -41,6 +41,12 @@ The example needs only a USB cable. It prints how much sound the chip made.
 - `kanti_say(text, seed, pcm, capacity)` fills your own array. Capacity counts samples.
 - The result has a `status` and a `count` of samples. `KANTI_BUSY` means that another task is speaking. `KANTI_EMPTY` means that there was no text.
 
+## Both cores
+
+On the ESP32-S3 and ESP32-P4 the component uses the vector unit and both cores. Your callback then runs in a task on core 1 with a 6 KB stack, so keep large arrays out of it. Start the voice from a task on core 0 for the full speed. To run everything in your own task, turn off **Kanti Tiny > Use both cores** in `idf.py menuconfig`.
+
+The ESP32-P4 is faster still with its PSRAM and a larger cache. Copy the lines from `example/sdkconfig.defaults.esp32p4`. They take about 610 KB of PSRAM.
+
 It needs ESP-IDF 5.2 or later. The ESP32-C3 has no floating point unit and takes about 6 seconds for each second of speech, so make the message before you need it there.
 
 ## Licence
