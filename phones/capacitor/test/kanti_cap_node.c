@@ -71,17 +71,20 @@ static napi_value fn_warm_up(napi_env env, napi_callback_info info) {
 }
 
 static napi_value fn_say_buffer(napi_env env, napi_callback_info info) {
-    size_t argc = 2;
-    napi_value argv[2];
+    size_t argc = 3;
+    napi_value argv[3];
     napi_get_cb_info(env, info, &argc, argv, NULL, NULL);
     char *text = read_utf8(env, argv[0]);
     uint32_t seed = 0x5EED1234u;
+    double speed = 1;
     if (argc >= 2) napi_get_value_uint32(env, argv[1], &seed);
+    if (argc >= 3) napi_get_value_double(env, argv[2], &speed);
 
     vec_t v;
     memset(&v, 0, sizeof(v));
     pthread_mutex_lock(&g_mu);
     ensure_init_locked();
+    kt_speed((float)speed);
     int total = kt_say(text, seed ? seed : 0x5EED1234u, vec_sink, &v);
     pthread_mutex_unlock(&g_mu);
     free(text);
@@ -99,12 +102,14 @@ static napi_value fn_say_buffer(napi_env env, napi_callback_info info) {
 }
 
 static napi_value fn_stream(napi_env env, napi_callback_info info) {
-    size_t argc = 3;
-    napi_value argv[3];
+    size_t argc = 4;
+    napi_value argv[4];
     napi_get_cb_info(env, info, &argc, argv, NULL, NULL);
     char *text = read_utf8(env, argv[0]);
     uint32_t seed = 0x5EED1234u;
+    double speed = 1;
     napi_get_value_uint32(env, argv[1], &seed);
+    napi_get_value_double(env, argv[3], &speed);
 
     stream_ctx_t ctx;
     ctx.env = env;
@@ -113,6 +118,7 @@ static napi_value fn_stream(napi_env env, napi_callback_info info) {
 
     pthread_mutex_lock(&g_mu);
     ensure_init_locked();
+    kt_speed((float)speed);
     int total = kt_say(text, seed ? seed : 0x5EED1234u, stream_sink, &ctx);
     pthread_mutex_unlock(&g_mu);
     free(text);

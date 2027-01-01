@@ -2,11 +2,11 @@ export interface NativeKantiTtsSpec {
   readonly sampleRate: number;
   readonly defaultSeed: number;
   warmUp(): Promise<void>;
-  sayBase64(text: string, seed: number): Promise<string>;
-  streamChunks?(text: string, seed: number, onChunk: (pcmBase64: string) => void): Promise<number>;
-  streamBase64?(text: string, seed: number): Promise<number>;
+  sayBase64(text: string, seed: number, speed: number): Promise<string>;
+  streamChunks?(text: string, seed: number, onChunk: (pcmBase64: string) => void, speed: number): Promise<number>;
+  streamBase64?(text: string, seed: number, speed: number): Promise<number>;
   subscribeChunk?(listener: (pcmBase64: string) => void): { remove(): void };
-  speak(text: string, seed: number): Promise<void>;
+  speak(text: string, seed: number, speed: number): Promise<void>;
   stop(): Promise<void>;
 }
 
@@ -21,8 +21,8 @@ function wrapExpoModule(mod: any): NativeKantiTtsSpec {
     sampleRate: typeof mod.sampleRate === "number" ? mod.sampleRate : 24000,
     defaultSeed: typeof mod.defaultSeed === "number" ? mod.defaultSeed : 0x5eed1234,
     warmUp: () => mod.warmUp(),
-    sayBase64: (text: string, seed: number) => mod.sayBase64(text, seed),
-    streamBase64: typeof mod.streamBase64 === "function" ? (text, seed) => mod.streamBase64(text, seed) : undefined,
+    sayBase64: (text, seed, speed) => mod.sayBase64(text, seed, speed),
+    streamBase64: typeof mod.streamBase64 === "function" ? (text, seed, speed) => mod.streamBase64(text, seed, speed) : undefined,
     subscribeChunk:
       typeof mod.addListener === "function"
         ? (listener) => {
@@ -40,7 +40,7 @@ function wrapExpoModule(mod: any): NativeKantiTtsSpec {
             };
           }
         : undefined,
-    speak: (text: string, seed: number) => mod.speak(text, seed),
+    speak: (text, seed, speed) => mod.speak(text, seed, speed),
     stop: () => mod.stop(),
   };
 }
@@ -54,8 +54,8 @@ function wrapReactNativeModule(rn: any, mod: any): NativeKantiTtsSpec {
     sampleRate: typeof constants?.sampleRate === "number" ? constants.sampleRate : 24000,
     defaultSeed: typeof constants?.defaultSeed === "number" ? constants.defaultSeed : 0x5eed1234,
     warmUp: () => mod.warmUp(),
-    sayBase64: (text: string, seed: number) => mod.sayBase64(text, seed),
-    streamBase64: typeof mod.streamBase64 === "function" ? (text, seed) => mod.streamBase64(text, seed) : undefined,
+    sayBase64: (text, seed, speed) => mod.sayBase64(text, seed, speed),
+    streamBase64: typeof mod.streamBase64 === "function" ? (text, seed, speed) => mod.streamBase64(text, seed, speed) : undefined,
     subscribeChunk: emitter
       ? (listener) => {
           const sub = emitter.addListener("onKantiChunk", (ev: { pcmBase64?: string }) => {
@@ -72,7 +72,7 @@ function wrapReactNativeModule(rn: any, mod: any): NativeKantiTtsSpec {
           };
         }
       : undefined,
-    speak: (text: string, seed: number) => mod.speak(text, seed),
+    speak: (text, seed, speed) => mod.speak(text, seed, speed),
     stop: () => mod.stop(),
   };
 }

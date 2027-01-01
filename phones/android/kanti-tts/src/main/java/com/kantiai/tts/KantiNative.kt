@@ -28,6 +28,6 @@ internal object KantiNative {
     }
 
     external fun nativeInit()
-    external fun nativeSay(text: String, seed: Int): ShortArray?
-    external fun nativeStream(text: String, seed: Int, listener: ChunkListener): Int
+    external fun nativeSay(text: String, seed: Int, speed: Float): ShortArray?
+    external fun nativeStream(text: String, seed: Int, speed: Float, listener: ChunkListener): Int
 }

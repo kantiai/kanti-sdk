@@ -12,11 +12,12 @@ constexpr int kSampleRate = 24000;
 constexpr uint32_t kDefaultSeed = 0x5EED1234u;
 
 void warmUp();
-std::vector<int16_t> sayPcm(const std::string &text, uint32_t seed = kDefaultSeed);
+std::vector<int16_t> sayPcm(const std::string &text, uint32_t seed = kDefaultSeed, float speed = 1.0f);
 int streamPcm(
     const std::string &text,
     uint32_t seed,
-    const std::function<void(const int16_t *, int)> &onChunk
+    const std::function<void(const int16_t *, int)> &onChunk,
+    float speed = 1.0f
 );
 
 } // namespace kanti

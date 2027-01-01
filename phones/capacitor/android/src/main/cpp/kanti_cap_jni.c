@@ -74,7 +74,7 @@ Java_com_kantiai_capacitor_KantiCapNative_nativeInit(JNIEnv *env, jclass cls) {
 
 KANTI_EXPORT JNIEXPORT jbyteArray JNICALL
 Java_com_kantiai_capacitor_KantiCapNative_nativeSayBytes(
-    JNIEnv *env, jclass cls, jstring jtext, jint seed
+    JNIEnv *env, jclass cls, jstring jtext, jint seed, jfloat speed
 ) {
     (void)cls;
     if (!jtext) return NULL;
@@ -85,6 +85,7 @@ Java_com_kantiai_capacitor_KantiCapNative_nativeSayBytes(
     uint32_t use_seed = seed != 0 ? (uint32_t)seed : 0x5EED1234u;
     pthread_mutex_lock(&g_cap_mutex);
     ensure_init_locked();
+    kt_speed(speed);
     int total = kt_say(utf, use_seed, cap_sink, &buf);
     pthread_mutex_unlock(&g_cap_mutex);
     (*env)->ReleaseStringUTFChars(env, jtext, utf);
@@ -104,7 +105,7 @@ Java_com_kantiai_capacitor_KantiCapNative_nativeSayBytes(
 
 KANTI_EXPORT JNIEXPORT jint JNICALL
 Java_com_kantiai_capacitor_KantiCapNative_nativeStreamBytes(
-    JNIEnv *env, jclass cls, jstring jtext, jint seed, jobject listener
+    JNIEnv *env, jclass cls, jstring jtext, jint seed, jfloat speed, jobject listener
 ) {
     (void)cls;
     if (!jtext || !listener) return -1;
@@ -131,6 +132,7 @@ Java_com_kantiai_capacitor_KantiCapNative_nativeStreamBytes(
     uint32_t use_seed = seed != 0 ? (uint32_t)seed : 0x5EED1234u;
     pthread_mutex_lock(&g_cap_mutex);
     ensure_init_locked();
+    kt_speed(speed);
     int total = kt_say(utf, use_seed, cap_stream_sink, &ctx);
     pthread_mutex_unlock(&g_cap_mutex);
     (*env)->ReleaseStringUTFChars(env, jtext, utf);

@@ -53,17 +53,17 @@ internal object KantiRnNative {
         private set
 
     external fun nativeInit()
-    external fun nativeSayBytes(text: String, seed: Int): ByteArray?
-    external fun nativeStreamBytes(text: String, seed: Int, listener: ChunkListener): Int
+    external fun nativeSayBytes(text: String, seed: Int, speed: Float): ByteArray?
+    external fun nativeStreamBytes(text: String, seed: Int, speed: Float, listener: ChunkListener): Int
 
-    fun sayBase64(text: String, seed: Int): String {
-        val bytes = nativeSayBytes(text, seed)
+    fun sayBase64(text: String, seed: Int, speed: Float): String {
+        val bytes = nativeSayBytes(text, seed, speed)
             ?: throw IllegalStateException("Kanti Tiny produced no speech for the input text.")
         return Base64.encodeToString(bytes, Base64.NO_WRAP)
     }
 
-    fun streamBase64(text: String, seed: Int, onChunkBase64: (String) -> Unit): Int {
-        val total = nativeStreamBytes(text, seed) { bytes ->
+    fun streamBase64(text: String, seed: Int, speed: Float, onChunkBase64: (String) -> Unit): Int {
+        val total = nativeStreamBytes(text, seed, speed) { bytes ->
             onChunkBase64(Base64.encodeToString(bytes, Base64.NO_WRAP))
         }
         if (total <= 0) {
@@ -72,7 +72,7 @@ internal object KantiRnNative {
         return total
     }
 
-    fun speakBlocking(text: String, seed: Int, context: Context? = null) {
+    fun speakBlocking(text: String, seed: Int, speed: Float, context: Context? = null) {
         stopPlayback()
         val minBuf = AudioTrack.getMinBufferSize(
             24000,
@@ -153,7 +153,7 @@ internal object KantiRnNative {
         activeSession.set(session)
         try {
             track.play()
-            val total = nativeStreamBytes(text, seed) { chunkBytes ->
+            val total = nativeStreamBytes(text, seed, speed) { chunkBytes ->
                 if (session.cancelled.get() || activeSession.get() !== session) return@nativeStreamBytes
                 var offset = 0
                 var zeroRetries = 0

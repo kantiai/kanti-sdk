@@ -65,7 +65,8 @@ Java_com_kantiai_tts_KantiNative_nativeSay(
     JNIEnv *env,
     jobject thiz,
     jstring jtext,
-    jint seed
+    jint seed,
+    jfloat speed
 ) {
     (void)thiz;
     if (!jtext) return NULL;
@@ -78,6 +79,7 @@ Java_com_kantiai_tts_KantiNative_nativeSay(
 
     pthread_mutex_lock(&g_kanti_mutex);
     ensure_init_locked();
+    kt_speed(speed);
     int total = kt_say(utf, use_seed, buf_sink, &buf);
     pthread_mutex_unlock(&g_kanti_mutex);
 
@@ -128,6 +130,7 @@ Java_com_kantiai_tts_KantiNative_nativeStream(
     jobject thiz,
     jstring jtext,
     jint seed,
+    jfloat speed,
     jobject listener
 ) {
     (void)thiz;
@@ -156,6 +159,7 @@ Java_com_kantiai_tts_KantiNative_nativeStream(
 
     pthread_mutex_lock(&g_kanti_mutex);
     ensure_init_locked();
+    kt_speed(speed);
     int total = kt_say(utf, use_seed, stream_jni_sink, &ctx);
     pthread_mutex_unlock(&g_kanti_mutex);
 

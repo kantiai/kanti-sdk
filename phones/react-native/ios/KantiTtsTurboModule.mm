@@ -91,11 +91,12 @@ RCT_EXPORT_METHOD(warmUp:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejec
 
 RCT_EXPORT_METHOD(sayBase64:(NSString *)text
                        seed:(double)seed
+                      speed:(double)speed
                     resolve:(RCTPromiseResolveBlock)resolve
                      reject:(RCTPromiseRejectBlock)reject) {
     dispatch_async(_workerQueue, ^{
         NSError *err = nil;
-        NSData *data = [KantiNativeBridge sayPcmData:text seed:(uint32_t)seed error:&err];
+        NSData *data = [KantiNativeBridge sayPcmData:text seed:(uint32_t)seed speed:(float)speed error:&err];
         if (!data) {
             reject(@"SYNTHESIS_FAILED", err.localizedDescription ?: @"Synthesis failed", err);
             return;
@@ -106,12 +107,14 @@ RCT_EXPORT_METHOD(sayBase64:(NSString *)text
 
 RCT_EXPORT_METHOD(streamBase64:(NSString *)text
                           seed:(double)seed
+                         speed:(double)speed
                        resolve:(RCTPromiseResolveBlock)resolve
                         reject:(RCTPromiseRejectBlock)reject) {
     dispatch_async(_workerQueue, ^{
         NSError *err = nil;
         NSInteger total = [KantiNativeBridge streamPcm:text
                                                   seed:(uint32_t)seed
+                                                 speed:(float)speed
                                                onChunk:^(NSData *chunk) {
             if (self->_hasListeners) {
                 [self sendEventWithName:@"onKantiChunk"
@@ -129,11 +132,12 @@ RCT_EXPORT_METHOD(streamBase64:(NSString *)text
 
 RCT_EXPORT_METHOD(speak:(NSString *)text
                    seed:(double)seed
+                  speed:(double)speed
                 resolve:(RCTPromiseResolveBlock)resolve
                  reject:(RCTPromiseRejectBlock)reject) {
     dispatch_async(_workerQueue, ^{
         NSError *err = nil;
-        NSData *data = [KantiNativeBridge sayPcmData:text seed:(uint32_t)seed error:&err];
+        NSData *data = [KantiNativeBridge sayPcmData:text seed:(uint32_t)seed speed:(float)speed error:&err];
         if (!data) {
             reject(@"SYNTHESIS_FAILED", err.localizedDescription ?: @"Synthesis failed", err);
             return;

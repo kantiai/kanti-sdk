@@ -14,6 +14,7 @@ extern "C" {
 typedef void (*kt_sink)(const int16_t *pcm, int n, void *user);
 
 void kt_init(void);
+void kt_speed(float speed);
 int kt_say(const char *text, uint32_t seed, kt_sink out, void *user);
 int kt_ids(const uint8_t *ids, int n, uint32_t seed, kt_sink out, void *user);
 

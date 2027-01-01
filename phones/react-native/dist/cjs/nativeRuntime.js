@@ -44,8 +44,8 @@ function wrapExpoModule(mod) {
         sampleRate: typeof mod.sampleRate === "number" ? mod.sampleRate : 24000,
         defaultSeed: typeof mod.defaultSeed === "number" ? mod.defaultSeed : 0x5eed1234,
         warmUp: () => mod.warmUp(),
-        sayBase64: (text, seed) => mod.sayBase64(text, seed),
-        streamBase64: typeof mod.streamBase64 === "function" ? (text, seed) => mod.streamBase64(text, seed) : undefined,
+        sayBase64: (text, seed, speed) => mod.sayBase64(text, seed, speed),
+        streamBase64: typeof mod.streamBase64 === "function" ? (text, seed, speed) => mod.streamBase64(text, seed, speed) : undefined,
         subscribeChunk: typeof mod.addListener === "function"
             ? (listener) => {
                 const sub = mod.addListener("onKantiChunk", (ev) => {
@@ -62,7 +62,7 @@ function wrapExpoModule(mod) {
                 };
             }
             : undefined,
-        speak: (text, seed) => mod.speak(text, seed),
+        speak: (text, seed, speed) => mod.speak(text, seed, speed),
         stop: () => mod.stop(),
     };
 }
@@ -74,8 +74,8 @@ function wrapReactNativeModule(rn, mod) {
         sampleRate: typeof constants?.sampleRate === "number" ? constants.sampleRate : 24000,
         defaultSeed: typeof constants?.defaultSeed === "number" ? constants.defaultSeed : 0x5eed1234,
         warmUp: () => mod.warmUp(),
-        sayBase64: (text, seed) => mod.sayBase64(text, seed),
-        streamBase64: typeof mod.streamBase64 === "function" ? (text, seed) => mod.streamBase64(text, seed) : undefined,
+        sayBase64: (text, seed, speed) => mod.sayBase64(text, seed, speed),
+        streamBase64: typeof mod.streamBase64 === "function" ? (text, seed, speed) => mod.streamBase64(text, seed, speed) : undefined,
         subscribeChunk: emitter
             ? (listener) => {
                 const sub = emitter.addListener("onKantiChunk", (ev) => {
@@ -92,7 +92,7 @@ function wrapReactNativeModule(rn, mod) {
                 };
             }
             : undefined,
-        speak: (text, seed) => mod.speak(text, seed),
+        speak: (text, seed, speed) => mod.speak(text, seed, speed),
         stop: () => mod.stop(),
     };
 }

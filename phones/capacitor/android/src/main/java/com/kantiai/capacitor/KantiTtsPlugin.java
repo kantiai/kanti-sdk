@@ -92,8 +92,9 @@ public class KantiTtsPlugin extends Plugin {
             return;
         }
         int seed = seedOf(call);
+        float speed = (float) call.getData().optDouble("speed", 1);
         worker.execute(() -> {
-            byte[] bytes = KantiCapNative.nativeSayBytes(text, seed);
+            byte[] bytes = KantiCapNative.nativeSayBytes(text, seed, speed);
             if (bytes == null) {
                 call.reject("Kanti Tiny produced no speech.", "SYNTHESIS_FAILED");
                 return;
@@ -112,8 +113,9 @@ public class KantiTtsPlugin extends Plugin {
             return;
         }
         int seed = seedOf(call);
+        float speed = (float) call.getData().optDouble("speed", 1);
         worker.execute(() -> {
-            int total = KantiCapNative.nativeStreamBytes(text, seed, chunkBytes -> {
+            int total = KantiCapNative.nativeStreamBytes(text, seed, speed, chunkBytes -> {
                 JSObject ev = new JSObject();
                 ev.put("pcmBase64", Base64.encodeToString(chunkBytes, Base64.NO_WRAP));
                 notifyListeners("kantiChunk", ev);
@@ -136,9 +138,10 @@ public class KantiTtsPlugin extends Plugin {
             return;
         }
         int seed = seedOf(call);
+        float speed = (float) call.getData().optDouble("speed", 1);
         worker.execute(() -> {
             try {
-                speakBlocking(text, seed, getContext());
+                speakBlocking(text, seed, speed, getContext());
                 call.resolve();
             } catch (Throwable t) {
                 call.reject(t.getMessage() != null ? t.getMessage() : "Audio playback failed.", "AUDIO_ERROR");
@@ -157,7 +160,7 @@ public class KantiTtsPlugin extends Plugin {
         return (int) call.getData().optLong("seed", DEFAULT_SEED);
     }
 
-    public void speakBlocking(String text, int seed, Context context) {
+    public void speakBlocking(String text, int seed, float speed, Context context) {
         stopPlayback();
         int minBuf = AudioTrack.getMinBufferSize(
             SAMPLE_RATE,
@@ -234,7 +237,7 @@ public class KantiTtsPlugin extends Plugin {
         activeSession.set(session);
         try {
             track.play();
-            int total = KantiCapNative.nativeStreamBytes(text, seed, chunkBytes -> {
+            int total = KantiCapNative.nativeStreamBytes(text, seed, speed, chunkBytes -> {
                 if (session.cancelled.get() || activeSession.get() != session) return;
                 int offset = 0;
                 int zeroRetries = 0;

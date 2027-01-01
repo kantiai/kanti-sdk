@@ -1,6 +1,6 @@
 # Kanti TTS for Kotlin Multiplatform
 
-**One line of `commonMain` code, and your app talks on Android, iPhone and desktop.** Text to speech (TTS) that works offline: the engine and a small English voice, 254 KB, are in the package. No API key, no server and no model to download.
+**One line of `commonMain` code, and your app talks on Android, iPhone and desktop.** Text to speech (TTS) that works offline: the engine and a small English voice, 251 KB, are in the package. No API key, no server and no model to download.
 
 [![Type a sentence and hear it made in your browser](https://raw.githubusercontent.com/kantiai/kanti-tts/main/assets/card.png)](https://kantiai.com/?utm_source=klibs&utm_medium=listing)
 

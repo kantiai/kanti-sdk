@@ -37,8 +37,9 @@ public final class KantiTtsPlugin: CAPPlugin, CAPBridgedPlugin {
             return
         }
         let seed = UInt32(truncatingIfNeeded: call.getInt("seed") ?? 0x5EED1234)
+        let speed = Float(call.getDouble("speed") ?? 1)
         worker.async {
-            guard let data = self.synthesizeData(text: text, seed: seed) else {
+            guard let data = self.synthesizeData(text: text, seed: seed, speed: speed) else {
                 call.reject("Kanti Tiny produced no speech.", "SYNTHESIS_FAILED")
                 return
             }
@@ -52,6 +53,7 @@ public final class KantiTtsPlugin: CAPPlugin, CAPBridgedPlugin {
             return
         }
         let seed = UInt32(truncatingIfNeeded: call.getInt("seed") ?? 0x5EED1234)
+        let speed = Float(call.getDouble("speed") ?? 1)
         worker.async {
             self.ensureInit()
             final class Box {
@@ -62,6 +64,7 @@ public final class KantiTtsPlugin: CAPPlugin, CAPBridgedPlugin {
                 self.notifyListeners("kantiChunk", data: ["pcmBase64": chunk.base64EncodedString()])
             }
             let total: Int32 = text.withCString { cstr in
+                kt_speed(speed)
                 let ptr = Unmanaged.passUnretained(box).toOpaque()
                 return kt_say(cstr, seed == 0 ? 0x5EED1234 : seed, { pcm, n, user in
                     guard let pcm, n > 0, let user else { return }
@@ -83,8 +86,9 @@ public final class KantiTtsPlugin: CAPPlugin, CAPBridgedPlugin {
             return
         }
         let seed = UInt32(truncatingIfNeeded: call.getInt("seed") ?? 0x5EED1234)
+        let speed = Float(call.getDouble("speed") ?? 1)
         worker.async {
-            guard let data = self.synthesizeData(text: text, seed: seed) else {
+            guard let data = self.synthesizeData(text: text, seed: seed, speed: speed) else {
                 call.reject("Kanti Tiny produced no speech.", "SYNTHESIS_FAILED")
                 return
             }
@@ -117,11 +121,12 @@ public final class KantiTtsPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
-    private func synthesizeData(text: String, seed: UInt32) -> Data? {
+    private func synthesizeData(text: String, seed: UInt32, speed: Float) -> Data? {
         ensureInit()
         final class Collector { var data = Data() }
         let collector = Collector()
         let total: Int32 = text.withCString { cstr in
+            kt_speed(speed)
             let ptr = Unmanaged.passUnretained(collector).toOpaque()
             return kt_say(cstr, seed == 0 ? 0x5EED1234 : seed, { pcm, n, user in
                 guard let pcm, n > 0, let user else { return }

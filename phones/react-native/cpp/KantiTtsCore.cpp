@@ -45,7 +45,7 @@ void warmUp() {
     ensureInitLocked();
 }
 
-std::vector<int16_t> sayPcm(const std::string &text, uint32_t seed) {
+std::vector<int16_t> sayPcm(const std::string &text, uint32_t seed, float speed) {
     uint32_t useSeed = seed ? seed : kDefaultSeed;
     std::vector<int16_t> out;
     out.reserve(16384);
@@ -53,6 +53,7 @@ std::vector<int16_t> sayPcm(const std::string &text, uint32_t seed) {
     {
         std::lock_guard<std::mutex> lock(g_engine_mutex);
         ensureInitLocked();
+        kt_speed(speed);
         total = kt_say(text.c_str(), useSeed, vecSink, &out);
     }
     if (total <= 0 || out.empty()) {
@@ -64,7 +65,8 @@ std::vector<int16_t> sayPcm(const std::string &text, uint32_t seed) {
 int streamPcm(
     const std::string &text,
     uint32_t seed,
-    const std::function<void(const int16_t *, int)> &onChunk
+    const std::function<void(const int16_t *, int)> &onChunk,
+    float speed
 ) {
     uint32_t useSeed = seed ? seed : kDefaultSeed;
     StreamBridge bridge{&onChunk};
@@ -72,6 +74,7 @@ int streamPcm(
     {
         std::lock_guard<std::mutex> lock(g_engine_mutex);
         ensureInitLocked();
+        kt_speed(speed);
         total = kt_say(text.c_str(), useSeed, streamSink, &bridge);
     }
     if (total <= 0) {

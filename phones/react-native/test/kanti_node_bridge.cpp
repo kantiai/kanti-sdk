@@ -27,8 +27,8 @@ napi_value fn_warm_up(napi_env env, napi_callback_info info) {
 }
 
 napi_value fn_say_buffer(napi_env env, napi_callback_info info) {
-    size_t argc = 2;
-    napi_value argv[2];
+    size_t argc = 3;
+    napi_value argv[3];
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < 1) {
         napi_throw_error(env, "EINVAL", "text required");
@@ -39,8 +39,10 @@ napi_value fn_say_buffer(napi_env env, napi_callback_info info) {
     if (argc >= 2) {
         napi_get_value_uint32(env, argv[1], &seed);
     }
+    double speed = 1;
+    if (argc >= 3) napi_get_value_double(env, argv[2], &speed);
     try {
-        auto pcm = kanti::sayPcm(text, seed);
+        auto pcm = kanti::sayPcm(text, seed, static_cast<float>(speed));
         void *data = nullptr;
         napi_value buf = nullptr;
         size_t bytes = pcm.size() * sizeof(int16_t);
@@ -53,8 +55,8 @@ napi_value fn_say_buffer(napi_env env, napi_callback_info info) {
 }
 
 napi_value fn_stream_chunks(napi_env env, napi_callback_info info) {
-    size_t argc = 3;
-    napi_value argv[3];
+    size_t argc = 4;
+    napi_value argv[4];
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < 3) {
         napi_throw_error(env, "EINVAL", "text, seed, onChunk required");
@@ -64,6 +66,8 @@ napi_value fn_stream_chunks(napi_env env, napi_callback_info info) {
     uint32_t seed = kanti::kDefaultSeed;
     napi_get_value_uint32(env, argv[1], &seed);
     napi_value cb = argv[2];
+    double speed = 1;
+    if (argc >= 4) napi_get_value_double(env, argv[3], &speed);
     napi_value global;
     napi_get_global(env, &global);
 
@@ -74,7 +78,7 @@ napi_value fn_stream_chunks(napi_env env, napi_callback_info info) {
             napi_create_buffer_copy(env, static_cast<size_t>(count) * sizeof(int16_t), pcm, &data, &buf);
             napi_value res;
             napi_call_function(env, global, cb, 1, &buf, &res);
-        });
+        }, static_cast<float>(speed));
         napi_value out;
         napi_create_int32(env, total, &out);
         return out;

@@ -1,8 +1,8 @@
 import { KantiError } from "./definitions";
-import type { KantiNativeBridge, KantiSayOptions } from "./definitions";
+import type { KantiNativeBridge, KantiSpeechOptions } from "./definitions";
 
 export { KantiError };
-export type { KantiErrorCode, KantiNativeBridge, KantiSayOptions } from "./definitions";
+export type { KantiErrorCode, KantiNativeBridge, KantiSayOptions, KantiSpeechOptions } from "./definitions";
 
 export const sampleRate = 24000;
 export const defaultSeed = 0x5eed1234;
@@ -28,6 +28,19 @@ function validateText(text: string): void {
 
 function normalizeSeed(seed?: number): number {
   return seed === undefined || seed === 0 ? defaultSeed : seed >>> 0;
+}
+
+// Values beyond the range are held at its ends.
+function normalizeSpeed(speed: number = 1): number {
+  if (typeof speed !== "number" || Number.isNaN(speed)) {
+    throw new TypeError("Speed must be a number from 0.5 to 2.");
+  }
+  return Math.min(2, Math.max(0.5, speed));
+}
+
+function settings(options?: number | KantiSpeechOptions): { seed: number; speed: number } {
+  const { seed, speed } = typeof options === "object" && options ? options : { seed: options as number | undefined, speed: 1 };
+  return { seed: normalizeSeed(seed), speed: normalizeSpeed(speed) };
 }
 
 const BASE64_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -129,12 +142,12 @@ export async function warmUp(): Promise<void> {
   await serialize(() => bridge.warmUp());
 }
 
-export async function say(text: string, seed?: number): Promise<Int16Array> {
+export async function say(text: string, options?: number | KantiSpeechOptions): Promise<Int16Array> {
   validateText(text);
-  const useSeed = normalizeSeed(seed);
+  const { seed, speed } = settings(options);
   const bridge = await resolveBridge();
   return serialize(async () => {
-    const { pcmBase64 } = await bridge.sayBase64({ text, seed: useSeed });
+    const { pcmBase64 } = await bridge.sayBase64({ text, seed, speed });
     if (!pcmBase64) {
       throw new KantiError("SYNTHESIS_FAILED", "Kanti Tiny produced no speech for the input text.");
     }
@@ -142,21 +155,21 @@ export async function say(text: string, seed?: number): Promise<Int16Array> {
   });
 }
 
-export async function sayWav(text: string, seed?: number): Promise<Uint8Array> {
-  const pcm = await say(text, seed);
+export async function sayWav(text: string, options?: number | KantiSpeechOptions): Promise<Uint8Array> {
+  const pcm = await say(text, options);
   return encodeWav(pcm, sampleRate);
 }
 
 export async function stream(
   text: string,
   onSamples: (chunk: Int16Array) => void,
-  seed?: number
+  options?: number | KantiSpeechOptions
 ): Promise<number> {
   validateText(text);
-  const useSeed = normalizeSeed(seed);
+  const { seed, speed } = settings(options);
   const bridge = await resolveBridge();
   return serialize(async () => {
-    const { samples } = await bridge.streamBase64({ text, seed: useSeed }, (b64) => {
+    const { samples } = await bridge.streamBase64({ text, seed, speed }, (b64) => {
       const pcm = bytesToInt16LE(decodeBase64(b64));
       if (pcm.length > 0) onSamples(pcm);
     });
@@ -167,11 +180,11 @@ export async function stream(
   });
 }
 
-export async function speak(text: string, seed?: number): Promise<void> {
+export async function speak(text: string, options?: number | KantiSpeechOptions): Promise<void> {
   validateText(text);
-  const useSeed = normalizeSeed(seed);
+  const { seed, speed } = settings(options);
   const bridge = await resolveBridge();
-  return serialize(() => bridge.speak({ text, seed: useSeed }));
+  return serialize(() => bridge.speak({ text, seed, speed }));
 }
 
 export async function stop(): Promise<void> {

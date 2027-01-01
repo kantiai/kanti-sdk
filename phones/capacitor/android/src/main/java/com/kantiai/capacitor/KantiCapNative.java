@@ -10,6 +10,6 @@ final class KantiCapNative {
     }
 
     static native void nativeInit();
-    static native byte[] nativeSayBytes(String text, int seed);
-    static native int nativeStreamBytes(String text, int seed, ChunkListener listener);
+    static native byte[] nativeSayBytes(String text, int seed, float speed);
+    static native int nativeStreamBytes(String text, int seed, float speed, ChunkListener listener);
 }

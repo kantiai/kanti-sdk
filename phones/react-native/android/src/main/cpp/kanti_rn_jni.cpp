@@ -17,7 +17,8 @@ Java_com_kantiai_rn_KantiRnNative_nativeSayBytes(
     JNIEnv *env,
     jobject thiz,
     jstring jtext,
-    jint seed
+    jint seed,
+    jfloat speed
 ) {
     (void)thiz;
     if (!jtext) return nullptr;
@@ -27,7 +28,7 @@ Java_com_kantiai_rn_KantiRnNative_nativeSayBytes(
     env->ReleaseStringUTFChars(jtext, utf);
 
     try {
-        auto pcm = kanti::sayPcm(text, static_cast<uint32_t>(seed));
+        auto pcm = kanti::sayPcm(text, static_cast<uint32_t>(seed), speed);
         jsize byteLen = static_cast<jsize>(pcm.size() * sizeof(int16_t));
         jbyteArray out = env->NewByteArray(byteLen);
         if (out) {
@@ -50,6 +51,7 @@ Java_com_kantiai_rn_KantiRnNative_nativeStreamBytes(
     jobject thiz,
     jstring jtext,
     jint seed,
+    jfloat speed,
     jobject listener
 ) {
     (void)thiz;
@@ -89,7 +91,8 @@ Java_com_kantiai_rn_KantiRnNative_nativeStreamBytes(
                 if (env->ExceptionCheck()) {
                     failed = true;
                 }
-            }
+            },
+            speed
         );
         return (failed || total <= 0) ? -1 : static_cast<jint>(total);
     } catch (...) {

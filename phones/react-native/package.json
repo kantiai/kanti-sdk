@@ -1,7 +1,7 @@
 {
   "name": "@kantiai/react-native-kanti-tts",
-  "version": "1.0.3",
-  "description": "A small English voice that speaks offline, 254 KB. Text to speech for React Native and Expo, engine included, no network.",
+  "version": "1.0.4",
+  "description": "A small English voice that speaks offline, 251 KB. Text to speech for React Native and Expo, engine included, no network.",
   "main": "dist/cjs/index.js",
   "module": "dist/esm/index.js",
   "types": "dist/types/index.d.ts",

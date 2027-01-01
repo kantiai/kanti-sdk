@@ -108,6 +108,29 @@ final class KantiTTSTests: XCTestCase {
         }
     }
 
+    func testSpeakingSpeedMatchesEngine() async throws {
+        let (sentences, expected) = try loadTestCorpus()
+        let file = try locateRepoTestDir().appendingPathComponent("../../test/speed.txt").standardizedFileURL
+        let rows = try String(contentsOf: file, encoding: .utf8).split(whereSeparator: \.isNewline).map { $0.split(separator: " ") }
+        XCTAssertEqual(rows.count, 50)
+        for row in rows {
+            let text = sentences[Int(row[0])! - 1]
+            let pcm = try await Kanti.say(text, speed: Float(row[1])!)
+            XCTAssertEqual(pcm.count, Int(row[2])!, "Line \(row[0]) at \(row[1])")
+            XCTAssertEqual(fnv1a(pcm), UInt32(row[3])!, "Line \(row[0]) at \(row[1])")
+            var streamed: [Int16] = []
+            for try await chunk in Kanti.stream(text, speed: Float(row[1])!) { streamed += chunk }
+            XCTAssertEqual(streamed, pcm)
+        }
+        let fast = try await Kanti.say(sentences[0], speed: 2), held = try await Kanti.say(sentences[0], speed: 9)
+        XCTAssertEqual(held, fast)
+        let slow = try await Kanti.say(sentences[0], speed: 0.5), still = try await Kanti.say(sentences[0], speed: 0)
+        XCTAssertEqual(still, slow)
+        let normal = try await Kanti.say(sentences[0], speed: 1), plain = try await Kanti.say(sentences[0])
+        XCTAssertEqual(fnv1a(normal), expected[0].checksum)
+        XCTAssertEqual(plain, normal)
+    }
+
     func testSayWavMatchesPcm() async throws {
         let sentence = "Good morning, the coffee is ready."
         let pcm = try await Kanti.say(sentence)

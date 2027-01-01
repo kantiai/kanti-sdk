@@ -37,6 +37,17 @@ function normalizeSeed(seed) {
     }
     return seed >>> 0;
 }
+// Values beyond the range are held at its ends.
+function normalizeSpeed(speed = 1) {
+    if (typeof speed !== "number" || Number.isNaN(speed)) {
+        throw new TypeError("Speed must be a number from 0.5 to 2.");
+    }
+    return Math.min(2, Math.max(0.5, speed));
+}
+function settings(options) {
+    const { seed, speed } = typeof options === "object" && options ? options : { seed: options, speed: 1 };
+    return { seed: normalizeSeed(seed), speed: normalizeSpeed(speed) };
+}
 const BASE64_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 const BASE64_LOOKUP = new Uint8Array(128).fill(255);
 for (let i = 0; i < BASE64_CHARS.length; i++) {
@@ -114,35 +125,35 @@ async function warmUp() {
     const mod = await resolveOrThrow();
     await serialize(() => mod.warmUp());
 }
-async function say(text, seed) {
+async function say(text, options) {
     validateText(text);
-    const useSeed = normalizeSeed(seed);
+    const { seed, speed } = settings(options);
     const mod = await resolveOrThrow();
     return serialize(async () => {
-        const b64 = await mod.sayBase64(text, useSeed);
+        const b64 = await mod.sayBase64(text, seed, speed);
         if (!b64 || b64.length === 0) {
             throw new KantiError("SYNTHESIS_FAILED", "Kanti Tiny produced no speech for the input text.");
         }
         return bytesToInt16LE(decodeBase64ToBytes(b64));
     });
 }
-async function sayWav(text, seed) {
-    const pcm = await say(text, seed);
+async function sayWav(text, options) {
+    const pcm = await say(text, options);
     return encodeWav(pcm, exports.sampleRate);
 }
-async function stream(text, onSamples, seed) {
+async function stream(text, onSamples, options) {
     validateText(text);
-    const useSeed = normalizeSeed(seed);
+    const { seed, speed } = settings(options);
     const mod = await resolveOrThrow();
     return serialize(async () => {
         let total = 0;
         if (typeof mod.streamChunks === "function") {
-            total = await mod.streamChunks(text, useSeed, (chunkB64) => {
+            total = await mod.streamChunks(text, seed, (chunkB64) => {
                 const pcm = bytesToInt16LE(decodeBase64ToBytes(chunkB64));
                 if (pcm.length > 0) {
                     onSamples(pcm);
                 }
-            });
+            }, speed);
         }
         else if (typeof mod.streamBase64 === "function" && typeof mod.subscribeChunk === "function") {
             const sub = mod.subscribeChunk((chunkB64) => {
@@ -151,14 +162,14 @@ async function stream(text, onSamples, seed) {
                     onSamples(pcm);
             });
             try {
-                total = await mod.streamBase64(text, useSeed);
+                total = await mod.streamBase64(text, seed, speed);
             }
             finally {
                 sub.remove();
             }
         }
         else {
-            const b64 = await mod.sayBase64(text, useSeed);
+            const b64 = await mod.sayBase64(text, seed, speed);
             const pcm = bytesToInt16LE(decodeBase64ToBytes(b64));
             for (let off = 0; off < pcm.length; off += 192) {
                 onSamples(pcm.subarray(off, Math.min(off + 192, pcm.length)));
@@ -171,12 +182,12 @@ async function stream(text, onSamples, seed) {
         return total;
     });
 }
-async function speak(text, seed) {
+async function speak(text, options) {
     validateText(text);
-    const useSeed = normalizeSeed(seed);
+    const { seed, speed } = settings(options);
     const mod = await resolveOrThrow();
     return serialize(async () => {
-        await mod.speak(text, useSeed);
+        await mod.speak(text, seed, speed);
     });
 }
 async function stop() {

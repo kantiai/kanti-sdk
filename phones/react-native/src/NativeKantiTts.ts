@@ -7,9 +7,9 @@ export interface Spec extends TurboModule {
     defaultSeed: number;
   };
   warmUp(): Promise<void>;
-  sayBase64(text: string, seed: number): Promise<string>;
-  streamBase64(text: string, seed: number): Promise<number>;
-  speak(text: string, seed: number): Promise<void>;
+  sayBase64(text: string, seed: number, speed: number): Promise<string>;
+  streamBase64(text: string, seed: number, speed: number): Promise<number>;
+  speak(text: string, seed: number, speed: number): Promise<void>;
   stop(): Promise<void>;
   addListener(eventName: string): void;
   removeListeners(count: number): void;

@@ -17,6 +17,14 @@ export class KantiError extends Error {
   }
 }
 
+/** The last argument is a seed or these options. */
+export interface KantiSpeechOptions {
+  /** Unsigned 32-bit integer. The same seed gives the same samples. */
+  seed?: number;
+  /** From 0.5 (half as fast) to 2 (twice as fast). The normal speed is 1. Values beyond that range are held at its ends. */
+  speed?: number;
+}
+
 export const sampleRate = 24000;
 export const defaultSeed = 0x5eed1234;
 
@@ -42,6 +50,19 @@ function normalizeSeed(seed?: number): number {
     return defaultSeed;
   }
   return seed >>> 0;
+}
+
+// Values beyond the range are held at its ends.
+function normalizeSpeed(speed: number = 1): number {
+  if (typeof speed !== "number" || Number.isNaN(speed)) {
+    throw new TypeError("Speed must be a number from 0.5 to 2.");
+  }
+  return Math.min(2, Math.max(0.5, speed));
+}
+
+function settings(options?: number | KantiSpeechOptions): { seed: number; speed: number } {
+  const { seed, speed } = typeof options === "object" && options ? options : { seed: options as number | undefined, speed: 1 };
+  return { seed: normalizeSeed(seed), speed: normalizeSpeed(speed) };
 }
 
 const BASE64_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -127,12 +148,12 @@ export async function warmUp(): Promise<void> {
   await serialize(() => mod.warmUp());
 }
 
-export async function say(text: string, seed?: number): Promise<Int16Array> {
+export async function say(text: string, options?: number | KantiSpeechOptions): Promise<Int16Array> {
   validateText(text);
-  const useSeed = normalizeSeed(seed);
+  const { seed, speed } = settings(options);
   const mod = await resolveOrThrow();
   return serialize(async () => {
-    const b64 = await mod.sayBase64(text, useSeed);
+    const b64 = await mod.sayBase64(text, seed, speed);
     if (!b64 || b64.length === 0) {
       throw new KantiError("SYNTHESIS_FAILED", "Kanti Tiny produced no speech for the input text.");
     }
@@ -140,40 +161,40 @@ export async function say(text: string, seed?: number): Promise<Int16Array> {
   });
 }
 
-export async function sayWav(text: string, seed?: number): Promise<Uint8Array> {
-  const pcm = await say(text, seed);
+export async function sayWav(text: string, options?: number | KantiSpeechOptions): Promise<Uint8Array> {
+  const pcm = await say(text, options);
   return encodeWav(pcm, sampleRate);
 }
 
 export async function stream(
   text: string,
   onSamples: (chunk: Int16Array) => void,
-  seed?: number
+  options?: number | KantiSpeechOptions
 ): Promise<number> {
   validateText(text);
-  const useSeed = normalizeSeed(seed);
+  const { seed, speed } = settings(options);
   const mod = await resolveOrThrow();
   return serialize(async () => {
     let total = 0;
     if (typeof mod.streamChunks === "function") {
-      total = await mod.streamChunks(text, useSeed, (chunkB64) => {
+      total = await mod.streamChunks(text, seed, (chunkB64) => {
         const pcm = bytesToInt16LE(decodeBase64ToBytes(chunkB64));
         if (pcm.length > 0) {
           onSamples(pcm);
         }
-      });
+      }, speed);
     } else if (typeof mod.streamBase64 === "function" && typeof mod.subscribeChunk === "function") {
       const sub = mod.subscribeChunk((chunkB64) => {
         const pcm = bytesToInt16LE(decodeBase64ToBytes(chunkB64));
         if (pcm.length > 0) onSamples(pcm);
       });
       try {
-        total = await mod.streamBase64(text, useSeed);
+        total = await mod.streamBase64(text, seed, speed);
       } finally {
         sub.remove();
       }
     } else {
-      const b64 = await mod.sayBase64(text, useSeed);
+      const b64 = await mod.sayBase64(text, seed, speed);
       const pcm = bytesToInt16LE(decodeBase64ToBytes(b64));
       for (let off = 0; off < pcm.length; off += 192) {
         onSamples(pcm.subarray(off, Math.min(off + 192, pcm.length)));
@@ -187,12 +208,12 @@ export async function stream(
   });
 }
 
-export async function speak(text: string, seed?: number): Promise<void> {
+export async function speak(text: string, options?: number | KantiSpeechOptions): Promise<void> {
   validateText(text);
-  const useSeed = normalizeSeed(seed);
+  const { seed, speed } = settings(options);
   const mod = await resolveOrThrow();
   return serialize(async () => {
-    await mod.speak(text, useSeed);
+    await mod.speak(text, seed, speed);
   });
 }
 

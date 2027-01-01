@@ -52,29 +52,41 @@ object KantiTts {
     }
 
     /** Synthesize 24 kHz mono 16-bit PCM samples off the UI thread. */
-    suspend fun say(text: String, seed: Int = DEFAULT_SEED): ShortArray {
+    suspend fun say(text: String, seed: Int = DEFAULT_SEED): ShortArray = say(text, 1f, seed)
+
+    /**
+     * The same at another speaking speed: from 0.5 (half as fast) to 2 (twice as fast).
+     * The normal speed is 1. Values beyond that range are held at its ends.
+     */
+    suspend fun say(text: String, speed: Float, seed: Int = DEFAULT_SEED): ShortArray {
         validate(text)
         return withContext(Dispatchers.Default) {
             engineMutex.withLock {
-                sayLocked(text, seed)
+                sayLocked(text, seed, speed)
             }
         }
     }
 
     /** Synthesize a complete 24 kHz mono 16-bit WAV byte array off the UI thread. */
-    suspend fun sayWav(text: String, seed: Int = DEFAULT_SEED): ByteArray {
-        val pcm = say(text, seed)
+    suspend fun sayWav(text: String, seed: Int = DEFAULT_SEED): ByteArray = sayWav(text, 1f, seed)
+
+    /** The same at another speaking speed, from 0.5 to 2. */
+    suspend fun sayWav(text: String, speed: Float, seed: Int = DEFAULT_SEED): ByteArray {
+        val pcm = say(text, speed, seed)
         return KantiWav.encode(pcm, SAMPLE_RATE)
     }
 
     /**
      * Stream 192-sample (8 ms) PCM chunks as a Kotlin Flow on Dispatchers.Default.
      */
-    fun stream(text: String, seed: Int = DEFAULT_SEED): Flow<ShortArray> = channelFlow {
+    fun stream(text: String, seed: Int = DEFAULT_SEED): Flow<ShortArray> = stream(text, 1f, seed)
+
+    /** The same at another speaking speed, from 0.5 to 2. */
+    fun stream(text: String, speed: Float, seed: Int = DEFAULT_SEED): Flow<ShortArray> = channelFlow {
         validate(text)
         engineMutex.withLock {
             KantiNative.ensureLoaded()
-            val total = KantiNative.nativeStream(text, effectiveSeed(seed)) { chunk ->
+            val total = KantiNative.nativeStream(text, effectiveSeed(seed), heldSpeed(speed)) { chunk ->
                 trySendBlocking(chunk)
             }
             if (total <= 0) {
@@ -94,12 +106,20 @@ object KantiTts {
         text: String,
         seed: Int = DEFAULT_SEED,
         onSamples: (ShortArray) -> Unit
+    ): Int = stream(text, 1f, seed, onSamples)
+
+    /** The same at another speaking speed, from 0.5 to 2. */
+    suspend fun stream(
+        text: String,
+        speed: Float,
+        seed: Int = DEFAULT_SEED,
+        onSamples: (ShortArray) -> Unit
     ): Int {
         validate(text)
         return withContext(Dispatchers.Default) {
             engineMutex.withLock {
                 KantiNative.ensureLoaded()
-                val total = KantiNative.nativeStream(text, effectiveSeed(seed)) { chunk ->
+                val total = KantiNative.nativeStream(text, effectiveSeed(seed), heldSpeed(speed)) { chunk ->
                     onSamples(chunk)
                 }
                 if (total <= 0) {
@@ -116,7 +136,10 @@ object KantiTts {
     /**
      * Synthesize off the UI thread and play speech through Android AudioTrack.
      */
-    suspend fun speak(text: String, seed: Int = DEFAULT_SEED) {
+    suspend fun speak(text: String, seed: Int = DEFAULT_SEED) = speak(text, 1f, seed)
+
+    /** The same at another speaking speed, from 0.5 to 2. */
+    suspend fun speak(text: String, speed: Float, seed: Int = DEFAULT_SEED) {
         validate(text)
         withContext(Dispatchers.Default) {
             val myJob = currentCoroutineContext()[Job]
@@ -125,7 +148,7 @@ object KantiTts {
                 KantiNative.ensureLoaded()
                 val session = player.startSession()
                 try {
-                    val total = KantiNative.nativeStream(text, effectiveSeed(seed)) { chunk ->
+                    val total = KantiNative.nativeStream(text, effectiveSeed(seed), heldSpeed(speed)) { chunk ->
                         if (player.isCancelled(session)) return@nativeStream
                         player.write(session, chunk)
                     }
@@ -154,9 +177,9 @@ object KantiTts {
         activeSpeakJob.getAndSet(null)?.cancel()
     }
 
-    private fun sayLocked(text: String, seed: Int): ShortArray {
+    private fun sayLocked(text: String, seed: Int, speed: Float): ShortArray {
         KantiNative.ensureLoaded()
-        return KantiNative.nativeSay(text, effectiveSeed(seed))
+        return KantiNative.nativeSay(text, effectiveSeed(seed), heldSpeed(speed))
             ?: throw KantiException(
                 KantiException.ErrorCode.SYNTHESIS_FAILED,
                 "Kanti Tiny produced no speech for the input text."
@@ -164,6 +187,9 @@ object KantiTts {
     }
 
     private fun effectiveSeed(seed: Int): Int = if (seed == 0) DEFAULT_SEED else seed
+
+    // The engine holds everything above 2 at 2, but reads 0 and below as 1.
+    private fun heldSpeed(speed: Float): Float = if (speed < 0.5f) 0.5f else speed
 
     private fun validate(text: String) {
         if (text.isBlank()) {

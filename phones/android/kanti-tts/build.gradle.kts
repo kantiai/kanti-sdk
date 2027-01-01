@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "com.kantiai"
-version = "1.0.1"
+version = "1.0.2"
 
 android {
     namespace = "com.kantiai.tts"
@@ -126,11 +126,11 @@ afterEvaluate {
                 from(components["release"])
                 groupId = "com.kantiai"
                 artifactId = "kanti-tts"
-                version = "1.0.1"
+                version = "1.0.2"
 
                 pom {
                     name.set("Kanti Tiny TTS for Android")
-                    description.set("English text to speech in 254 KB, engine included.")
+                    description.set("English text to speech in 251 KB, engine included.")
                     url.set("https://kantiai.com")
                     licenses {
                         license {

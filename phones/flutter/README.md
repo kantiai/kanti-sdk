@@ -1,6 +1,6 @@
 # Kanti TTS for Flutter
 
-**Your Flutter app talks, even in airplane mode.** Text to speech (TTS) with a small English voice inside the app: 254 KB, no API key and no download at the first start. Every phone gets the same voice.
+**Your Flutter app talks, even in airplane mode.** Text to speech (TTS) with a small English voice inside the app: 251 KB, no API key and no download at the first start. Every phone gets the same voice.
 
 [![Type a sentence and hear it made in your browser](https://raw.githubusercontent.com/kantiai/kanti-tts/main/assets/card.png)](https://kantiai.com/?utm_source=pub&utm_medium=listing)
 

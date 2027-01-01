@@ -17,27 +17,27 @@ class KantiTtsExpoModule : Module() {
             KantiRnNative.nativeInit()
         }
 
-        AsyncFunction("sayBase64") { text: String, seed: Int ->
+        AsyncFunction("sayBase64") { text: String, seed: Int, speed: Double ->
             if (text.isBlank()) {
                 throw IllegalArgumentException("Text must not be empty or whitespace.")
             }
-            KantiRnNative.sayBase64(text, seed)
+            KantiRnNative.sayBase64(text, seed, speed.toFloat())
         }
 
-        AsyncFunction("streamBase64") { text: String, seed: Int ->
+        AsyncFunction("streamBase64") { text: String, seed: Int, speed: Double ->
             if (text.isBlank()) {
                 throw IllegalArgumentException("Text must not be empty or whitespace.")
             }
-            KantiRnNative.streamBase64(text, seed) { chunkB64 ->
+            KantiRnNative.streamBase64(text, seed, speed.toFloat()) { chunkB64 ->
                 sendEvent("onKantiChunk", mapOf("pcmBase64" to chunkB64))
             }
         }
 
-        AsyncFunction("speak") { text: String, seed: Int ->
+        AsyncFunction("speak") { text: String, seed: Int, speed: Double ->
             if (text.isBlank()) {
                 throw IllegalArgumentException("Text must not be empty or whitespace.")
             }
-            KantiRnNative.speakBlocking(text, seed, appContext.reactContext)
+            KantiRnNative.speakBlocking(text, seed, speed.toFloat(), appContext.reactContext)
         }
 
         AsyncFunction("stop") {

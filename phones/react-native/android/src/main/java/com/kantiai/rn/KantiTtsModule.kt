@@ -35,21 +35,21 @@ class KantiTtsModule(reactContext: ReactApplicationContext) :
         }
     }
 
-    override fun sayBase64(text: String, seed: Double, promise: Promise) {
+    override fun sayBase64(text: String, seed: Double, speed: Double, promise: Promise) {
         if (text.isBlank()) {
             promise.reject("EMPTY_TEXT", "Text must not be empty or whitespace.")
             return
         }
         KantiRnNative.worker.execute {
             try {
-                promise.resolve(KantiRnNative.sayBase64(text, seedOf(seed)))
+                promise.resolve(KantiRnNative.sayBase64(text, seedOf(seed), speed.toFloat()))
             } catch (t: Throwable) {
                 promise.reject("SYNTHESIS_FAILED", t.message, t)
             }
         }
     }
 
-    override fun streamBase64(text: String, seed: Double, promise: Promise) {
+    override fun streamBase64(text: String, seed: Double, speed: Double, promise: Promise) {
         if (text.isBlank()) {
             promise.reject("EMPTY_TEXT", "Text must not be empty or whitespace.")
             return
@@ -62,7 +62,7 @@ class KantiTtsModule(reactContext: ReactApplicationContext) :
                 } else {
                     null
                 }
-                val total = KantiRnNative.streamBase64(text, seedOf(seed)) { chunkB64 ->
+                val total = KantiRnNative.streamBase64(text, seedOf(seed), speed.toFloat()) { chunkB64 ->
                     if (emitter != null) {
                         val payload = Arguments.createMap().apply {
                             putString("pcmBase64", chunkB64)
@@ -85,14 +85,14 @@ class KantiTtsModule(reactContext: ReactApplicationContext) :
         // Required for React Native NativeEventEmitter
     }
 
-    override fun speak(text: String, seed: Double, promise: Promise) {
+    override fun speak(text: String, seed: Double, speed: Double, promise: Promise) {
         if (text.isBlank()) {
             promise.reject("EMPTY_TEXT", "Text must not be empty or whitespace.")
             return
         }
         KantiRnNative.worker.execute {
             try {
-                KantiRnNative.speakBlocking(text, seedOf(seed), reactApplicationContext)
+                KantiRnNative.speakBlocking(text, seedOf(seed), speed.toFloat(), reactApplicationContext)
                 promise.resolve(null)
             } catch (t: Throwable) {
                 promise.reject("AUDIO_ERROR", t.message, t)

@@ -177,7 +177,7 @@ publishing {
     publications.withType<MavenPublication>().configureEach {
         pom {
             name.set("Kanti Tiny TTS for Kotlin Multiplatform")
-            description.set("English text to speech in 254 KB, engine included.")
+            description.set("English text to speech in 251 KB, engine included.")
             url.set("https://kantiai.com")
             licenses {
                 license {

@@ -29,10 +29,10 @@ public final class KantiTtsExpoModule: Module {
             }
         }
 
-        AsyncFunction("sayBase64") { (text: String, seed: Int, promise: Promise) in
+        AsyncFunction("sayBase64") { (text: String, seed: Int, speed: Double, promise: Promise) in
             self.queue.async {
                 do {
-                    let data = try KantiNativeBridge.sayPcmData(text, seed: UInt32(bitPattern: Int32(truncatingIfNeeded: seed)))
+                    let data = try KantiNativeBridge.sayPcmData(text, seed: UInt32(bitPattern: Int32(truncatingIfNeeded: seed)), speed: Float(speed))
                     promise.resolve(data.base64EncodedString())
                 } catch {
                     promise.reject("SYNTHESIS_FAILED", error.localizedDescription)
@@ -40,12 +40,13 @@ public final class KantiTtsExpoModule: Module {
             }
         }
 
-        AsyncFunction("streamBase64") { (text: String, seed: Int, promise: Promise) in
+        AsyncFunction("streamBase64") { (text: String, seed: Int, speed: Double, promise: Promise) in
             self.queue.async {
                 var err: NSError?
                 let total = KantiNativeBridge.streamPcm(
                     text,
                     seed: UInt32(bitPattern: Int32(truncatingIfNeeded: seed)),
+                    speed: Float(speed),
                     onChunk: { chunk in
                         self.sendEvent("onKantiChunk", ["pcmBase64": chunk.base64EncodedString()])
                     },
@@ -59,10 +60,10 @@ public final class KantiTtsExpoModule: Module {
             }
         }
 
-        AsyncFunction("speak") { (text: String, seed: Int, promise: Promise) in
+        AsyncFunction("speak") { (text: String, seed: Int, speed: Double, promise: Promise) in
             self.queue.async {
                 do {
-                    let data = try KantiNativeBridge.sayPcmData(text, seed: UInt32(bitPattern: Int32(truncatingIfNeeded: seed)))
+                    let data = try KantiNativeBridge.sayPcmData(text, seed: UInt32(bitPattern: Int32(truncatingIfNeeded: seed)), speed: Float(speed))
                     try self.playPcmData(data)
                     promise.resolve(nil)
                 } catch {

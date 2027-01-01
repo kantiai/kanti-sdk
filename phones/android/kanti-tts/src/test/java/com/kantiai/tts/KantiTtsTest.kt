@@ -87,6 +87,26 @@ class KantiTtsTest {
     }
 
     @Test
+    fun speakingSpeedMatchesEngine(): Unit = runBlocking {
+        val (sentences, expected) = loadCorpus()
+        val rows = File(testDir(), "../../test/speed.txt").readLines().map { it.split(" ") }
+        assertEquals(50, rows.size)
+        for ((line, speed, samples, checksum) in rows) {
+            val text = sentences[line.toInt() - 1]
+            val pcm = KantiTts.say(text, speed = speed.toFloat())
+            assertEquals("Line $line at $speed", samples.toInt(), pcm.size)
+            assertEquals("Line $line at $speed", checksum.toLong(), fnv1a(pcm))
+            assertEquals(samples.toInt(), KantiTts.stream(text, speed.toFloat()).toList().sumOf { it.size })
+            assertEquals(samples.toInt(), KantiTts.stream(text, speed = speed.toFloat()) { _ -> })
+        }
+        assertArrayEquals(KantiTts.say(sentences[0], 2f), KantiTts.say(sentences[0], 9f))
+        assertArrayEquals(KantiTts.say(sentences[0], 0.5f), KantiTts.say(sentences[0], 0f))
+        assertEquals(44 + 2 * KantiTts.say(sentences[0], 1.5f).size, KantiTts.sayWav(sentences[0], 1.5f).size)
+        assertEquals(expected[0].checksum, fnv1a(KantiTts.say(sentences[0], 1f)))
+        assertEquals(expected[0].checksum, fnv1a(KantiTts.say(sentences[0])))
+    }
+
+    @Test
     fun sayWavMatchesPcmAndHeader(): Unit = runBlocking {
         val text = "Good morning, the coffee is ready."
         val pcm = KantiTts.say(text)
