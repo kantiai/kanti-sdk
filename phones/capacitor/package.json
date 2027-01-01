@@ -1,6 +1,6 @@
 {
   "name": "@kantiai/capacitor-kanti-tts",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "A small English voice that speaks offline, 251 KB. Text to speech for Capacitor and Ionic, engine included, no network.",
   "main": "dist/plugin.cjs.js",
   "module": "dist/esm/index.js",

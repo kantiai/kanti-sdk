@@ -17,7 +17,7 @@ Then add `mavenLocal()` to the `repositories` block under `dependencyResolutionM
 
 ```kotlin
 dependencies {
-    implementation("com.kantiai:kanti-tts:1.0.2")
+    implementation("com.kantiai:kanti-tts:1.0.4")
 }
 ```
 

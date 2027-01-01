@@ -21,7 +21,7 @@ cd kanti-sdk
 ## Put speech on a page
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/kanti-tts@1.0.2/element.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/kanti-tts@1.0.4/element.js"></script>
 <kanti-say text="Hello, I am Kanti."></kanti-say>
 ```
 

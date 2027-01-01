@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(kanti_cpp VERSION 1.0.2 LANGUAGES CXX)
+project(kanti_cpp VERSION 1.0.4 LANGUAGES CXX)
 
 add_library(kanti_cpp INTERFACE)
 add_library(Kanti::cpp ALIAS kanti_cpp)

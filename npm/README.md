@@ -9,7 +9,7 @@ Save this as `talk.html`, put it on your site and press the button.
 ```html
 <button id="talk">Speak</button>
 <script type="module">
-  import { speak } from "https://cdn.jsdelivr.net/npm/kanti-tts@1.0.2/index.js"
+  import { speak } from "https://cdn.jsdelivr.net/npm/kanti-tts@1.0.4/index.js"
   document.querySelector("#talk").onclick = () => speak("Hello, I am Kanti.")
 </script>
 ```
@@ -31,7 +31,7 @@ await speak("Good morning.")
 `<kanti-say>` is a web component. It works in any page and in any framework.
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/kanti-tts@1.0.2/element.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/kanti-tts@1.0.4/element.js"></script>
 <kanti-say label="Read aloud" text="Hello there."></kanti-say>
 ```
 

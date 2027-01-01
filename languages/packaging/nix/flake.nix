@@ -13,7 +13,7 @@
       packages = forAllSystems (pkgs: rec {
         libkanti = pkgs.stdenv.mkDerivation {
           pname = "libkanti";
-          version = "1.0.2";
+          version = "1.0.4";
           src = ../..;
 
           buildPhase = ''

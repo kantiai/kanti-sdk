@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "com.kantiai"
-version = "1.0.2"
+version = "1.0.4"
 
 android {
     namespace = "com.kantiai.tts"
@@ -126,7 +126,7 @@ afterEvaluate {
                 from(components["release"])
                 groupId = "com.kantiai"
                 artifactId = "kanti-tts"
-                version = "1.0.2"
+                version = "1.0.4"
 
                 pom {
                     name.set("Kanti Tiny TTS for Android")

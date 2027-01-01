@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.0.4 (1 January 2027)
+
+The npm and Python packages, the containers, and every phone, language and board folder that builds from source carry the [Kanti Tiny 1.0.4](https://github.com/kantiai/kanti-tts/blob/main/CHANGELOG.md) engine. The React Native and Capacitor packages with it are 1.0.5. Add-ons and games that ship a ready-made voice file still carry 1.0.1.
+
+**Better reading.** 1.0.2 read some short lines worse than 1.0.1. They are right again:
+
+- `10-20kg` is "ten to twenty kilograms".
+- A timer of `45:30` is "forty five thirty", and `45:00` is "forty five", without "o'clock".
+- `the CPU's fan`, `Schedule IV`, "the sensor read 20 degrees", "I am content to wait" and "live album" sound right.
+
+New in 1.0.4:
+
+- `Page 1/10` is "one of ten" and `Room 1/8` is "one eight". `5/8 inch`, `1/32`, `3/4in` and `6/8 time` are read as people say them.
+- "The answer is no. 3 tries left." keeps its "no". `max.`, `fig.`, `est.` and `ref.` are short forms only where a short form fits.
+
+The voice, the options and the 50 reference sentences give the same samples as before. Apps with React Native or Capacitor must be built again after the update, because their native part has changed.
+
+The `boards` folders carry the same source files. What they compile to is the same as in 1.0.3.
+
 ## 1.0.3 (1 January 2027)
 
 Only the folders in [`boards`](boards) change. They carry the [Kanti Tiny 1.0.3](https://github.com/kantiai/kanti-tts/blob/main/CHANGELOG.md) engine, which reads short lines on a microcontroller right again:

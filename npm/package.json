@@ -1,6 +1,6 @@
 {
   "name": "kanti-tts",
-  "version": "1.0.2",
+  "version": "1.0.4",
   "description": "Text to speech in the browser and in Node, offline. Kanti Tiny speaks English, and its chip build fits in 251 KB.",
   "keywords": [
     "tts",

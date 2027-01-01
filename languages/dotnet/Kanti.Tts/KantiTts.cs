@@ -104,7 +104,7 @@ public static class KantiEngine
         throw new KantiException((KantiErrorCode)err, msg);
     }
 
-    public static string Version() => Marshal.PtrToStringUTF8(kanti_version()) ?? "1.0.2";
+    public static string Version() => Marshal.PtrToStringUTF8(kanti_version()) ?? "1.0.4";
 
     public static void Init() => ThrowIfError(kanti_init());
 

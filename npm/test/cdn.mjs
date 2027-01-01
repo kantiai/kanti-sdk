@@ -17,9 +17,9 @@ const cdn = createServer((req,res) => {
   res.end(readFileSync(join(dir,"package",match[1]+".js")))
 })
 try {
-  execFileSync("tar", ["-xzf","npm/kanti-tts-1.0.2.tgz","-C",dir])
+  execFileSync("tar", ["-xzf","npm/kanti-tts-1.0.4.tgz","-C",dir])
   await new Promise(ok => cdn.listen(0,"127.0.0.1",ok))
-  const url = "http://127.0.0.1:" + cdn.address().port + "/npm/kanti-tts@1.0.2/"
+  const url = "http://127.0.0.1:" + cdn.address().port + "/npm/kanti-tts@1.0.4/"
   await exercise((req,res) => {
     res.writeHead(200,{"Content-Type":"text/html"})
     res.end(`<!doctype html>
