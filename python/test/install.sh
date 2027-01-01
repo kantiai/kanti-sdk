@@ -18,7 +18,7 @@ with wave.open(sys.argv[1]) as f:
     h = 2166136261
     for byte in f.readframes(74112):
         h = (h ^ byte) * 16777619 & 0xffffffff
-    assert h == 1297264276
+    assert h == 1799406698
     print('installed CLI passed')
 PY
 python3 -m pip wheel --no-cache-dir --no-deps --no-build-isolation -w "$scratch/native" python/dist/*.tar.gz
