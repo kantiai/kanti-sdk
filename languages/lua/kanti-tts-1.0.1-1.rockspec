@@ -5,7 +5,7 @@ source = {
    tag = "v1.0.1",
 }
 description = {
-   summary = "Kanti Tiny English text-to-speech in 254 KB, engine included",
+   summary = "Kanti Tiny English text-to-speech in 251 KB, engine included",
    detailed = "Offline 24 kHz mono English text-to-speech binding for Lua, backed by the Kanti Tiny C99 engine.",
    homepage = "https://kantiai.com",
    license = "Apache-2.0",

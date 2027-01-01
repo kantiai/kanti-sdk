@@ -1,6 +1,6 @@
 # Kanti Tiny for Linux screen readers
 
-A small English voice for Orca that speaks offline, 254 KB. It answers at once and stops at once.
+A small English voice for Orca that speaks offline, 251 KB. It answers at once and stops at once.
 
 ![A window that Orca reads aloud with the Kanti voice](preview.png)
 

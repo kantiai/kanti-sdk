@@ -1,6 +1,6 @@
 # kanti-tts for Java / Maven
 
-There are two Java bindings, and both carry the 254 KB engine and voice:
+There are two Java bindings, and both carry the 251 KB engine and voice:
 
 - `com.kantiai.kanti.Kanti` uses JNI and runs on Java 8 and later. It compiles the C99 engine into `libkanti_jni`.
 - `com.kantiai.kanti.KantiFFM` uses the Foreign Function and Memory API over `libkanti` and needs Java 22 or later.

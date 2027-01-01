@@ -17,8 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {image: kanti-tts, file: languages/docker/Dockerfile, platforms: 'linux/amd64,linux/arm64,linux/arm/v7', title: Kanti TTS speech server, about: 'A small English voice that speaks offline, 254 KB. Local text to speech server with the OpenAI speech endpoint. No API key.'}
-          - {image: kanti-tts-wyoming, file: languages/home-assistant/Dockerfile, platforms: 'linux/amd64,linux/arm64,linux/arm/v7', title: Kanti TTS for Home Assistant, about: 'A small English voice that speaks offline, 254 KB. Wyoming text to speech server for Home Assistant. No API key.'}
+          - {image: kanti-tts, file: languages/docker/Dockerfile, platforms: 'linux/amd64,linux/arm64,linux/arm/v7', title: Kanti TTS speech server, about: 'A small English voice that speaks offline, 251 KB. Local text to speech server with the OpenAI speech endpoint. No API key.'}
+          - {image: kanti-tts-wyoming, file: languages/home-assistant/Dockerfile, platforms: 'linux/amd64,linux/arm64,linux/arm/v7', title: Kanti TTS for Home Assistant, about: 'A small English voice that speaks offline, 251 KB. Wyoming text to speech server for Home Assistant. No API key.'}
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-qemu-action@v3
@@ -35,7 +35,7 @@ jobs:
           platforms: ${{ matrix.platforms }}
           push: true
           tags: |
-            ghcr.io/kantiai/${{ matrix.image }}:1.0.1
+            ghcr.io/kantiai/${{ matrix.image }}:1.0.2
             ghcr.io/kantiai/${{ matrix.image }}:latest
           labels: |
             org.opencontainers.image.source=https://github.com/kantiai/kanti-sdk
@@ -43,7 +43,7 @@ jobs:
             org.opencontainers.image.title=${{ matrix.title }}
             org.opencontainers.image.description=${{ matrix.about }}
             org.opencontainers.image.licenses=Apache-2.0
-            org.opencontainers.image.version=1.0.1
+            org.opencontainers.image.version=1.0.2
           annotations: |
             index:org.opencontainers.image.source=https://github.com/kantiai/kanti-sdk
             index:org.opencontainers.image.description=${{ matrix.about }}
@@ -67,13 +67,13 @@ jobs:
         run: |
           # In the first minutes after an upload the registry sometimes says 404 for a part that is there.
           for name in kanti-tts kanti-tts-wyoming; do
-            for try in 1 2 3 4 5 6; do docker pull "ghcr.io/kantiai/$name:1.0.1" && break; sleep 15; done
-            docker image inspect --format '{{.RepoDigests}} {{.Architecture}}' "ghcr.io/kantiai/$name:1.0.1"
+            for try in 1 2 3 4 5 6; do docker pull "ghcr.io/kantiai/$name:1.0.2" && break; sleep 15; done
+            docker image inspect --format '{{.RepoDigests}} {{.Architecture}}' "ghcr.io/kantiai/$name:1.0.2"
           done
       - name: 50 reference sentences from the published images
         run: |
-          printf '#!/bin/sh\nexec docker run --rm --network host --entrypoint /kanti-server ghcr.io/kantiai/kanti-tts:1.0.1 "$@"\n' > server.sh
-          printf 'import os,sys\nos.execvp("docker",["docker","run","--rm","--network","host","-e","SUPERVISOR_TOKEN","-e","http_proxy","--entrypoint","python3","ghcr.io/kantiai/kanti-tts-wyoming:1.0.1","/app/kanti_wyoming.py"]+sys.argv[1:])\n' > wyoming.py
+          printf '#!/bin/sh\nexec docker run --rm --network host --entrypoint /kanti-server ghcr.io/kantiai/kanti-tts:1.0.2 "$@"\n' > server.sh
+          printf 'import os,sys\nos.execvp("docker",["docker","run","--rm","--network","host","-e","SUPERVISOR_TOKEN","-e","http_proxy","--entrypoint","python3","ghcr.io/kantiai/kanti-tts-wyoming:1.0.2","/app/kanti_wyoming.py"]+sys.argv[1:])\n' > wyoming.py
           chmod +x server.sh
           python3 languages/server/test/test_server.py ./server.sh languages/test/sentences.txt languages/test/expected.txt
           python3 languages/home-assistant/test/test_wyoming.py wyoming.py /usr/local/lib/libkanti.so.1 languages/test/sentences.txt languages/test/expected.txt

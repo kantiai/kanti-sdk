@@ -1,6 +1,6 @@
 # kanti-tts for Perl (Kanti::TTS)
 
-`Kanti::TTS` is an XS module over `libkanti`. The build links the engine and the voice (254 KB) into the module.
+`Kanti::TTS` is an XS module over `libkanti`. The build links the engine and the voice (251 KB) into the module.
 
 ## Install
 

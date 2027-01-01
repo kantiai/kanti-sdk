@@ -1,5 +1,5 @@
 {
-  description = "Kanti Tiny English text to speech in 254 KB, engine included";
+  description = "Kanti Tiny English text to speech in 251 KB, engine included";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -13,7 +13,7 @@
       packages = forAllSystems (pkgs: rec {
         libkanti = pkgs.stdenv.mkDerivation {
           pname = "libkanti";
-          version = "1.0.1";
+          version = "1.0.2";
           src = ../..;
 
           buildPhase = ''
@@ -36,7 +36,7 @@
           '';
 
           meta = with pkgs.lib; {
-            description = "Kanti Tiny English text to speech in 254 KB, engine included";
+            description = "Kanti Tiny English text to speech in 251 KB, engine included";
             homepage = "https://kantiai.com";
             license = licenses.asl20;
             platforms = platforms.unix;

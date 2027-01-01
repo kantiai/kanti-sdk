@@ -1,6 +1,6 @@
 # kanti-tts for Julia (`KantiTts.jl`)
 
-`KantiTts.jl` calls `libkanti` through Julia's `ccall`. The library holds the engine and the voice in 254 KB.
+`KantiTts.jl` calls `libkanti` through Julia's `ccall`. The library holds the engine and the voice in 251 KB.
 
 ## Install
 

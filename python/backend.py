@@ -37,7 +37,7 @@ def metadata():
     return (f"""Metadata-Version: 2.4
 Name: kanti-tts
 Version: {VERSION}
-Summary: Text to speech in 254 KB. Kanti Tiny speaks English offline.
+Summary: Text to speech in 251 KB. Kanti Tiny speaks English offline.
 Author: Kanti AI
 Keywords: tts,text-to-speech,speech,voice,offline,embedded,kanti
 Project-URL: Homepage, https://kantiai.com

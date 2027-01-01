@@ -1,6 +1,6 @@
 # kanti-tts for PHP (FFI)
 
-This package binds `libkanti` through PHP's FFI extension and needs PHP 8.1 or later. The library holds the engine and the voice in 254 KB.
+This package binds `libkanti` through PHP's FFI extension and needs PHP 8.1 or later. The library holds the engine and the voice in 251 KB.
 
 ## Install
 

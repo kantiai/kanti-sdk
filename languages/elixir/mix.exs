@@ -13,7 +13,7 @@ defmodule KantiTts.MixProject do
       name: "Kanti TTS",
       source_url: "https://github.com/kantiai/kanti-sdk",
       docs: [main: "readme", extras: ["README.md"]],
-      description: "A small English voice that speaks offline: text to speech in 254 KB, engine and voice included.",
+      description: "A small English voice that speaks offline: text to speech in 251 KB, engine and voice included.",
       package: package(),
       deps: [{:elixir_make, "~> 0.9", runtime: false}, {:ex_doc, "~> 0.38", only: :dev, runtime: false}]
     ]

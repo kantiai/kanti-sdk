@@ -1,6 +1,6 @@
 # Kanti Tiny SDKs, Desktop, and Home Systems
 
-These packages bring Kanti Tiny to 14 more programming languages, and to screen readers, Home Assistant and local servers. The engine and its English voice are plain C99 and take 254 KB. They make 24 kHz mono 16-bit PCM and use no malloc inside the engine.
+These packages bring Kanti Tiny to 14 more programming languages, and to screen readers, Home Assistant and local servers. The engine and its English voice are plain C99 and take 251 KB. They make 24 kHz mono 16-bit PCM and use no malloc inside the engine.
 
 Every wrapper builds from the C sources in [`engine/`](engine/), which [`engine/sync.sh`](engine/sync.sh) checks against `SHA256SUMS`. Every wrapper offers `say`, `stream` and `wav`, uses the default seed `0x5EED1234`, puts calls to the engine behind a lock, and rejects empty text with a typed error.
 

@@ -49,7 +49,7 @@ __END__
 
 =head1 NAME
 
-Kanti::TTS - Kanti Tiny English text to speech in 254 KB, engine included
+Kanti::TTS - Kanti Tiny English text to speech in 251 KB, engine included
 
 =head1 SYNOPSIS
 

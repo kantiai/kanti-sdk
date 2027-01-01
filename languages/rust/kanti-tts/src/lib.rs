@@ -1,4 +1,4 @@
-//! Kanti Tiny English text to speech in 254 KB, engine included.
+//! Kanti Tiny English text to speech in 251 KB, engine included.
 //!
 //! Safe, thread-safe Rust wrapper around `kanti-tts-sys`. All calls to the static
 //! C99 engine are serialised behind an internal mutex.

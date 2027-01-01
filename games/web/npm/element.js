@@ -31,7 +31,8 @@ if (globalThis.customElements && !customElements.get("kanti-say")) {
       this.result.textContent = ""
       try {
         const seed = this.hasAttribute("seed") ? Number(this.getAttribute("seed")) : undefined
-        await speak(this.getAttribute("text") ?? this.textContent, seed)
+        const speed = this.hasAttribute("speed") ? Number(this.getAttribute("speed") || NaN) : undefined
+        await speak(this.getAttribute("text") ?? this.textContent, {seed, speed})
         this.dispatchEvent(new CustomEvent("kanti-end", {bubbles:true}))
       } catch (error) {
         this.result.textContent = error.message

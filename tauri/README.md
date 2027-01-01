@@ -5,7 +5,7 @@
 "Your tea is ready." "The build failed." "Three new orders." One line of Rust or JavaScript says it out loud, even while the window is hidden. **[Hear the voice](https://kantiai.com/?utm_source=npm_tauri&utm_medium=listing)**: type a line and listen.
 
 - **The same voice on Mac, Windows and Linux.** The voices of the operating systems differ on every computer.
-- **Offline.** The voice is part of your app. Voice and engine are 254 KB. No server, no API key, no bill per word.
+- **Offline.** The voice is part of your app. Voice and engine are 251 KB. No server, no API key, no bill per word.
 - **No click needed.** A web page may only play sound after a click. This sound comes from Rust.
 
 ## Start

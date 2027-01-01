@@ -1,6 +1,6 @@
 # Kanti Tiny SDK
 
-English text to speech in 254 KB, voice included. [Hear it at kantiai.com](https://kantiai.com) · [Chip builds](https://github.com/kantiai/kanti-tts)
+English text to speech in 251 KB, voice included. [Hear it at kantiai.com](https://kantiai.com) · [Chip builds](https://github.com/kantiai/kanti-tts)
 
 Kanti Tiny turns English text into 24 kHz mono speech on your device. It needs no server and no API key, and it downloads nothing while it runs. Every toolkit in this repository builds from the same C99 source. The JavaScript package includes WebAssembly and a worker, and the Python wheel includes the native library.
 
@@ -21,11 +21,11 @@ cd kanti-sdk
 ## Put speech on a page
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/kanti-tts@1.0.1/element.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/kanti-tts@1.0.2/element.js"></script>
 <kanti-say text="Hello, I am Kanti."></kanti-say>
 ```
 
-Call `speak` from a click, tap or key handler. Use `say` to get signed 16-bit samples or `stream` to receive blocks as they are made. The default seed is `0x5EED1234`.
+Call `speak` from a click, tap or key handler. Add `speed="0.8"` to the tag, or `{speed: 0.8}` to the call, to speak slower or faster. Use `say` to get signed 16-bit samples or `stream` to receive blocks as they are made. The default seed is `0x5EED1234`.
 
 The speech server answers the same request as the OpenAI speech endpoint, so programs such as [Open WebUI](languages/server/README.md#use-it-with-open-webui) can use Kanti without any change.
 

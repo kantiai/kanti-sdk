@@ -18,10 +18,10 @@ with tempfile.TemporaryDirectory() as scratch:
         wheel.extractall(path)
     sys.path.insert(0, scratch)
     import kanti_tts as k
-    with tarfile.open(root / "npm/kanti-tts-1.0.1.tgz") as archive:
+    with tarfile.open(root / "npm/kanti-tts-1.0.2.tgz") as archive:
         archive.extractall(path / "node_modules", filter="data")
     (path / "node_modules/package").rename(path / "node_modules/kanti-tts")
-    Path("package.json").write_text('{"type":"module","dependencies":{"kanti-tts":"1.0.1"}}')
+    Path("package.json").write_text('{"type":"module","dependencies":{"kanti-tts":"1.0.2"}}')
     Path("deno.json").write_text('{"nodeModulesDir":"manual"}')
     shutil.copy(root / "test/compare.mjs", path)
     shutil.copy(source / "test/sentences.txt", path)

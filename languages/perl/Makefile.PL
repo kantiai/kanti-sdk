@@ -29,7 +29,7 @@ if (-f $local_a) {
 WriteMakefile(
     NAME          => 'Kanti::TTS',
     VERSION_FROM  => 'lib/Kanti/TTS.pm',
-    ABSTRACT      => 'Kanti Tiny English text to speech in 254 KB, engine included',
+    ABSTRACT      => 'Kanti Tiny English text to speech in 251 KB, engine included',
     AUTHOR        => 'Kanti AI <desk@kantiai.com>',
     LICENSE       => 'apache_2_0',
     %link_opts,

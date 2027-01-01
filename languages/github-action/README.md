@@ -1,6 +1,6 @@
 # Kanti Tiny GitHub Action (Changelog to Speech)
 
-This action reads the latest section of `CHANGELOG.md` (or text you pass in), turns the markdown into plain sentences, and writes a 24 kHz mono WAV. It builds the 254 KB engine and voice on the runner, so it needs no API key.
+This action reads the latest section of `CHANGELOG.md` (or text you pass in), turns the markdown into plain sentences, and writes a 24 kHz mono WAV. It builds the 251 KB engine and voice on the runner, so it needs no API key.
 
 ## Usage
 

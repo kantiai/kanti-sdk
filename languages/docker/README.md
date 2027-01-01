@@ -1,6 +1,6 @@
 # Kanti TTS in Docker
 
-**A small English voice that speaks offline, 254 KB.** This image is a local text to speech (TTS) server with the same request as the OpenAI speech endpoint, so Open WebUI and other apps can use it without any change. No API key.
+**A small English voice that speaks offline, 251 KB.** This image is a local text to speech (TTS) server with the same request as the OpenAI speech endpoint, so Open WebUI and other apps can use it without any change. No API key.
 
 [Hear it at kantiai.com](https://kantiai.com/?utm_source=ghcr&utm_medium=listing) · [All toolkits](https://github.com/kantiai/kanti-sdk) · [A voice of your own](https://kantiai.com/for-products/)
 

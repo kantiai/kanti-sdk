@@ -1,6 +1,6 @@
 # kanti-tts for Lua
 
-`kanti_tts` is a C module for Lua 5.1 through 5.5. It compiles the Kanti Tiny engine and voice (254 KB) into one file and serialises calls behind a lock.
+`kanti_tts` is a C module for Lua 5.1 through 5.5. It compiles the Kanti Tiny engine and voice (251 KB) into one file and serialises calls behind a lock.
 
 ## Install
 

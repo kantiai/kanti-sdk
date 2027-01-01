@@ -1,6 +1,6 @@
 # Kanti TTS for Home Assistant (Wyoming)
 
-**A small English voice that speaks offline, 254 KB.** Give Assist, timers and announcements a text to speech (TTS) voice that stays in your home. No cloud and no API key.
+**A small English voice that speaks offline, 251 KB.** Give Assist, timers and announcements a text to speech (TTS) voice that stays in your home. No cloud and no API key.
 
 [Hear it at kantiai.com](https://kantiai.com/?utm_source=home-assistant&utm_medium=listing) · [All toolkits](https://github.com/kantiai/kanti-sdk) · [A voice of your own](https://kantiai.com/for-products/)
 

@@ -5,7 +5,7 @@
 Two lines, no build step and no framework. **[Hear the voice](https://kantiai.com/?utm_source=github_component&utm_medium=listing)**.
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/kanti-tts@1.0.1/element.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/kanti-tts@1.0.2/element.js"></script>
 <kanti-say label="Read aloud" text="Hello there."></kanti-say>
 ```
 
@@ -15,6 +15,7 @@ With a bundler: `npm install kanti-tts` and `import "kanti-tts/element"`.
 |---|---|
 | `text` | What to say. You can also put it between the tags |
 | `label` | The text on the button. Default: Speak |
+| `speed` | From 0.5, half as fast, to 2, twice as fast. Default: 1 |
 | `seed` | A number. The same number always gives the same reading |
 | `disabled` | Turns the button off |
 | `kanti-end` | Sent after the last word |

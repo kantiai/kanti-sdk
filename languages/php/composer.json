@@ -1,6 +1,6 @@
 {
     "name": "kantiai/kanti-tts",
-    "description": "Kanti Tiny English text to speech in 254 KB, engine included (PHP FFI binding for libkanti)",
+    "description": "Kanti Tiny English text to speech in 251 KB, engine included (PHP FFI binding for libkanti)",
     "type": "library",
     "license": "Apache-2.0",
     "homepage": "https://kantiai.com",

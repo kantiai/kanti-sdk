@@ -1,6 +1,6 @@
 # kanti-tts for Zig
 
-This Zig package (`kanti`) compiles the Kanti Tiny engine and voice (254 KB) and the thread-safe `libkanti` wrapper through `build.zig`. It is written for Zig 0.14.
+This Zig package (`kanti`) compiles the Kanti Tiny engine and voice (251 KB) and the thread-safe `libkanti` wrapper through `build.zig`. It is written for Zig 0.14.
 
 ## Install
 

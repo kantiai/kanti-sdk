@@ -2,7 +2,7 @@
 # Verify that libkanti only exports public kanti_* symbols (internal kt_*/g2p_* symbols stay hidden).
 set -eu
 
-LIB="${1:-c/build/libkanti.1.0.1.dylib}"
+LIB="${1:-c/build/libkanti.1.0.2.dylib}"
 if [ ! -f "$LIB" ]; then
     echo "error: library not found: $LIB" >&2
     exit 1

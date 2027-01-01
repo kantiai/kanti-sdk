@@ -1,4 +1,4 @@
-## Kanti Tiny English text to speech in 254 KB, engine included.
+## Kanti Tiny English text to speech in 251 KB, engine included.
 import std/[os, strutils]
 
 const

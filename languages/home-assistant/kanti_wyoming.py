@@ -128,7 +128,7 @@ class WyomingHandler(socketserver.StreamRequestHandler):
                     "tts": [
                         {
                             "name": "kanti-tiny",
-                            "description": "Kanti Tiny English text to speech in 254 KB, engine included",
+                            "description": "Kanti Tiny English text to speech in 251 KB, engine included",
                             "attribution": {"name": "Kanti AI", "url": "https://kantiai.com"},
                             "installed": True,
                             "version": engine.version,

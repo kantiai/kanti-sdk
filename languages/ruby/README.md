@@ -1,10 +1,10 @@
 # kanti-tts for Ruby
 
-**A small English voice that speaks offline, 254 KB.** Text to speech (TTS) for Ruby with the engine and the voice inside the gem. No server, no API key, and no download while it runs.
+**A small English voice that speaks offline, 251 KB.** Text to speech (TTS) for Ruby with the engine and the voice inside the gem. No server, no API key, and no download while it runs.
 
 [Hear it at kantiai.com](https://kantiai.com/?utm_source=rubygems.org&utm_medium=listing) · [All toolkits](https://github.com/kantiai/kanti-sdk) · [A voice of your own](https://kantiai.com/for-products/)
 
-This gem is a C extension that contains the Kanti Tiny engine and voice (254 KB). It releases the GVL while it speaks, so background threads keep running.
+This gem is a C extension that contains the Kanti Tiny engine and voice (251 KB). It releases the GVL while it speaks, so background threads keep running.
 
 ## Install
 

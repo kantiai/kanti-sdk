@@ -1,6 +1,6 @@
 # kanti-tts for Nim
 
-`kanti_tts` is a Nim module that compiles the Kanti Tiny engine and voice (254 KB) into your program with `{.compile.}`.
+`kanti_tts` is a Nim module that compiles the Kanti Tiny engine and voice (251 KB) into your program with `{.compile.}`.
 
 ## Install
 

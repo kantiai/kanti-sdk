@@ -1,6 +1,6 @@
 # kanti-server (Local HTTP Speech Server)
 
-English text to speech in 254 KB, engine included.
+English text to speech in 251 KB, engine included.
 
 Single-binary C99 HTTP/1.1 server exposing the OpenAI-compatible `POST /v1/audio/speech` endpoint. Binds to `127.0.0.1:8080` by default, supports WAV and raw 24 kHz mono s16le PCM, and streams chunked responses directly from `kanti_stream`.
 

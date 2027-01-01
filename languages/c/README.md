@@ -1,6 +1,6 @@
 # libkanti (Shared C Library)
 
-English text to speech in 254 KB, engine included.
+English text to speech in 251 KB, engine included.
 
 `libkanti` wraps the Kanti Tiny C99 engine in a thread-safe, ABI-versioned shared and static library for macOS, Linux (glibc and musl), and Windows. All calls to the static engine state are serialised behind a mutex.
 

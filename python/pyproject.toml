@@ -5,8 +5,8 @@ backend-path = ["."]
 
 [project]
 name = "kanti-tts"
-version = "1.0.1"
-description = "Text to speech in 254 KB. Kanti Tiny speaks English offline."
+version = "1.0.2"
+description = "Text to speech in 251 KB. Kanti Tiny speaks English offline."
 requires-python = ">=3.9"
 license = "Apache-2.0"
 readme = "README.md"

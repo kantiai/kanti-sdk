@@ -1,6 +1,6 @@
 # kanti-tts for Go
 
-A small English voice that speaks offline, 254 KB. Text to speech (TTS) for Go programs, with no server, no API key and no download while it runs.
+A small English voice that speaks offline, 251 KB. Text to speech (TTS) for Go programs, with no server, no API key and no download while it runs.
 
 [Hear it at kantiai.com](https://kantiai.com/?utm_source=pkg.go.dev&utm_medium=listing)
 

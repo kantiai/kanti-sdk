@@ -1,6 +1,6 @@
 # kanti-tts for C++17
 
-This C++17 header (`kanti.hpp`) wraps `libkanti`, which holds the engine and the voice in 254 KB. It gives you RAII buffers, streaming callbacks, `std::future` async synthesis and typed `kanti::Error` exceptions.
+This C++17 header (`kanti.hpp`) wraps `libkanti`, which holds the engine and the voice in 251 KB. It gives you RAII buffers, streaming callbacks, `std::future` async synthesis and typed `kanti::Error` exceptions.
 
 ## Install
 

@@ -234,7 +234,7 @@ class App:
         c.delete("all")
         c.create_image(left, p(24), image=self.mark, anchor="nw")
         c.create_text(left + p(52), p(44), text="Kanti Tiny", font=self.title, fill=INK, anchor="w")
-        c.create_text(right, p(44), text="254 KB, runs on this PC", font=self.mono, fill=MUTED, anchor="e")
+        c.create_text(right, p(44), text="251 KB, runs on this PC", font=self.mono, fill=MUTED, anchor="e")
 
         self.panel("card", left, p(84), right, stage - p(16), CARD, LINE)
         c.create_text(left + inner, p(110), text="Your text, in English", font=self.strong, fill=INK, anchor="w")

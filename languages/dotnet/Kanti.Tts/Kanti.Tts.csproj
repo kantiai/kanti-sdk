@@ -10,7 +10,7 @@
     <Version>1.0.1</Version>
     <Authors>Kanti AI</Authors>
     <Company>Kanti AI</Company>
-    <Description>A small English voice that speaks offline: text to speech (TTS) in 254 KB, engine and voice included. No API key and no server. Windows, macOS and Linux on x64 and Arm.</Description>
+    <Description>A small English voice that speaks offline: text to speech (TTS) in 251 KB, engine and voice included. No API key and no server. Windows, macOS and Linux on x64 and Arm.</Description>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <PackageTags>tts;text-to-speech;speech;voice;speech-synthesis;offline;audio;accessibility;wav</PackageTags>
     <PackageProjectUrl>https://kantiai.com/?utm_source=nuget&amp;utm_medium=listing</PackageProjectUrl>

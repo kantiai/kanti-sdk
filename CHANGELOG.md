@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.2 (1 January 2027)
+
+The npm and Python packages, the C library, and every phone, language and board folder that builds from source carry the [Kanti Tiny 1.0.2](https://github.com/kantiai/kanti-tts/blob/main/CHANGELOG.md) engine. The React Native and Capacitor packages with it are 1.0.4. Add-ons and games that ship a ready-made voice file still carry 1.0.1.
+
+- **Speaking speed.** An optional `speed` from 0.5 to 2 in npm, Python, Android, Swift, React Native and Capacitor. The pitch stays the same. Without it, or at 1, every sample is the same as before. The speed control in the engine was contributed by [gtxaspec](https://github.com/gtxaspec).
+- **Faster in the browser.** The npm package now holds three WebAssembly builds, and the worker picks the fastest one the browser can run. All three give the same samples. The package grows for it, from SIZE_OLD to SIZE_NEW. Draws on [warp-tts](https://github.com/chuanqisun/warp-tts) by [Chuanqi Sun](https://github.com/chuanqisun).
+- **Better reading.** Dates, times with seconds, ratios, fractions, math signs, prices, web and network addresses, units and more accented letters. Prices and negative readings were contributed by [langrenlibai](https://github.com/langrenlibai). Accented letters were reported by [rxolve](https://github.com/rxolve), and network addresses, seconds and device initials by [gtxaspec](https://github.com/gtxaspec).
+- **Overlong lines.** The engine refuses a line over 1,023 phoneme IDs before the first sample. It used to drop the last words without a sign. The npm and Python packages split long texts for you, as before.
+- **Boards.** Faster code for Teensy 4.1, STM32H7, Pico 2 and ESP32-S3. The ESP-IDF component now uses the vector units and both cores of ESP32-S3 and ESP32-P4, and then calls your sink function from a task on the second core. Turn that off with `KANTI_TWO_CORES`. The vector code of the ESP32-P4 was corrected by [iboguslavsky](https://github.com/iboguslavsky), and [justinmclean](https://github.com/justinmclean) measured the ESP32-S3 with PSRAM.
+- **Size.** 251 KB on a chip: 257,475 bytes on an ESP32-S3 with the fast options.
+
+The 50 reference sentences give the same samples as 1.0.1. Sentences with the dates, signs and addresses above are read better, so they sound different. React Native and Capacitor apps must be built again after the update, because their native part has changed.
+
 ## 1.0.1 (30 December 2026)
 
 Every package, board and add-on carries the [Kanti Tiny 1.0.1](https://github.com/kantiai/kanti-tts/blob/main/CHANGELOG.md) engine.
