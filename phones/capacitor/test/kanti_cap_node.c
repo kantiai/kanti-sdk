@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "kt.h"
+#include "kt_long.h"
 
 static pthread_mutex_t g_mu = PTHREAD_MUTEX_INITIALIZER;
 static int g_inited = 0;
@@ -85,7 +86,7 @@ static napi_value fn_say_buffer(napi_env env, napi_callback_info info) {
     pthread_mutex_lock(&g_mu);
     ensure_init_locked();
     kt_speed((float)speed);
-    int total = kt_say(text, seed ? seed : 0x5EED1234u, vec_sink, &v);
+    int total = kt_say_long(text, seed ? seed : 0x5EED1234u, vec_sink, &v);
     pthread_mutex_unlock(&g_mu);
     free(text);
 
@@ -119,7 +120,7 @@ static napi_value fn_stream(napi_env env, napi_callback_info info) {
     pthread_mutex_lock(&g_mu);
     ensure_init_locked();
     kt_speed((float)speed);
-    int total = kt_say(text, seed ? seed : 0x5EED1234u, stream_sink, &ctx);
+    int total = kt_say_long(text, seed ? seed : 0x5EED1234u, stream_sink, &ctx);
     pthread_mutex_unlock(&g_mu);
     free(text);
 

@@ -37,7 +37,7 @@ Every SDK follows the same contract, spelled in local idioms:
 - `speak(text, seed?)`: synthesizes off the UI thread and plays audio on the device
 - Swift, Android, React Native and Capacitor also take a `speed` from 0.5 to 2. Flutter and Kotlin Multiplatform do not have it yet
 - `sampleRate`: `24000`, default `seed`: `0x5EED1234`
-- Empty or whitespace text returns a clear typed error; long text is split automatically by the engine
+- Empty or whitespace text returns a clear typed error; Swift, Android, React Native and Capacitor split a long text and speak it to its end, Flutter and Kotlin Multiplatform take up to about 1,000 characters per call
 - Calls are serialized behind a lock or single worker because the C engine holds static state
 
 ## Licence

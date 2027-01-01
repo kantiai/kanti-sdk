@@ -1,10 +1,12 @@
 #include "KantiTtsCore.hpp"
 
+#include <cstring>
 #include <mutex>
 #include <stdexcept>
 
 extern "C" {
 #include "kt.h"
+#include "kt_long.h"
 }
 
 namespace kanti {
@@ -54,7 +56,7 @@ std::vector<int16_t> sayPcm(const std::string &text, uint32_t seed, float speed)
         std::lock_guard<std::mutex> lock(g_engine_mutex);
         ensureInitLocked();
         kt_speed(speed);
-        total = kt_say(text.c_str(), useSeed, vecSink, &out);
+        total = kt_say_long(text.c_str(), useSeed, vecSink, &out);
     }
     if (total <= 0 || out.empty()) {
         throw std::runtime_error("Kanti Tiny produced no speech for the input text.");
@@ -75,7 +77,7 @@ int streamPcm(
         std::lock_guard<std::mutex> lock(g_engine_mutex);
         ensureInitLocked();
         kt_speed(speed);
-        total = kt_say(text.c_str(), useSeed, streamSink, &bridge);
+        total = kt_say_long(text.c_str(), useSeed, streamSink, &bridge);
     }
     if (total <= 0) {
         throw std::runtime_error("Kanti Tiny produced no speech for the input text.");

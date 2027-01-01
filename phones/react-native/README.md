@@ -47,7 +47,7 @@ await stop();
 - `speak(text, options?)`: synthesizes off the UI thread and plays through `AVAudioEngine` (iOS) or `AudioTrack` (Android)
 - `options` is `{ speed, seed }`, or only a seed as a number. `speed` goes from 0.5, half as fast, to 2, twice as fast. The pitch stays the same. At 1, the default, you get the normal reading. Values beyond that range are held at its ends.
 - `stop()`: stops active playback
-- Empty or whitespace text rejects with `KantiError` (`code: "EMPTY_TEXT"`). Long text is split automatically by the engine.
+- Empty or whitespace text rejects with `KantiError` (`code: "EMPTY_TEXT"`). Long text is split after a sentence and spoken to its end.
 
 ## Test
 

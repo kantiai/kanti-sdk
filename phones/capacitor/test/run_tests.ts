@@ -109,6 +109,12 @@ for (const bad of ["", " ", "  \t\n"]) {
   });
 }
 
+// A text over the 1,023 phonemes of one engine call is spoken to its end, as in npm and Python.
+const longText = Array(40).fill("The boat left the harbour at noon and the wind was calm.").join(" ");
+const longPcm = await KantiTts.say(longText);
+assert.equal(longPcm.length, 2636160);
+assert.equal(fnv1a(longPcm), 466356988);
+
 // The speaking speed: the same samples as the engine at five speeds, and the normal speed by default.
 const speeds = fs.readFileSync(path.join(repoRoot, "../test/speed.txt"), "utf8").trim().split(/\r?\n/).map((row) => row.split(" ").map(Number));
 assert.equal(speeds.length, 50);

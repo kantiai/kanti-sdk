@@ -160,6 +160,12 @@ const parallel = await Promise.all(
 );
 assert.equal(parallel.length, 6);
 
+// A text over the 1,023 phonemes of one engine call is spoken to its end, as in npm and Python.
+const wholeText = Array(40).fill("The boat left the harbour at noon and the wind was calm.").join(" ");
+const wholePcm = await say(wholeText);
+assert.equal(wholePcm.length, 2636160);
+assert.equal(fnv1a(wholePcm), 466356988);
+
 // The speaking speed: the same samples as the engine at five speeds, and the normal speed by default.
 const speeds = fs.readFileSync(path.join(repoRoot, "../test/speed.txt"), "utf8").trim().split(/\r?\n/).map((row) => row.split(" ").map(Number));
 assert.equal(speeds.length, 50);

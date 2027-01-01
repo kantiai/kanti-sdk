@@ -206,6 +206,10 @@ final class KantiTTSTests: XCTestCase {
         let longText = Array(repeating: "Hello, welcome to Kanti Tiny on phones.", count: 12).joined(separator: " ")
         let pcm = try await Kanti.say(longText)
         XCTAssertGreaterThan(pcm.count, Kanti.sampleRate * 10)
+        // Over the 1,023 phonemes of one engine call: spoken to its end, as in npm and Python
+        let longer = try await Kanti.say(Array(repeating: "The boat left the harbour at noon and the wind was calm.", count: 40).joined(separator: " "))
+        XCTAssertEqual(longer.count, 2636160)
+        XCTAssertEqual(fnv1a(longer), 466356988)
     }
 
     func testConcurrentCallsSerialized() async throws {

@@ -151,6 +151,10 @@ class KantiTtsTest {
         val longText = List(12) { "Hello, welcome to Kanti Tiny on Android." }.joinToString(" ")
         val longPcm = KantiTts.say(longText)
         assertTrue(longPcm.size > KantiTts.SAMPLE_RATE * 10)
+        // Over the 1,023 phonemes of one engine call: spoken to its end, as in npm and Python
+        val longer = KantiTts.say(List(40) { "The boat left the harbour at noon and the wind was calm." }.joinToString(" "))
+        assertEquals(2636160, longer.size)
+        assertEquals(466356988L, fnv1a(longer))
 
         val (sentences, expected) = loadCorpus()
         val tasks = sentences.take(6).zip(expected.take(6)).map { (s, exp) ->

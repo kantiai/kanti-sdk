@@ -47,7 +47,7 @@ try await Kanti.speak("Please listen carefully.", speed: 0.8)
 - `Kanti.speak(_:seed:speed:)`: synthesizes off the main thread and plays audio through `AVAudioEngine`
 - `speed` goes from 0.5, half as fast, to 2, twice as fast. The pitch stays the same. At 1, the default, you get the normal reading. Values beyond that range are held at its ends.
 - `Kanti.stop()`: stops active playback
-- Empty or whitespace text throws `KantiError.emptyText`. Long text is split automatically by the engine.
+- Empty or whitespace text throws `KantiError.emptyText`. Long text is split after a sentence and spoken to its end.
 
 ## Build from source
 

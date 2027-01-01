@@ -58,6 +58,14 @@ phones/capacitor/ios/Sources/CKantiCap/engine
 phones/kmp/native/engine
 "
 
+# Phone packages that split long texts with phones/common/kt_long.h
+LONG_TEXT="
+phones/swift/Sources/CKanti/engine
+phones/android/kanti-tts/src/main/cpp/engine
+phones/react-native/cpp/engine
+phones/capacitor/ios/Sources/CKantiCap/engine
+"
+
 GO_HEADERS="g2p.h g2p_ctx.h g2p_ctx_data.h g2p_norm.h g2p_words.h g2p_words_data.h kt.h kt_math.inc kt_weights.h"
 
 UNITY_IOS="games/unity/Assets/KantiTiny/Runtime/Plugins/iOS"
@@ -131,6 +139,7 @@ if [ "$CHECK_ONLY" -eq 0 ]; then
       cp "$f" "$dir/$base"
     done
   done
+  for dir in $LONG_TEXT; do cp phones/common/kt_long.h "$dir/kt_long.h"; done
   for pkg in swift android react-native flutter capacitor kmp; do
     for f in $LEGAL_FILES; do
       cp "$f" "phones/$pkg/$f"
@@ -232,6 +241,8 @@ for dir in $PHONE_MIRRORS; do
     verify_pair "$f" "$dir/$base"
   done
 done
+
+for dir in $LONG_TEXT; do verify_pair phones/common/kt_long.h "$dir/kt_long.h"; done
 
 # Verify the Go module copies
 for f in $GO_HEADERS; do verify_pair "engine/$f" "languages/go/$f"; done

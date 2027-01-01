@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "kt.h"
+#include "kt_long.h"
 
 #define KANTI_EXPORT __attribute__((visibility("default")))
 
@@ -80,7 +81,7 @@ Java_com_kantiai_tts_KantiNative_nativeSay(
     pthread_mutex_lock(&g_kanti_mutex);
     ensure_init_locked();
     kt_speed(speed);
-    int total = kt_say(utf, use_seed, buf_sink, &buf);
+    int total = kt_say_long(utf, use_seed, buf_sink, &buf);
     pthread_mutex_unlock(&g_kanti_mutex);
 
     (*env)->ReleaseStringUTFChars(env, jtext, utf);
@@ -160,7 +161,7 @@ Java_com_kantiai_tts_KantiNative_nativeStream(
     pthread_mutex_lock(&g_kanti_mutex);
     ensure_init_locked();
     kt_speed(speed);
-    int total = kt_say(utf, use_seed, stream_jni_sink, &ctx);
+    int total = kt_say_long(utf, use_seed, stream_jni_sink, &ctx);
     pthread_mutex_unlock(&g_kanti_mutex);
 
     (*env)->ReleaseStringUTFChars(env, jtext, utf);

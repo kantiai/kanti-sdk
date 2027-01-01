@@ -198,6 +198,20 @@ int main(int argc, char **argv) {
         return 1;
     }
 
+    /* A text over the 1,023 phonemes of one kt_say() is spoken to its end, as in npm and Python */
+    static char text[40 * 57 + 1];
+    for (int i = 0; i < 40; i++) strcat(text, "The boat left the harbour at noon and the wind was calm. ");
+    text[sizeof text - 2] = 0;
+    int16_t *longer = NULL;
+    size_t long_len = 0;
+    int long_err = kanti_say(text, 0, &longer, &long_len);
+    uint32_t long_sum = long_err == KANTI_OK ? fnv1a_pcm(longer, long_len, 2166136261u) : 0;
+    kanti_free(longer);
+    if (long_len != 2636160u || long_sum != 466356988u) {
+        fprintf(stderr, "FAIL long text: err=%d len=%zu hash=%u\n", long_err, long_len, long_sum);
+        return 1;
+    }
+
     /* Thread safety test: two concurrent callers */
     thread_job j1 = { s1, exp_n1, exp_h1, 0 };
     thread_job j2 = { s2, exp_n2, exp_h2, 0 };
@@ -214,6 +228,6 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-    printf("libkanti: %d of %d sentences match sample for sample (stream, say, wav, threads, errors)\n", count, count);
+    printf("libkanti: %d of %d sentences match sample for sample (stream, say, wav, threads, long text, errors)\n", count, count);
     return 0;
 }

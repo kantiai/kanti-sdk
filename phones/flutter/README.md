@@ -37,7 +37,7 @@ That is all. It works on Android, iOS and macOS. The voice speaks English only.
 - `KantiTts.stream(text, {seed})`: `Stream<Int16List>` yielding 192-sample chunks from a worker isolate
 - `KantiTtsFlutter.speak(text, {seed})`: synthesizes off the UI isolate and plays via `AVAudioEngine` (iOS/macOS) or `AudioTrack` (Android)
 - `KantiTtsFlutter.stop()`: stops active playback
-- Empty or whitespace text throws `KantiException(KantiErrorCode.emptyText)`. Long text is split automatically by the engine.
+- Empty or whitespace text throws `KantiException(KantiErrorCode.emptyText)`. One call takes up to about 1,000 characters. Give a longer text in parts.
 
 ## Test
 

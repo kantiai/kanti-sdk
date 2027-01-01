@@ -66,7 +66,7 @@ public final class KantiTtsPlugin: CAPPlugin, CAPBridgedPlugin {
             let total: Int32 = text.withCString { cstr in
                 kt_speed(speed)
                 let ptr = Unmanaged.passUnretained(box).toOpaque()
-                return kt_say(cstr, seed == 0 ? 0x5EED1234 : seed, { pcm, n, user in
+                return ckanti_say(cstr, seed == 0 ? 0x5EED1234 : seed, { pcm, n, user in
                     guard let pcm, n > 0, let user else { return }
                     let holder = Unmanaged<Box>.fromOpaque(user).takeUnretainedValue()
                     holder.emit(Data(bytes: pcm, count: Int(n) * MemoryLayout<Int16>.size))
@@ -128,7 +128,7 @@ public final class KantiTtsPlugin: CAPPlugin, CAPBridgedPlugin {
         let total: Int32 = text.withCString { cstr in
             kt_speed(speed)
             let ptr = Unmanaged.passUnretained(collector).toOpaque()
-            return kt_say(cstr, seed == 0 ? 0x5EED1234 : seed, { pcm, n, user in
+            return ckanti_say(cstr, seed == 0 ? 0x5EED1234 : seed, { pcm, n, user in
                 guard let pcm, n > 0, let user else { return }
                 let holder = Unmanaged<Collector>.fromOpaque(user).takeUnretainedValue()
                 holder.data.append(UnsafeBufferPointer(start: pcm, count: Int(n)))

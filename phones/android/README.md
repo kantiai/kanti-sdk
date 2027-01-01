@@ -43,7 +43,7 @@ KantiTts.speak("Please listen carefully.", speed = 0.8f)
 - `KantiTts.speak(text, seed?)`: synthesizes off the UI thread and plays audio through `AudioTrack`
 - All four also take a speed: `say(text, speed, seed?)`, `sayWav(text, speed, seed?)`, `stream(text, speed, seed?)` and `speak(text, speed, seed?)`. `speed` goes from 0.5, half as fast, to 2, twice as fast. The pitch stays the same. At 1, the default, you get the normal reading. Values beyond that range are held at its ends.
 - `KantiTts.stop()`: stops active playback
-- Empty or whitespace text throws `KantiException` with `ErrorCode.EMPTY_TEXT`. Long text is split automatically by the engine.
+- Empty or whitespace text throws `KantiException` with `ErrorCode.EMPTY_TEXT`. Long text is split after a sentence and spoken to its end.
 
 ## Build from source
 

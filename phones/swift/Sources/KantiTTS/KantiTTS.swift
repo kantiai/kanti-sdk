@@ -92,7 +92,7 @@ public final class Kanti: @unchecked Sendable {
             kt_speed(Kanti.held(speed))
             return text.withCString { cstr in
                 let user = Unmanaged.passUnretained(collector).toOpaque()
-                return kt_say(cstr, effectiveSeed, { pcm, count, userPtr in
+                return ckanti_say(cstr, effectiveSeed, { pcm, count, userPtr in
                     guard let pcm, count > 0, let userPtr else { return }
                     let box = Unmanaged<Collector>.fromOpaque(userPtr).takeUnretainedValue()
                     let buf = UnsafeBufferPointer(start: pcm, count: Int(count))
@@ -158,7 +158,7 @@ public final class Kanti: @unchecked Sendable {
                 kt_speed(Kanti.held(speed))
                 return text.withCString { cstr in
                     let user = Unmanaged.passUnretained(box).toOpaque()
-                    return kt_say(cstr, effectiveSeed, { pcm, count, userPtr in
+                    return ckanti_say(cstr, effectiveSeed, { pcm, count, userPtr in
                         guard let pcm, count > 0, let userPtr else { return }
                         let holder = Unmanaged<CallbackBox>.fromOpaque(userPtr).takeUnretainedValue()
                         let chunk = Array(UnsafeBufferPointer(start: pcm, count: Int(count)))

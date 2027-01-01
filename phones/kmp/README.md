@@ -56,7 +56,7 @@ KantiTts.speak("Your coffee is ready.")
 - `KantiTts.stream(text, seed?)`: Kotlin `Flow<ShortArray>` delivering 192-sample chunks on `Dispatchers.Default`
 - `KantiTts.speak(text, seed?)`: plays audio through `AudioTrack` (Android), `AVAudioEngine` (iOS), or `SourceDataLine` (JVM)
 - `KantiTts.stop()`: stops active playback
-- Empty or whitespace text throws `KantiException(ErrorCode.EMPTY_TEXT)`. Long text is split automatically by the engine.
+- Empty or whitespace text throws `KantiException(ErrorCode.EMPTY_TEXT)`. One call takes up to about 1,000 characters. Give a longer text in parts.
 
 ## Build from source
 
