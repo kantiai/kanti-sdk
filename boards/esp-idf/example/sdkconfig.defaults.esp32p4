@@ -1,0 +1,5 @@
+# The voice keeps its unpacked weights in PSRAM and needs the larger L2 cache for it.
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y
+CONFIG_CACHE_L2_CACHE_256KB=y
+CONFIG_CACHE_L2_CACHE_LINE_64B=y

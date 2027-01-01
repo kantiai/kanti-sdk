@@ -60,6 +60,15 @@ phones/kmp/native/engine
 
 GO_HEADERS="g2p.h g2p_ctx.h g2p_ctx_data.h g2p_norm.h g2p_words.h g2p_words_data.h kt.h kt_math.inc kt_weights.h"
 
+UNITY_IOS="games/unity/Assets/KantiTiny/Runtime/Plugins/iOS"
+UNITY_FILES="kt.c g2p.c $GO_HEADERS"
+unity_copy() {
+  case "$1" in
+    *.c) printf '%s\n' '#if __FAST_MATH__' '#error Disable fast math for Kanti' '#endif' '#pragma clang fp contract(off)' '#define KT_WEIGHTS "kt_weights.h"' ;;
+  esac
+  cat "engine/$1"
+}
+
 LEGAL_FILES="LICENSE NOTICE CMUDICT-LICENSE"
 TEST_FILES="test/sentences.txt test/expected.txt"
 
@@ -164,12 +173,16 @@ if [ "$CHECK_ONLY" -eq 0 ]; then
     done
   done
   cp "$work"/test/*.txt boards/test/
-  cp "$work"/engine/*.h "$work"/engine/kt_math.inc "$work"/engine/g2p.c "$bdst/"
-  cp "$work/engine/kt.c" "$bdst/kt.c.inc"
+  cp "$work"/engine/*.h "$work"/engine/*.inc "$bdst/"
+  # engine/g2p.c there is a small wrapper that picks the chip text rules
+  for f in kt.c g2p.c kt_dual_freertos.c; do cp "$work/engine/$f" "$bdst/$f.inc"; done
   c3="$work/firmware/esp32-c3/voice"
   cp "$c3"/kt_*.h "$c3"/kt_clz8.inc "$bdst/"
   cp "$c3/kt_c3.c" "$bdst/kt_c3.c.inc"
   cp "$c3/kt_rv32.S" "$bdst/kt_rv32.S.inc"
+
+  # Unity hands its iOS plug-in folder to Xcode, which takes no compiler flags per file
+  for f in $UNITY_FILES; do unity_copy "$f" > "$UNITY_IOS/$f"; done
 
   # 6. Refresh games/web/npm mirror from root npm/
   sh games/web/sync.sh "$REPO_ROOT/npm"
@@ -229,10 +242,13 @@ verify_pair languages/c/include/kanti.h languages/go/kanti.h
 
 # Verify boards embedded engine files match canonical root engine
 bdst="boards/arduino/KantiTTS/src/engine"
-for f in engine/g2p.c engine/g2p.h engine/g2p_ctx.h engine/g2p_ctx_data.h engine/g2p_norm.h engine/g2p_words.h engine/g2p_words_data.h engine/kt.h engine/kt_math.inc engine/kt_weights.h; do
-  verify_pair "$f" "$bdst/$(basename "$f")"
+for f in g2p.h g2p_ctx.h g2p_ctx_data.h g2p_norm.h g2p_words.h g2p_words_data.h kt.h kt_math.inc kt_weights.h kt_arm_dsp.inc kt_p4.inc kt_psram.inc kt_rv32.inc; do
+  verify_pair "engine/$f" "$bdst/$f"
 done
-verify_pair engine/kt.c "$bdst/kt.c.inc"
+for f in kt.c g2p.c kt_dual_freertos.c; do verify_pair "engine/$f" "$bdst/$f.inc"; done
+for f in $UNITY_FILES; do
+  unity_copy "$f" | cmp -s - "$UNITY_IOS/$f" || { echo "error: $UNITY_IOS/$f differs from engine/$f" >&2; exit 1; }
+done
 for f in $TEST_FILES $LEGAL_FILES; do
   verify_pair "$f" "boards/$f"
 done

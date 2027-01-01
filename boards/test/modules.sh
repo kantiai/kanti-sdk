@@ -23,7 +23,7 @@ for pkg in "$@"; do
       cc -I"$p/src" "$p/example/main.c" "${objs[@]}" -o "$d/app"
       "$d/app" ;;
   esac
-  cc -O2 -ffp-contract=off -fno-fast-math '-DKT_WEIGHTS="kt_weights.h"' -Dkt_say=reference -Dkt_init=ref_init -Dkt_ids=ref_ids -x c -c "$p/src/engine/kt.c.inc" -o "$d/ref.o"
+  cc -O2 -ffp-contract=off -fno-fast-math '-DKT_WEIGHTS="kt_weights.h"' -Dkt_say=reference -Dkt_init=ref_init -Dkt_ids=ref_ids -Dkt_speed=ref_speed -x c -c "$p/src/engine/kt.c.inc" -o "$d/ref.o"
   c++ -std=c++14 -O2 -I"$p/src" test/check.cpp "$d/ref.o" "${objs[@]}" -o "$d/check"
   "$d/check"
 done

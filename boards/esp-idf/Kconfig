@@ -1,0 +1,13 @@
+menu "Kanti Tiny"
+
+config KANTI_TWO_CORES
+    bool "Use both cores"
+    depends on (IDF_TARGET_ESP32S3 || IDF_TARGET_ESP32P4) && !FREERTOS_UNICORE
+    default y
+    help
+        The sound half of each block runs in a task on core 1 while the caller
+        computes the next block. Your sink function is then called from that
+        task, which has a stack of 6 KB. Call kanti_stream() from a task on
+        core 0 for the full speed.
+
+endmenu
