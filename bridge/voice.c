@@ -24,6 +24,7 @@ static size_t boundary(const char *s, size_t end) {
 }
 
 API void voice_init(void) { kt_init(); }
+API void voice_speed(float speed) { kt_speed(speed); }
 
 API int voice_render(const char *s, uint32_t seed, kt_sink sink, void *user) {
     char piece[4096 + 16];

@@ -7,11 +7,16 @@ export class KantiError extends Error {
   }
 }
 
-function validate(text, seed) {
+// The last argument is a seed or {seed, speed}.
+function settings(text, options = {}) {
+  const {seed = 0x5eed1234, speed = 1} = options !== null && typeof options === "object" ? options : {seed: options}
   if (typeof text !== "string" || !text.trim() || text.includes("\0"))
     throw new KantiError("TEXT", "Enter non-empty English text without NUL characters.")
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff)
     throw new KantiError("SEED", "Seed must be an unsigned 32-bit integer.")
+  if (typeof speed !== "number" || Number.isNaN(speed))
+    throw new TypeError("Speed must be a number from 0.5 to 2.")
+  return {seed, speed: Math.min(2, Math.max(0.5, speed))}
 }
 
 export function create(start, play) {
@@ -57,8 +62,8 @@ export function create(start, play) {
     }
     return w
   }
-  async function stream(text, onSamples, seed = 0x5eed1234) {
-    validate(text, seed)
+  async function stream(text, onSamples, options) {
+    const {seed, speed} = settings(text, options)
     if (typeof onSamples !== "function") throw new TypeError("Pass an audio callback.")
     const result = tail.then(() => new Promise((resolve, reject) => {
       clearTimeout(idle)
@@ -66,24 +71,24 @@ export function create(start, play) {
       try {
         worker ??= open()
         worker.ref?.()
-        worker.postMessage({text, seed})
+        worker.postMessage({text, seed, speed})
       } catch (err) { finish(new KantiError("WORKER", err.message)) }
     }))
     tail = result.catch(() => {})
     return result
   }
-  async function say(text, seed) {
+  async function say(text, options) {
     const parts = []
     let length = 0
-    await stream(text, part => { parts.push(part); length += part.length }, seed)
+    await stream(text, part => { parts.push(part); length += part.length }, options)
     const output = new Int16Array(length)
     let offset = 0
     for (const part of parts) { output.set(part, offset); offset += part.length }
     return output
   }
-  async function speak(text, seed = 0x5eed1234) {
-    validate(text, seed)
-    return play(() => say(text, seed))
+  async function speak(text, options) {
+    settings(text, options)
+    return play(() => say(text, options))
   }
   return {say, stream, speak}
 }

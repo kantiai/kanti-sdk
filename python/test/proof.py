@@ -18,17 +18,22 @@ if not (base / "sentences.txt").exists():
     base = base.parents[1] / "test"
 lines = (base / "sentences.txt").read_text(encoding="utf8").splitlines()
 expected = (base / "expected.txt").read_text().splitlines()
+speeds = [row.split() for row in (base / "speed.txt").read_text().splitlines()]
 assert len(lines) == len(expected) == 50
 
 
-def check(i, samples):
+def total(samples):
     checksum = 2166136261
     if sys.byteorder != "little":
         samples = samples[:]
         samples.byteswap()
     for byte in samples.tobytes():
         checksum = ((checksum ^ byte) * 16777619) & 0xffffffff
-    actual = f"{i + 1} {len(samples)} {checksum}"
+    return f"{len(samples)} {checksum}"
+
+
+def check(i, samples):
+    actual = f"{i + 1} {total(samples)}"
     assert actual == expected[i], (actual, expected[i])
 
 
@@ -37,9 +42,19 @@ for i, text in enumerate(lines):
 print("50/50 reference lines", k.__file__, flush=True)
 
 
-def rejects(exc, fn, *args):
+for line, speed, count, checksum in speeds:
+    assert total(k.say(lines[int(line) - 1], speed=float(speed))) == f"{count} {checksum}", (line, speed)
+assert len(speeds) == 50
+assert k.say(lines[0], speed=9) == k.say(lines[0], speed=2)
+assert k.say(lines[0], speed=0) == k.say(lines[0], speed=0.5)
+check(0, k.say(lines[0], speed=1))
+check(0, k.say(lines[0]))
+print("50/50 lines at five speeds")
+
+
+def rejects(exc, fn, *args, **options):
     try:
-        fn(*args)
+        fn(*args, **options)
     except exc:
         return
     raise AssertionError("Missing exception " + exc.__name__)
@@ -48,6 +63,8 @@ def rejects(exc, fn, *args):
 for text in [" ", "", None, "Hi\0hello"]:
     rejects(k.TextError, k.say, text)
 rejects(ValueError, k.say, "Hi", -1)
+for speed in ("fast", None, True, float("nan")):
+    rejects(TypeError, k.say, "Hi", speed=speed)
 rejects(k.KantiError, k.stream, "Hi", lambda x: k.say("Hi"))
 rejects(ArithmeticError, k.stream, "Hi", lambda x: 1 / 0)
 parts = []

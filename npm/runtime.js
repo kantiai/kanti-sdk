@@ -2,6 +2,6 @@
 import {say} from "./index.js"
 import {play} from "./play.js"
 export {say, stream, sampleRate, KantiError, wav} from "./index.js"
-export function speak(text, seed) {
-  return play(() => say(text, seed))
+export function speak(text, options) {
+  return play(() => say(text, options))
 }

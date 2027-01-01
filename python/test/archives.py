@@ -56,5 +56,6 @@ for tag, target in b.TARGETS.items():
             assert "PE32+" in desc and "x86-64" in desc
             exports = inspect("llvm-readobj", "--coff-exports", lib)
             print([line.strip() for line in inspect("llvm-readobj", "--coff-imports", lib).splitlines() if "Name:" in line])
-        assert "voice_render" in exports and "voice_init" in exports
+        for name in ("voice_init", "voice_render", "voice_speed"):
+            assert name in exports
         print(tag, file.stat().st_size, "verified")
