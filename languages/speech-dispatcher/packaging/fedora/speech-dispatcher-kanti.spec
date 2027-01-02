@@ -30,7 +30,7 @@ python3 test/test_sd_kanti.py ./sd_kanti test/sentences.txt test/expected.txt
 %(pkg-config --variable=modulebindir speech-dispatcher)/sd_kanti
 
 %changelog
-* Sat Jan 02 2027 Kanti AI <desk@kantiai.com> - 1.1.0-1
+* Sun Jan 03 2027 Kanti AI <desk@kantiai.com> - 1.1.0-1
 - Kanti Tiny 1.1.0: the same voice, several times faster
 
 * Thu Dec 31 2026 Kanti AI <desk@kantiai.com> - 1.0.1-1
