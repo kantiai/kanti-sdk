@@ -265,6 +265,7 @@ fi
 # ---------------------------------------------------------------------------
 mkdir -p "$REPO_ROOT/addons/core/wasm/build"
 cp "$REPO_ROOT/addons/vscode/wasm/kanti.wasm" "$REPO_ROOT/addons/core/wasm/build/kanti.wasm"
+cp "$REPO_ROOT/addons/vscode/wasm/kanti-simd.wasm" "$REPO_ROOT/addons/core/wasm/build/kanti-simd.wasm"
 
 if have node; then
   run_step "addons/core/wasm (50/50)" node "$REPO_ROOT/addons/core/wasm/test/proof.mjs"
