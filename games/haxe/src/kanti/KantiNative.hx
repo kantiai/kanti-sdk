@@ -21,6 +21,7 @@ package kanti;
 </target>
 ')
 @:cppFileCode('
+#include <string>
 #include <vector>
 extern "C" int voice_render(const char *text, unsigned int seed, void (*sink)(const short *, int, void *), void *user);
 static void kanti_collect(const short *samples, int n, void *user) {
