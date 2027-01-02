@@ -1,6 +1,6 @@
 ## 1.1.0
 
-* Kanti Tiny 1.1.1: the same voice, several times faster. Every sample of the 50 test sentences is the same as before.
+* Kanti Tiny 1.1.2: the same voice, several times faster. Every sample of the 50 test sentences is the same as before.
 * Dates, times, fractions, prices, units and accented letters are read as people say them.
 
 ## 1.0.1

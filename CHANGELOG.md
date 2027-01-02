@@ -2,7 +2,7 @@
 
 ## 1.1.0 (3 January 2027)
 
-Every package that runs on a computer, a phone or in a browser carries the newest engine, [Kanti Tiny 1.1.1](https://github.com/kantiai/kanti-tts/blob/main/CHANGELOG.md): the same voice, made several times faster. The packages themselves now all have one number, 1.1.0.
+Every package that runs on a computer, a phone or in a browser carries the newest engine, [Kanti Tiny 1.1.2](https://github.com/kantiai/kanti-tts/blob/main/CHANGELOG.md): the same voice, made several times faster. The packages themselves now all have one number, 1.1.0.
 
 - **Same sound.** The 50 reference sentences give the same samples as in 1.0.4, on every path.
 - **Faster on computers and phones.** On one thread of an Apple M4 the 50 reference sentences, 128.5 seconds of speech, take 0.3 seconds instead of 1.9. The engine picks AVX2 or the ARM dot product when the processor has it, and SSE2 or plain NEON when not. There is nothing to switch on.

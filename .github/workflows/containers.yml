@@ -1,13 +1,17 @@
 name: Containers
+# On a branch: builds both images for every processor and lets them speak, and publishes nothing.
+# On a version tag: builds them again, publishes them, and lets the published ones speak.
 on:
   workflow_dispatch:
   push:
-    branches: [main, 'stores/**']
+    branches: [main, 'release-**', 'ci-**', 'stores/**']
     tags: ['v*']
-    paths: [.github/workflows/containers.yml]
+    paths: [.github/workflows/containers.yml, 'languages/docker/**', 'languages/home-assistant/**', 'languages/server/**', 'languages/engine/**', 'languages/c/**']
 permissions:
   contents: read
   packages: write
+env:
+  PUBLISH: ${{ startsWith(github.ref, 'refs/tags/v') }}
 jobs:
   image:
     if: github.repository == 'kantiai/kanti-sdk'
@@ -24,6 +28,7 @@ jobs:
       - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
+        if: env.PUBLISH == 'true'
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -33,7 +38,7 @@ jobs:
           context: languages
           file: ${{ matrix.file }}
           platforms: ${{ matrix.platforms }}
-          push: true
+          push: ${{ env.PUBLISH == 'true' }}
           tags: |
             ghcr.io/kantiai/${{ matrix.image }}:1.1.0
             ghcr.io/kantiai/${{ matrix.image }}:latest
@@ -59,18 +64,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: docker/login-action@v3
+        if: env.PUBLISH == 'true'
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build the images here
+        if: env.PUBLISH != 'true'
+        run: |
+          docker build -f languages/docker/Dockerfile -t ghcr.io/kantiai/kanti-tts:1.1.0 languages
+          docker build -f languages/home-assistant/Dockerfile -t ghcr.io/kantiai/kanti-tts-wyoming:1.1.0 languages
       - name: Download the published images
+        if: env.PUBLISH == 'true'
         run: |
           # In the first minutes after an upload the registry sometimes says 404 for a part that is there.
           for name in kanti-tts kanti-tts-wyoming; do
             for try in 1 2 3 4 5 6; do docker pull "ghcr.io/kantiai/$name:1.1.0" && break; sleep 15; done
             docker image inspect --format '{{.RepoDigests}} {{.Architecture}}' "ghcr.io/kantiai/$name:1.1.0"
           done
-      - name: 50 reference sentences from the published images
+      - name: 50 reference sentences from the images
         run: |
           printf '#!/bin/sh\nexec docker run --rm --network host --entrypoint /kanti-server ghcr.io/kantiai/kanti-tts:1.1.0 "$@"\n' > server.sh
           printf 'import os,sys\nos.execvp("docker",["docker","run","--rm","--network","host","-e","SUPERVISOR_TOKEN","-e","http_proxy","--entrypoint","python3","ghcr.io/kantiai/kanti-tts-wyoming:1.1.0","/app/kanti_wyoming.py"]+sys.argv[1:])\n' > wyoming.py
