@@ -72,7 +72,7 @@ def build(name, root, browser):
     temp.unlink()
     links = f'<p><a href="{escape(LINK.format(""))}">Hear more and see how it works</a> · <a href="{escape(LINK.format("for-products/"))}">A voice of your own</a> · <a href="https://github.com/kantiai/{REPOS[key][0] if key in REPOS else "kanti-tts-" + key}">Source on GitHub</a></p>'
     (out / "description.html").write_text(page["body"] + "\n" + links + "\n")
-    (out / "FIELDS.md").write_text(FIELDS.format(name=name, upload="`voice-line-baker.zip`: tick **This file will be played in the browser**" if baker else f"`talk-in-the-browser.zip`: tick **This file will be played in the browser**\n- `kanti-tts-{name}.zip`: the download. Set its display name to **{page['title']} 1.0.1** and tick {'Windows, macOS, Linux and Android' if name == 'unity' else 'Windows, macOS and Linux'}",
+    (out / "FIELDS.md").write_text(FIELDS.format(name=name, upload="`voice-line-baker.zip`: tick **This file will be played in the browser**" if baker else f"`talk-in-the-browser.zip`: tick **This file will be played in the browser**\n- `kanti-tts-{name}.zip`: the download. Set its display name to **{page['title']} 1.1.0** and tick {'Windows, macOS, Linux and Android' if name == 'unity' else 'Windows, macOS and Linux'}",
         size="1000 x 860" if baker else "640 x 600", **{k: page[k] for k in ["title", "short", "tags"]}))
     sizes = {p.name: p.stat().st_size // 1024 for p in sorted(out.iterdir())}
     assert sizes["cover.gif"] < 3000, sizes

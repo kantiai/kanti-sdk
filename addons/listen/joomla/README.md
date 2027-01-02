@@ -8,7 +8,7 @@ Turn on one plugin, and every article gets a Listen button that reads it aloud i
 
 ## Start
 
-1. Download `plg_content_kantilisten-1.0.1.zip` from the [latest release](https://github.com/kantiai/joomla-kanti-listen/releases/latest).
+1. Download `plg_content_kantilisten-1.1.0.zip` from the [latest release](https://github.com/kantiai/joomla-kanti-listen/releases/latest).
 2. In Joomla, open **System, Install, Extensions** and drop the file there.
 3. Open **System, Manage, Plugins**, find **Content - Listen button (Kanti)** and enable it.
 

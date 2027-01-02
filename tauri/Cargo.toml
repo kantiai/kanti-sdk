@@ -14,7 +14,7 @@ links = "tauri-plugin-kanti-tts"
 include = ["src", "permissions/default.toml", "build.rs", "README.md", "LICENSE"]
 
 [dependencies]
-kanti-tts = { version = "1.0.1", path = "../languages/rust/kanti-tts" }
+kanti-tts = { version = "1.1.0", path = "../languages/rust/kanti-tts" }
 rodio = { version = "0.23", default-features = false, features = ["playback"] }
 serde = { version = "1", features = ["derive"] }
 tauri = { version = "2", default-features = false }

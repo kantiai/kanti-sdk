@@ -10,7 +10,7 @@ The voice runs on your computer. There is no account, no API key and no network 
 
 ## Quick start
 
-1. Download `kanti-tts-1.0.1.zip` from the [latest release](https://github.com/kantiai/kanti-tts-jetbrains/releases/latest).
+1. Download `kanti-tts-1.1.0.zip` from the [latest release](https://github.com/kantiai/kanti-tts-jetbrains/releases/latest).
 2. In the IDE, open **Settings > Plugins**, click the gear, choose **Install Plugin from Disk...** and pick the file.
 3. Select some text and press Ctrl+Alt+Shift+G.
 

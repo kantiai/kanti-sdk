@@ -10,7 +10,7 @@
 
 ```elixir
 def deps do
-  [{:kanti_tts, github: "kantiai/kanti-tts-elixir", tag: "v1.0.1"}]
+  [{:kanti_tts, github: "kantiai/kanti-tts-elixir", tag: "v1.1.0"}]
 end
 ```
 

@@ -1,8 +1,8 @@
 package = "kanti-tts"
-version = "1.0.1-1"
+version = "1.1.0-1"
 source = {
    url = "git+https://github.com/kantiai/kanti-sdk.git",
-   tag = "v1.0.1",
+   tag = "v1.1.0",
 }
 description = {
    summary = "Kanti Tiny English text-to-speech in 251 KB, engine included",

@@ -16,7 +16,7 @@ if (root / "engine").exists():  # the repository of its own
     files["src/kanti/kanti-web.js"] = (root / "src/kanti/kanti-web.js").read_bytes()
 else:  # kanti-sdk
     from bundle import bundle
-    for name in "g2p.c g2p.h g2p_ctx.h g2p_ctx_data.h g2p_norm.h g2p_words.h g2p_words_data.h kt.c kt.h kt_math.inc kt_p4.inc kt_weights.h".split():
+    for name in "g2p.c g2p.h g2p_ctx.h g2p_ctx_data.h g2p_norm.h g2p_words.h g2p_words_data.h kt.c kt.h kt_fast.inc kt_math.inc kt_p4.inc kt_simd.inc kt_weights.h".split():
         files["engine/" + name] = (root.parent / "engine" / name).read_bytes()
     files["engine/voice.c"] = (root.parent / "native/voice.c").read_bytes()
     files["src/kanti/kanti-web.js"] = bundle().encode()

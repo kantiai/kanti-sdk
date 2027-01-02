@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
-        with: {repository: kantiai/kanti-tts, ref: v1.0.1, path: kanti-tts}
+        with: {repository: kantiai/kanti-tts, ref: v1.1.0, path: kanti-tts}
       - run: pip install ziglang==0.14.1
       - run: languages/cli/build.sh kanti-tts out
       - uses: actions/upload-artifact@v4
@@ -35,8 +35,8 @@ jobs:
         with: {name: kanti-cli, path: out}
       - run: |
           cd out
-          case "${{ matrix.file }}" in *.zip) python -m zipfile -e "kanti-1.0.1-${{ matrix.file }}" . ;; *) tar xzf "kanti-1.0.1-${{ matrix.file }}" ;; esac
-          exe=$(ls -d kanti-1.0.1-*/kanti*)
+          case "${{ matrix.file }}" in *.zip) python -m zipfile -e "kanti-1.1.0-${{ matrix.file }}" . ;; *) tar xzf "kanti-1.1.0-${{ matrix.file }}" ;; esac
+          exe=$(ls -d kanti-1.1.0-*/kanti*)
           "$exe" --lines ../languages/test/sentences.txt | tr -d '\r' > got.txt
           tr -d '\r' < ../languages/test/expected.txt | cmp - got.txt && echo "50 of 50 sentences match, sample for sample"
           "$exe" "Your coffee is ready." a.wav && "$exe" "A second time." a.wav && ls -l a.wav

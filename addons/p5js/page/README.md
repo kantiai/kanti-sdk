@@ -11,7 +11,7 @@ Give your p5.js sketch a voice, with one script tag.
 Add this line to `index.html`, below the line for p5.js. It works in the [p5.js web editor](https://editor.p5js.org) too.
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/kantiai/p5.kanti@1.0.1/p5.kanti.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/kantiai/p5.kanti@1.1.0/p5.kanti.js"></script>
 ```
 
 Then this is a whole sketch. Click, and the circle moves with the voice.

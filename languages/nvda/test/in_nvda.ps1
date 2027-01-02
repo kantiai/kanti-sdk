@@ -5,7 +5,7 @@ New-Item -ItemType Directory -Force $out | Out-Null
 Start-Process "$R\nvda.exe" "--create-portable-silent --portable-path=`"$n`"" -Wait
 for ($i = 0; $i -lt 60 -and -not (Test-Path "$n\nvda.exe"); $i++) { Start-Sleep 1 }
 $c = "$n\userConfig"; New-Item -ItemType Directory -Force "$c\addons\kantiTiny" | Out-Null
-Copy-Item "$R\dist\kantiTiny-1.0.2.nvda-addon" "$out\a.zip"; Expand-Archive "$out\a.zip" "$c\addons\kantiTiny" -Force; Remove-Item "$out\a.zip"
+Copy-Item "$R\dist\kantiTiny-1.1.0.nvda-addon" "$out\a.zip"; Expand-Archive "$out\a.zip" "$c\addons\kantiTiny" -Force; Remove-Item "$out\a.zip"
 @"
 schemaVersion = 14
 [general]

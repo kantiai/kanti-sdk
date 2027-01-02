@@ -12,7 +12,7 @@ In the `build.gradle` of your desktop project (`lwjgl3`, or `core` for a desktop
 
 ```gradle
 repositories { maven { url 'https://jitpack.io' } }
-dependencies { implementation 'com.github.kantiai:kanti-tts-libgdx:v1.0.1' }
+dependencies { implementation 'com.github.kantiai:kanti-tts-libgdx:v1.1.0' }
 ```
 
 Projects from gdx-liftoff have the JitPack line already.

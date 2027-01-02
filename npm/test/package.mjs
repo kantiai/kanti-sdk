@@ -7,7 +7,7 @@ import assert from "node:assert/strict"
 import {check} from "./check.mjs"
 const dir = mkdtempSync(join(tmpdir(), "kanti-"))
 try {
-  const archive = "kanti-tts-1.0.4.tgz"
+  const archive = "kanti-tts-1.1.0.tgz"
   execFileSync("tar", ["-xzf", archive, "-C", dir])
   const pkg = join(dir, "package")
   const wav = join(dir, "out.wav")

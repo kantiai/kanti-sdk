@@ -1,6 +1,6 @@
 {
   "name": "kanti-tts-p5",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "English text to speech in 254 KB, engine included. Offline WebAssembly voice add-on for p5.js with amplitude getLevel().",
   "type": "module",
   "main": "./p5.kanti.js",

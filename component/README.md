@@ -5,7 +5,7 @@
 Two lines, no build step and no framework. **[Hear the voice](https://kantiai.com/?utm_source=github_component&utm_medium=listing)**.
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/kanti-tts@1.0.4/element.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/kanti-tts@1.1.0/element.js"></script>
 <kanti-say label="Read aloud" text="Hello there."></kanti-say>
 ```
 

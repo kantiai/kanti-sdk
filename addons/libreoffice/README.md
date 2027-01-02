@@ -13,7 +13,7 @@ make -C core/native lib
 ./libreoffice/build.sh
 ```
 
-In LibreOffice, open **Tools > Extension Manager > Add...** and select `libreoffice/dist/kanti-tts-1.0.1.oxt`. The commands build the voice library for your own computer. To make one package for macOS, Linux and Windows, install Zig 0.14.1 and run `./core/native/build-cross.sh` before the build script.
+In LibreOffice, open **Tools > Extension Manager > Add...** and select `libreoffice/dist/kanti-tts-1.1.0.oxt`. The commands build the voice library for your own computer. To make one package for macOS, Linux and Windows, install Zig 0.14.1 and run `./core/native/build-cross.sh` before the build script.
 
 ## Example
 

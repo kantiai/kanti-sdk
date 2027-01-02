@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.0 (2 January 2027)
+
+Every package that runs on a computer, a phone or in a browser carries the [Kanti Tiny 1.1.0](https://github.com/kantiai/kanti-tts/blob/main/CHANGELOG.md) engine: the same voice, made several times faster. All of them now have the same number, 1.1.0.
+
+- **Same sound.** The 50 reference sentences give the same samples as in 1.0.4, on every path.
+- **Faster on computers and phones.** The engine picks AVX2 or the ARM dot product when the processor has it, and SSE2 or plain NEON when not. There is nothing to switch on.
+- **Faster in the browser.** The npm package has two WebAssembly builds: one with SIMD, and one for browsers without it. The worker picks the right one.
+- **Add-ons and games too.** They still had the 1.0.1 to 1.0.4 voice. Now they also read dates, times, fractions, prices, units and accented letters as the other packages do.
+- **Two new engine files.** If you copy the engine into your own project, add `kt_fast.inc` and `kt_simd.inc`. `kt_wasm.inc` is gone.
+- **Memory.** The fast paths use about 0.9 MB more RAM. `-DKT_NO_FAST` keeps the portable C. 32-bit ARM, 32-bit x86 and the Microsoft compiler always use the portable C.
+
+Apps with React Native, Capacitor or Flutter must be built again after the update, because their native part has changed.
+
+The `boards` folders carry the same source files. What they compile to is the same as in 1.0.4.
+
 ## 1.0.4 (1 January 2027)
 
 The npm and Python packages, the containers, and every phone, language and board folder that builds from source carry the [Kanti Tiny 1.0.4](https://github.com/kantiai/kanti-tts/blob/main/CHANGELOG.md) engine. The React Native and Capacitor packages with it are 1.0.5. Add-ons and games that ship a ready-made voice file still carry 1.0.1.

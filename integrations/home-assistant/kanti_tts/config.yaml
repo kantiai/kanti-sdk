@@ -1,5 +1,5 @@
 name: Kanti Text to Speech
-version: "1.0.1"
+version: "1.1.0"
 slug: kanti_tts
 description: An English voice for Assist that fits in 254 KB and never leaves your home
 url: https://github.com/kantiai/home-assistant-apps/tree/main/kanti_tts

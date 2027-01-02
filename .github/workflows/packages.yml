@@ -20,9 +20,9 @@ jobs:
       - name: Copy both images from GitHub, for all processors
         run: |
           for name in kanti-tts kanti-tts-wyoming; do
-            docker buildx imagetools create -t "kantiai/$name:1.0.1" -t "kantiai/$name:latest" "ghcr.io/kantiai/$name:1.0.1"
+            docker buildx imagetools create -t "kantiai/$name:1.1.0" -t "kantiai/$name:latest" "ghcr.io/kantiai/$name:1.1.0"
           done
-          docker run -d -p 8080:8080 kantiai/kanti-tts:1.0.1
+          docker run -d -p 8080:8080 kantiai/kanti-tts:1.1.0
           curl -fs --retry 10 --retry-all-errors -o a.wav http://localhost:8080/v1/audio/speech \
             -H 'Content-Type: application/json' -d '{"input": "Your coffee is ready."}' && file a.wav
       - uses: peter-evans/dockerhub-description@v4
@@ -83,7 +83,7 @@ jobs:
           git -c init.defaultBranch=master clone ssh://aur@aur.archlinux.org/kanti-bin.git aur
           cp integrations/packages/aur/PKGBUILD integrations/packages/aur/.SRCINFO aur/
           cd aur && git add PKGBUILD .SRCINFO
-          git -c user.name='Kanti AI' -c user.email=desk@kantiai.com commit -m 'kanti 1.0.1'
+          git -c user.name='Kanti AI' -c user.email=desk@kantiai.com commit -m 'kanti 1.1.0'
           git push origin HEAD:master
 
   comfyui:

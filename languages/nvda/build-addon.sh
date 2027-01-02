@@ -6,7 +6,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 X64="${KANTI_DLLS:+$KANTI_DLLS/x64/kanti.dll}"; X64="${X64:-$REPO_ROOT/c/dist/windows-x86_64/kanti.dll}"
 X86="${KANTI_DLLS:+$KANTI_DLLS/x86/kanti.dll}"; X86="${X86:-$REPO_ROOT/c/dist/windows-x86/kanti.dll}"
-OUT="${1:-$SCRIPT_DIR/kantiTiny-1.0.2.nvda-addon}"
+OUT="${1:-$SCRIPT_DIR/kantiTiny-1.1.0.nvda-addon}"
 STAGE="$SCRIPT_DIR/.stage"
 
 rm -rf "$STAGE" "$OUT"

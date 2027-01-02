@@ -46,7 +46,7 @@ local function start()
     -- The system can only load a library from a real folder, not from inside a .love file.
     local source = folder .. "bin/" .. file
     local data = assert(love.filesystem.read("data", source))
-    local copy = "kanti-1.0.1-" .. file
+    local copy = "kanti-1.1.0-" .. file
     local info = love.filesystem.getInfo(copy)
     if not info or info.size ~= data:getSize() then assert(love.filesystem.write(copy, data)) end
     local name = "kanti" .. tostring({}):gsub("%W", "")

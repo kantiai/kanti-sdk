@@ -12,12 +12,12 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with: { php-version: "8.3", extensions: "mysqli, gd, intl, zip" }
       - run: |
-          mkdir -p out site; zip -qr out/plg_content_kantilisten-1.0.1.zip kantilisten.xml services src language media LICENSE LICENSE-VOICE NOTICE CMUDICT-LICENSE
+          mkdir -p out site; zip -qr out/plg_content_kantilisten-1.1.0.zip kantilisten.xml services src language media LICENSE LICENSE-VOICE NOTICE CMUDICT-LICENSE
           T=$(gh api "repos/joomla/joomla-cms/releases?per_page=60" --jq '[.[]|select(.prerelease|not)|.tag_name|select(startswith("${{ matrix.joomla }}."))][0]'); echo "Joomla $T"
           gh release download $T -R joomla/joomla-cms -p "Joomla_$T-Stable-Full_Package.zip" -O j.zip; unzip -q j.zip -d site
           sudo systemctl start mysql; mysql -uroot -proot -e "create database joomla; alter user 'root'@'localhost' identified with mysql_native_password by 'root'" 2>/dev/null || mysql -uroot -proot -e "create database if not exists joomla"
           cd site; php installation/joomla.php install --no-interaction --site-name="Tea" --admin-user="Ana Test" --admin-username=ana --admin-password=long-test-password --admin-email=ana@example.com --db-type=mysqli --db-host=127.0.0.1 --db-user=root --db-pass=root --db-name=joomla --db-prefix=j_ | tail -3
-          php cli/joomla.php extension:install --path=$PWD/../out/plg_content_kantilisten-1.0.1.zip
+          php cli/joomla.php extension:install --path=$PWD/../out/plg_content_kantilisten-1.1.0.zip
           mysql -uroot -proot joomla < ../test/article.sql
           cd ..; sudo apt-get update -qq; sudo apt-get install -y -qq apache2 libapache2-mod-php8.3 php8.3-mysql php8.3-xml php8.3-intl php8.3-gd php8.3-zip php8.3-mbstring > /dev/null; sudo rm -rf /var/www/html; sudo cp -R site /var/www/html; sudo chown -R www-data /var/www/html; sudo systemctl restart apache2; sleep 2
           curl -s "http://127.0.0.1/index.php?option=com_content&view=article&id=1" | grep -o "[^<]*anti[^>]*" | head -5

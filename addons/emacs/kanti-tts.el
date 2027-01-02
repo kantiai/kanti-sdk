@@ -5,7 +5,7 @@
 ;; Author: Kanti AI <desk@kantiai.com>
 ;; Assisted-by: Claude:claude-opus-5-6
 ;; URL: https://github.com/kantiai/kanti-tts.el
-;; Version: 1.0.1
+;; Version: 1.1.0
 ;; Package-Requires: ((emacs "27.1"))
 ;; Keywords: multimedia, convenience
 ;; SPDX-License-Identifier: Apache-2.0

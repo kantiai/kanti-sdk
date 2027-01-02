@@ -36,10 +36,10 @@ jobs:
           version = "0.0.0"
           edition = "2021"
           [dependencies]
-          kanti-tts = "1.0.1"
+          kanti-tts = "1.1.0"
           [patch.crates-io]
-          kanti-tts = { path = "kanti-tts-1.0.1" }
-          kanti-tts-sys = { path = "kanti-tts-sys-1.0.1" }
+          kanti-tts = { path = "kanti-tts-1.1.0" }
+          kanti-tts-sys = { path = "kanti-tts-sys-1.1.0" }
           T
           mkdir src; cat > src/main.rs <<'T'
           fn main() {
@@ -116,7 +116,7 @@ jobs:
       - name: 50 sentences from the packed package
         run: |
           mkdir app && cp languages/dotnet/Kanti.Tts.Tests/Program.cs app/ && cd app
-          sed '/ProjectReference/s/.*/    <PackageReference Include="Kanti.Net" Version="1.0.1" \/>/' ../languages/dotnet/Kanti.Tts.Tests/Kanti.Tts.Tests.csproj > app.csproj
+          sed '/ProjectReference/s/.*/    <PackageReference Include="Kanti.Net" Version="1.1.0" \/>/' ../languages/dotnet/Kanti.Tts.Tests/Kanti.Tts.Tests.csproj > app.csproj
           # Kanti.Net is also on nuget.org. The test must take the file that was just packed.
           cat > NuGet.config <<'X'
           <configuration>
@@ -163,10 +163,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with: {repository: kantiai/kanti-tts-lua, ref: v1.0.1}
+        with: {repository: kantiai/kanti-tts-lua, ref: v1.1.0}
       - run: sudo apt-get update -q && sudo apt-get install -qy lua5.4 liblua5.4-dev luarocks
       - env: {KEY: '${{ secrets.LUAROCKS_API_KEY }}'}
-        run: luarocks install --local dkjson && luarocks upload kanti-tts-1.0.1-1.rockspec --api-key="$KEY"
+        run: luarocks install --local dkjson && luarocks upload kanti-tts-1.1.0-1.rockspec --api-key="$KEY"
 
   esp:
     runs-on: ubuntu-latest
@@ -208,7 +208,7 @@ jobs:
           sed 's/utm_source=npm/utm_source=jsr/g; s/npm install kanti-tts/deno add jsr:@kantiai\/kanti-tts/; s/from "kanti-tts/from "@kantiai\/kanti-tts/' ../npm/README.md > README.md
           sed -i '1i /* @ts-self-types="./index.d.ts" */' runtime.js
           sed -i '1i /* @ts-self-types="./browser.d.ts" */' index.js
-          echo '{"name":"@kantiai/kanti-tts","version":"1.0.1","license":"Apache-2.0","exports":{".":"./runtime.js","./browser":"./index.js"}}' > jsr.json
+          echo '{"name":"@kantiai/kanti-tts","version":"1.1.0","license":"Apache-2.0","exports":{".":"./runtime.js","./browser":"./index.js"}}' > jsr.json
           deno publish --dry-run --allow-dirty
       - name: 50 sentences with Deno
         run: |

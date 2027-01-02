@@ -1,6 +1,6 @@
 """Puts the repositories made by repos.py on GitHub.
 
-python3 stores/publish.py FOLDER prepare            one clean commit and the tag v1.0.1 in every folder
+python3 stores/publish.py FOLDER prepare            one clean commit and the tag v1.1.0 in every folder
 python3 stores/publish.py FOLDER push NAME ...      create, push, topics, tag and release of these repositories
 python3 stores/publish.py FOLDER check NAME ...     reads the public pages without a sign-in
 
@@ -11,7 +11,7 @@ from urllib.error import HTTPError
 from urllib.request import urlopen
 from repos import REPOS, VOICE
 
-ORG, TAG = "kantiai", "v1.0.1"
+ORG, TAG = "kantiai", "v1.1.0"
 HOME = "https://kantiai.com/?utm_source=github&utm_medium=listing"
 NOTES = "A small English voice that speaks offline, 254 KB. Hear it: " + HOME
 FILES = {  # attached to the release, for people who look for a download

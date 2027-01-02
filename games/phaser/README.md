@@ -24,7 +24,7 @@ this.input.on("pointerdown", () => voice.speak("Welcome back."))
 Without a bundler, add one script after Phaser and use `Kanti.forScene(this)`:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/kanti-tts-phaser@1.0.1"></script>
+<script src="https://cdn.jsdelivr.net/npm/kanti-tts-phaser@1.1.0"></script>
 ```
 
 Tested in Phaser 4.3 and 3.90. The voice stops by itself when the scene shuts down.

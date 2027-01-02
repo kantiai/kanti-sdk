@@ -53,5 +53,5 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with: { name: app, path: files }
-      - run: gh release create $GITHUB_REF_NAME files/* --repo $GITHUB_REPOSITORY --title "Kanti Reader for Windows 1.0.1" --notes "Download KantiReader-x64.exe and open it (KantiReader-arm64.exe for a computer with an ARM chip). The msixbundle is the package for the Microsoft Store."
+      - run: gh release create $GITHUB_REF_NAME files/* --repo $GITHUB_REPOSITORY --title "Kanti Reader for Windows 1.1.0" --notes "Download KantiReader-x64.exe and open it (KantiReader-arm64.exe for a computer with an ARM chip). The msixbundle is the package for the Microsoft Store."
         env: { GH_TOKEN: "${{ github.token }}" }

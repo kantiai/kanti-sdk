@@ -7,6 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.*" />
-    <PackageReference Include="Kanti.MonoGame" Version="1.0.1" />
+    <PackageReference Include="Kanti.MonoGame" Version="1.1.0" />
   </ItemGroup>
 </Project>

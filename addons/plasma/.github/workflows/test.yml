@@ -12,7 +12,7 @@ jobs:
           docker run --rm -v "$PWD:/w" -w /w archlinux:latest bash -c '
             pacman -Syu --noconfirm --needed plasma-sdk plasma-workspace plasma-desktop plasma5support breeze breeze-icons xorg-server-xvfb xdotool xclip pulseaudio imagemagick ttf-dejavu python dbus util-linux > /tmp/p.log 2>&1 || { tail -5 /tmp/p.log; exit 1; }
             useradd -m ana; su ana -c "bash test/in_plasma.sh"'
-          sudo chmod -R a+rwX out; cd package; zip -qr ../out/kanti-listen-1.0.1.plasmoid .
+          sudo chmod -R a+rwX out; cd package; zip -qr ../out/kanti-listen-1.1.0.plasmoid .
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: plasma, path: out }
@@ -24,5 +24,5 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with: { name: plasma, path: files }
-      - run: gh release create $GITHUB_REF_NAME files/*.plasmoid --repo $GITHUB_REPOSITORY --title "Listen, a Plasma 6 widget" --notes "kpackagetool6 -t Plasma/Applet -i kanti-listen-1.0.1.plasmoid"
+      - run: gh release create $GITHUB_REF_NAME files/*.plasmoid --repo $GITHUB_REPOSITORY --title "Listen, a Plasma 6 widget" --notes "kpackagetool6 -t Plasma/Applet -i kanti-listen-1.1.0.plasmoid"
         env: { GH_TOKEN: "${{ github.token }}" }

@@ -3,11 +3,10 @@ set -eu
 cd "$(dirname "$0")/.."
 shasum -a 256 -c SHA256SUMS
 mkdir -p npm/build
-for tier in scalar simd128 relaxed; do
+for tier in scalar simd128; do
   case "$tier" in
     scalar) flags="-Oz";;
-    simd128) flags="-O3 -msimd128 -DKT_WASM_FAST=2";;
-    relaxed) flags="-O3 -msimd128 -mrelaxed-simd -DKT_WASM_FAST=2";;
+    simd128) flags="-O3 -msimd128";;
   esac
   ${CLANG:-clang} --target=wasm32 -nostdlib -ffreestanding -std=c99 $flags -flto -mbulk-memory \
   -ffp-contract=off -fno-fast-math '-DKT_WEIGHTS="kt_weights.h"' -Iengine -Ibridge/bare \

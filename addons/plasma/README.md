@@ -8,10 +8,10 @@ Select text in any program, click the speaker in your panel, and hear it.
 
 ## Quick start
 
-Download `kanti-listen-1.0.1.plasmoid` from the [latest release](https://github.com/kantiai/kanti-plasma-listen/releases/latest), then:
+Download `kanti-listen-1.1.0.plasmoid` from the [latest release](https://github.com/kantiai/kanti-plasma-listen/releases/latest), then:
 
 ```sh
-kpackagetool6 -t Plasma/Applet -i kanti-listen-1.0.1.plasmoid
+kpackagetool6 -t Plasma/Applet -i kanti-listen-1.1.0.plasmoid
 ```
 
 Right-click the panel, choose **Add or Manage Widgets**, and drag **Listen** to the panel. On Wayland, install `wl-clipboard`. On X11, install `xclip` or `xsel`.

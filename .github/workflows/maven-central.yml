@@ -17,13 +17,13 @@ jobs:
   bundle:
     runs-on: ubuntu-latest
     env:
-      TAG: v1.0.1
+      TAG: v1.1.0
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
         with: {path: sdk}
       - uses: actions/checkout@v4
-        with: {repository: 'kantiai/kanti-tts-${{ inputs.package }}', ref: v1.0.1, path: pkg}
+        with: {repository: 'kantiai/kanti-tts-${{ inputs.package }}', ref: v1.1.0, path: pkg}
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: '17'}
       - if: inputs.package == 'java'

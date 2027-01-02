@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: ai
 name: Kanti
-version: "1.0.1"
+version: "1.1.0"
 tagline: An English voice for your Umbrel, in 254 KB
 icon: https://raw.githubusercontent.com/kantiai/home-server-apps/main/assets/icon.png
 description: >-

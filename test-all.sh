@@ -109,10 +109,10 @@ fi
 # ---------------------------------------------------------------------------
 if have node; then
   run_step "web/npm (50/50)" node "$REPO_ROOT/npm/test/proof.mjs"
-  if [ -f "$REPO_ROOT/npm/build/relaxed.wasm" ]; then
-    run_step "web/npm three builds (50/50 each)" node "$REPO_ROOT/npm/test/tiers.mjs"
+  if [ -f "$REPO_ROOT/npm/build/simd128.wasm" ]; then
+    run_step "web/npm two builds (50/50 each)" node "$REPO_ROOT/npm/test/tiers.mjs"
   else
-    skip_step "web/npm three builds" "run npm/build.sh first"
+    skip_step "web/npm two builds" "run npm/build.sh first"
   fi
 else
   skip_step "web/npm" "node missing"
@@ -145,9 +145,9 @@ if have cc && have make; then
     cd "'"$REPO_ROOT"'/languages"
     make -C c test
     if [[ "$(uname -s)" == "Darwin" ]]; then
-      ./c/test/check_symbols.sh c/build/libkanti.1.0.4.dylib
+      ./c/test/check_symbols.sh c/build/libkanti.1.1.0.dylib
     else
-      ./c/test/check_symbols.sh c/build/libkanti.so.1.0.4
+      ./c/test/check_symbols.sh c/build/libkanti.so.1.1.0
     fi
   '
   if have c++ || have g++ || have clang++; then

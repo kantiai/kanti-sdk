@@ -4,7 +4,7 @@ import fs from "node:fs";
 const read = (f) => fs.readFileSync(new URL(f, import.meta.url), "utf8");
 const plain = (s) => s.replace(/^import [^;]+;$/gm, "").replace(/^export \{[^}]*\};$/gm, "").replace(/^export (default )?/gm, "");
 const wasm = fs.readFileSync(new URL("src/kanti.wasm", import.meta.url)).toString("base64");
-const out = `/* p5.kanti 1.0.1, a voice for p5.js sketches. Apache-2.0, https://github.com/kantiai/p5.kanti */
+const out = `/* p5.kanti 1.1.0, a voice for p5.js sketches. Apache-2.0, https://github.com/kantiai/p5.kanti */
 (function () {
 "use strict";
 ${plain(read("src/kanti-wasm.mjs"))}

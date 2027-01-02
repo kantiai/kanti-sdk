@@ -1,6 +1,6 @@
 @{
     RootModule        = 'KantiNotify.psm1'
-    ModuleVersion     = '1.0.1'
+    ModuleVersion     = '1.1.0'
     GUID              = '9f3c7d2a-4c1b-4b8e-9a21-8f7e6c5b4a3d'
     Author            = 'Kanti AI'
     CompanyName       = 'Kanti AI'

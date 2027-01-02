@@ -47,5 +47,5 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with: { name: plugin, path: files }
-      - run: gh release create $GITHUB_REF_NAME files/* --repo $GITHUB_REPOSITORY --title "Kanti Voice for Stream Deck 1.0.2" --notes "Download the file and open it. The Stream Deck app installs it."
+      - run: gh release create $GITHUB_REF_NAME files/* --repo $GITHUB_REPOSITORY --title "Kanti Voice for Stream Deck 1.1.0" --notes "Download the file and open it. The Stream Deck app installs it."
         env: { GH_TOKEN: "${{ github.token }}" }

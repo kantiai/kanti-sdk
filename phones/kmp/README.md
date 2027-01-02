@@ -25,7 +25,7 @@ In `build.gradle.kts`:
 ```kotlin
 kotlin {
     sourceSets {
-        commonMain.dependencies { implementation("com.kantiai:kanti-tts-kmp:1.0.1") }
+        commonMain.dependencies { implementation("com.kantiai:kanti-tts-kmp:1.1.0") }
     }
 }
 ```

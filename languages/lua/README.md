@@ -9,7 +9,7 @@ Build the rock from a clone with LuaRocks:
 ```sh
 git clone https://github.com/kantiai/kanti-sdk
 cd kanti-sdk
-luarocks make languages/lua/kanti-tts-1.0.1-1.rockspec
+luarocks make languages/lua/kanti-tts-1.1.0-1.rockspec
 ```
 
 Without LuaRocks, run `make -C languages/lua` and put `languages/lua/kanti_tts.so` on your `package.cpath`.

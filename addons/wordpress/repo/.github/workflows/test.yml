@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir -p build out; rsync -a --exclude .git --exclude .github --exclude build --exclude out --exclude README.md --exclude "*.png" ./ build/kanti-listen-block/; cd build; zip -qr ../out/kanti-listen-block-1.0.2.zip kanti-listen-block
+      - run: mkdir -p build out; rsync -a --exclude .git --exclude .github --exclude build --exclude out --exclude README.md --exclude "*.png" ./ build/kanti-listen-block/; cd build; zip -qr ../out/kanti-listen-block-1.1.0.zip kanti-listen-block
       - uses: actions/upload-artifact@v4
         with: { name: zip, path: out }
       - uses: WordPress/plugin-check-action@v1
@@ -20,5 +20,5 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with: { name: zip, path: files }
-      - run: gh release create $GITHUB_REF_NAME files/*.zip --repo $GITHUB_REPOSITORY --title "Listen to this post 1.0.2" --notes "Titles such as Dr. and St. are read in one breath with the name."
+      - run: gh release create $GITHUB_REF_NAME files/*.zip --repo $GITHUB_REPOSITORY --title "Listen to this post 1.1.0" --notes "Titles such as Dr. and St. are read in one breath with the name."
         env: { GH_TOKEN: "${{ github.token }}" }

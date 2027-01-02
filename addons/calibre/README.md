@@ -13,7 +13,7 @@ make -C core/native lib
 ./calibre/build.sh
 ```
 
-In calibre, open **Preferences > Plugins > Load plugin from file** and select `calibre/dist/kanti-calibre-1.0.1.zip`. The commands build the voice library for your own computer. To make one package for macOS, Linux and Windows, install Zig 0.14.1 and run `./core/native/build-cross.sh` before the build script.
+In calibre, open **Preferences > Plugins > Load plugin from file** and select `calibre/dist/kanti-calibre-1.1.0.zip`. The commands build the voice library for your own computer. To make one package for macOS, Linux and Windows, install Zig 0.14.1 and run `./core/native/build-cross.sh` before the build script.
 
 ## Example
 

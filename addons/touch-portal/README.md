@@ -8,7 +8,7 @@ Press a button on your phone, and your computer says a sentence. For your stream
 
 ## Quick start
 
-1. Download `KantiVoice-1.0.1.tpp` from the [latest release](https://github.com/kantiai/kanti-voice-touch-portal/releases/latest).
+1. Download `KantiVoice-1.1.0.tpp` from the [latest release](https://github.com/kantiai/kanti-voice-touch-portal/releases/latest).
 2. In Touch Portal on the computer, press the wrench, choose **Import plug-in** and pick the file. Trust the plug-in when Touch Portal asks.
 3. Edit a button and add the action **Kanti Voice, Say a sentence**. Write your sentence and press the button.
 

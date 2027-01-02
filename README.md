@@ -21,7 +21,7 @@ cd kanti-sdk
 ## Put speech on a page
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/kanti-tts@1.0.4/element.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/kanti-tts@1.1.0/element.js"></script>
 <kanti-say text="Hello, I am Kanti."></kanti-say>
 ```
 
@@ -68,7 +68,7 @@ Each folder has a guide with its own install steps.
 | GitHub Actions | `uses: kantiai/kanti-tts-action@v1` | [Open](https://github.com/kantiai/kanti-tts-action) |
 | C and C++ | CMake or vcpkg | [Open](https://github.com/kantiai/kanti-tts-c) |
 | C# | `dotnet add package Kanti.Net` | [Open](https://www.nuget.org/packages/Kanti.Net) |
-| Go | `go get github.com/kantiai/kanti-sdk/languages/go@v1.0.1` | [Open](https://pkg.go.dev/github.com/kantiai/kanti-sdk/languages/go) |
+| Go | `go get github.com/kantiai/kanti-sdk/languages/go@v1.1.0` | [Open](https://pkg.go.dev/github.com/kantiai/kanti-sdk/languages/go) |
 | Rust | `cargo add kanti-tts --git ...` | [Open](https://github.com/kantiai/kanti-tts-rust) |
 | Java and Kotlin | Maven or Gradle, through JitPack | [Open](https://github.com/kantiai/kanti-tts-java) |
 | Ruby | `gem install kanti-tts` | [Open](https://rubygems.org/gems/kanti-tts) |

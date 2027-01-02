@@ -6,7 +6,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <PackageId>Kanti.MonoGame</PackageId>
-    <Version>1.0.1</Version>
+    <Version>1.1.0</Version>
     <Authors>Kanti AI</Authors>
     <Company>Kanti AI</Company>
     <Description>Your MonoGame characters talk: text to speech (TTS) with a mouth level, offline, engine and voice in 254 KB. No API key. Windows, macOS and Linux.</Description>
@@ -21,7 +21,7 @@
     <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Kanti.Net" Version="1.0.1" />
+    <PackageReference Include="Kanti.Net" Version="1.1.0" />
     <!-- Your game brings its own MonoGame: DesktopGL or WindowsDX. -->
     <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.1.303" PrivateAssets="All" />
   </ItemGroup>

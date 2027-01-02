@@ -23,11 +23,13 @@ with zipfile.ZipFile('defold/kanti-tts.zip','w',zipfile.ZIP_DEFLATED) as z:
         'engine/g2p.c': [('G2P_LATIN1[64]', 'G2P_LATIN1[65]')],
         'native/voice.c': [('API void voice_init(void)', '#ifdef __cplusplus\nextern "C" {\n#endif\nAPI void voice_init(void)')],
     }
+    times = {'const kt_job *q = arg;': 2} # once for the fast engine, once for the portable one
     for f, edits in cplusplus.items():
         text = Path(f).read_text()
         for before, after in edits:
-            if text.count(before) != 1:
-                raise SystemExit(f'{f}: expected one "{before}"')
+            want = times.get(before, 1)
+            if text.count(before) != want:
+                raise SystemExit(f'{f}: expected {want} of "{before}"')
             text = text.replace(before, after)
         if f == 'native/voice.c':
             text += '#ifdef __cplusplus\n}\n#endif\n'

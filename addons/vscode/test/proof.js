@@ -83,7 +83,7 @@ async function main() {
     assert.ok(maxChunk <= 192);
 
     // Verify VSIX archive contains required files
-    const vsixPath = path.join(__dirname, "..", "dist", "kanti-tts-1.0.1.vsix");
+    const vsixPath = path.join(__dirname, "..", "dist", "kanti-tts-1.1.0.vsix");
     assert.ok(fs.existsSync(vsixPath), "VSIX not built");
     const entries = execFileSync("unzip", ["-Z1", vsixPath], { encoding: "utf8" }).split(/\r?\n/);
     for (const req of [

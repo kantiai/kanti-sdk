@@ -15,7 +15,7 @@ dependencies:
   kanti_tts:
     git:
       url: https://github.com/kantiai/kanti-tts-flutter
-      ref: v1.0.1
+      ref: v1.1.0
 ```
 
 2. In your app:

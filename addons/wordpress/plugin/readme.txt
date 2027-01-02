@@ -3,7 +3,7 @@ Contributors: kantiai
 Tags: text to speech, tts, audio, accessibility, voice
 Requires at least: 6.4
 Tested up to: 7.2
-Stable tag: 1.0.2
+Stable tag: 1.1.0
 Requires PHP: 7.4
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -72,6 +72,10 @@ At https://github.com/kantiai/kanti-sdk in the folders `addons/engine` and `addo
 1. The button on a post while it is reading.
 
 == Changelog ==
+
+= 1.1.0 =
+* The voice is made several times faster. It sounds the same.
+* Dates, times, fractions, prices and units are read as people say them.
 
 = 1.0.2 =
 * "Dr. Lee" and "St. Mary" are read in one breath.

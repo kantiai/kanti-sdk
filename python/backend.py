@@ -70,7 +70,7 @@ def check_sources():
 def build_sdist(sdist_directory, config_settings=None):
     check_sources()
     dest = Path(sdist_directory, NAME + ".tar.gz")
-    paths = ["SHA256SUMS", "bridge/voice.c", "bridge/bare/string.c", "bridge/bare/string.h"]
+    paths = ["SHA256SUMS", "bridge/voice.c", "bridge/bare/string.c", "bridge/bare/string.h", "bridge/bare/sys/auxv.h"]
     paths += [line.split("  ")[1] for line in (ROOT / "SHA256SUMS").read_text().splitlines()]
     with tarfile.open(dest, "w:gz", format=tarfile.PAX_FORMAT) as archive:
         for path in paths:
@@ -109,7 +109,7 @@ def compile_library(tmp, tag, cross):
     if not windows:
         cmd += ["-fPIC", "-fvisibility=hidden"]
     if "linux" in tag and cross:
-        # No dynamic symbols from glibc, musl or a compiler runtime.
+        # No dynamic symbols from glibc, musl or a compiler runtime, but a weak getauxval on 64-bit ARM.
         cmd += ["-nostdlib", "-ffreestanding", "-Ibridge/bare", "bridge/bare/string.c",
                 "-Wl,--no-undefined"]
     subprocess.run(cmd + ["-o", str(dst)], cwd=ROOT, check=True)

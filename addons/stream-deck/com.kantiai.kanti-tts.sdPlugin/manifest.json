@@ -2,7 +2,7 @@
   "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
   "UUID": "com.kantiai.kanti-tts",
   "Name": "Kanti Voice",
-  "Version": "1.0.2.0",
+  "Version": "1.1.0.0",
   "Author": "Kanti AI",
   "Description": "Press a key, and your computer says your sentence. A small English voice that works offline, without an account.",
   "Category": "Kanti Voice",

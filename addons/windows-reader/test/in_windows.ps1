@@ -21,7 +21,7 @@ $kit = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\sign
 $cert = New-SelfSignedCertificate -Type Custom -Subject 'CN=Kanti AI' -KeyUsage DigitalSignature -FriendlyName test -CertStoreLocation Cert:\CurrentUser\My -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}')
 [IO.File]::WriteAllBytes("$pwd\build\test.cer", $cert.Export("Cert"))
 certutil -addstore TrustedPeople build\test.cer | Select-Object -Last 1
-Copy-Item build\KantiReader-1.0.1.msixbundle build\signed.msixbundle -Force
+Copy-Item build\KantiReader-1.1.0.msixbundle build\signed.msixbundle -Force
 & $kit sign /fd SHA256 /sha1 $cert.Thumbprint build\signed.msixbundle | Select-Object -Last 2
 if (Get-Command powershell -ErrorAction SilentlyContinue) { powershell -NoProfile -Command "Add-AppxPackage -Path build\signed.msixbundle; Get-AppxPackage KantiAI.KantiReader | Format-List Name, Version, Architecture, PackageFamilyName" }
 $family = powershell -NoProfile -Command "(Get-AppxPackage KantiAI.KantiReader).PackageFamilyName"

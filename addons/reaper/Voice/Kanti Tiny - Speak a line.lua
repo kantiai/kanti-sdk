@@ -1,5 +1,5 @@
 -- @description Kanti Tiny: offline text to speech
--- @version 1.0.1
+-- @version 1.1.0
 -- @author Kanti AI
 -- @link
 --   Hear the voice https://kantiai.com/?utm_source=reapack&utm_medium=listing

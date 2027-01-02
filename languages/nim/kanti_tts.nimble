@@ -1,4 +1,4 @@
-version       = "1.0.1"
+version       = "1.1.0"
 author        = "Kanti AI"
 description   = "Kanti Tiny English text to speech in 251 KB, engine included"
 license       = "Apache-2.0"

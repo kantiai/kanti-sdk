@@ -7,7 +7,7 @@
 
     <PackageId>Kanti.Net</PackageId>
     <Title>Kanti TTS for .NET</Title>
-    <Version>1.0.1</Version>
+    <Version>1.1.0</Version>
     <Authors>Kanti AI</Authors>
     <Company>Kanti AI</Company>
     <Description>A small English voice that speaks offline: text to speech (TTS) in 251 KB, engine and voice included. No API key and no server. Windows, macOS and Linux on x64 and Arm.</Description>

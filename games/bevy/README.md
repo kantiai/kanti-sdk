@@ -10,7 +10,7 @@ Spawn `Say` on an entity and it speaks. The voice is made on the player's comput
 
 ```sh
 cargo add bevy
-cargo add bevy_kanti_tts --git https://github.com/kantiai/bevy_kanti_tts --tag v1.0.1
+cargo add bevy_kanti_tts --git https://github.com/kantiai/bevy_kanti_tts --tag v1.1.0
 ```
 
 ```rust

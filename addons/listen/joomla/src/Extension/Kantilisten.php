@@ -56,13 +56,13 @@ final class Kantilisten extends CMSPlugin implements SubscriberInterface
         }
 
         $assets = $app->getDocument()->getWebAssetManager();
-        $assets->registerAndUseStyle('plg_content_kantilisten', 'plg_content_kantilisten/style.css', ['version' => '1.0.1']);
-        $assets->registerAndUseScript('plg_content_kantilisten', 'plg_content_kantilisten/view.js', ['version' => '1.0.1'], ['defer' => true]);
+        $assets->registerAndUseStyle('plg_content_kantilisten', 'plg_content_kantilisten/style.css', ['version' => '1.1.0']);
+        $assets->registerAndUseScript('plg_content_kantilisten', 'plg_content_kantilisten/view.js', ['version' => '1.1.0'], ['defer' => true]);
 
         $files = Uri::root(true) . '/media/plg_content_kantilisten/js/';
         $data  = [
-            'wasm'     => $files . 'kanti.wasm?1.0.1',
-            'worker'   => $files . 'worker.js?1.0.1',
+            'wasm'     => $files . 'kanti.wasm?1.1.0',
+            'worker'   => $files . 'worker.js?1.1.0',
             'selector' => '.com-content-article, article, main',
             // The page's own heading, author, date, tags and links to other articles.
             'skip'     => '.com-content-article > .page-header:has(~ .page-header), .article-info, .pagenavigation, .com-content-article__navigation, .tags',

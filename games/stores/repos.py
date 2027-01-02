@@ -8,7 +8,7 @@ from zipfile import ZipFile
 
 games = Path(__file__).resolve().parent.parent
 LEGAL = "LICENSE NOTICE CMUDICT-LICENSE".split()
-ENGINE = "g2p.c g2p.h g2p_ctx.h g2p_ctx_data.h g2p_norm.h g2p_words.h g2p_words_data.h kt.c kt.h kt_math.inc kt_p4.inc kt_weights.h".split()
+ENGINE = "g2p.c g2p.h g2p_ctx.h g2p_ctx_data.h g2p_norm.h g2p_words.h g2p_words_data.h kt.c kt.h kt_fast.inc kt_math.inc kt_p4.inc kt_simd.inc kt_weights.h".split()
 SITE = "https://kantiai.com/?utm_source=github&utm_medium=listing"
 VOICE = "text-to-speech tts speech voice offline game-development gamedev".split()
 

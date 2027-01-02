@@ -1,6 +1,6 @@
 name: kanti_tts
 description: Your Flutter app talks, even without internet. Text to speech (TTS) with a small English voice inside the app. No API key.
-version: 1.0.1
+version: 1.1.0
 homepage: https://kantiai.com/?utm_source=pub&utm_medium=listing
 repository: https://github.com/kantiai/kanti-tts-flutter
 topics: [tts, text-to-speech, speech, voice, accessibility]

@@ -1,11 +1,11 @@
 #!/bin/sh
-# Build go/kanti.wasm (WASI reactor) using Zig so CGO_ENABLED=0 works via wazero.
+# Build go/kanti.wasm (WASI reactor) using Zig so CGO_ENABLED=0 works via wazero, which runs its SIMD fast path.
 set -eu
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 ZIG="${ZIG:-zig}"
 
-"$ZIG" cc -target wasm32-wasi -O3 -std=c99 -ffp-contract=off \
+"$ZIG" cc -target wasm32-wasi -O3 -msimd128 -std=c99 -ffp-contract=off \
   -mexec-model=reactor -Wl,--strip-debug \
   -Wl,--export=kanti_wasm_init \
   -Wl,--export=kanti_wasm_alloc \

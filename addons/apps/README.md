@@ -12,12 +12,12 @@ Every file is in the [latest release](https://github.com/kantiai/kanti-tts-apps/
 
 | Program | What it does | File | Install |
 |---|---|---|---|
-| **OBS Studio** | Reads new lines of your chat or alerts file, or a line you type, into its own audio source | `Kanti-OBS-1.0.2.zip` | Unpack it. In OBS: Tools > Scripts > + and choose `kanti_obs.lua` |
-| **calibre** | Turns the selected books into audio files, one for each chapter, in reading order | `kanti-calibre-1.0.2.zip` | Preferences > Plugins > Load plugin from file. Then add **Make audiobook** to the toolbar |
-| **LibreOffice** | Reads the selection in Writer, Calc and Impress, or saves it as a WAV file | `kanti-tts-1.0.2.oxt` | Open the file, or Tools > Extensions > Add. Then use the **Read Aloud** menu |
-| **NVDA** | A voice for the screen reader: stops at once, up to four times as fast | `kantiTiny-1.0.2.nvda-addon` | Open the file while NVDA runs, then NVDA+Ctrl+S and choose Kanti Tiny |
-| **AutoHotkey 2** | Select text anywhere in Windows, press Ctrl+Alt+S, and it is read aloud | `Kanti-AutoHotkey-1.0.2.zip` | Unpack it and open `KantiTTS.ahk` |
-| **Audacity 3** | Speaks every label of your timeline at its own place | `Kanti-Audacity-1.0.2.zip` | See below |
+| **OBS Studio** | Reads new lines of your chat or alerts file, or a line you type, into its own audio source | `Kanti-OBS-1.1.0.zip` | Unpack it. In OBS: Tools > Scripts > + and choose `kanti_obs.lua` |
+| **calibre** | Turns the selected books into audio files, one for each chapter, in reading order | `kanti-calibre-1.1.0.zip` | Preferences > Plugins > Load plugin from file. Then add **Make audiobook** to the toolbar |
+| **LibreOffice** | Reads the selection in Writer, Calc and Impress, or saves it as a WAV file | `kanti-tts-1.1.0.oxt` | Open the file, or Tools > Extensions > Add. Then use the **Read Aloud** menu |
+| **NVDA** | A voice for the screen reader: stops at once, up to four times as fast | `kantiTiny-1.1.0.nvda-addon` | Open the file while NVDA runs, then NVDA+Ctrl+S and choose Kanti Tiny |
+| **AutoHotkey 2** | Select text anywhere in Windows, press Ctrl+Alt+S, and it is read aloud | `Kanti-AutoHotkey-1.1.0.zip` | Unpack it and open `KantiTTS.ahk` |
+| **Audacity 3** | Speaks every label of your timeline at its own place | `Kanti-Audacity-1.1.0.zip` | See below |
 
 English only.
 

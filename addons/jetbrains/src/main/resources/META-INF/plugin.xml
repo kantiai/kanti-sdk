@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>com.kantiai.kanti-tts</id>
     <name>Kanti Tiny: Offline Text to Speech</name>
-    <version>1.0.1</version>
+    <version>1.1.0</version>
     <vendor email="desk@kantiai.com" url="https://kantiai.com/?utm_source=jetbrains&amp;utm_medium=listing">Kanti AI</vendor>
     <idea-version since-build="232"/>
 

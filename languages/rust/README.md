@@ -9,7 +9,7 @@
 ## Install
 
 ```sh
-cargo add kanti-tts --git https://github.com/kantiai/kanti-tts-rust --tag v1.0.1
+cargo add kanti-tts --git https://github.com/kantiai/kanti-tts-rust --tag v1.1.0
 ```
 
 It needs a C compiler. `kanti-tts` is the safe crate. `kanti-tts-sys` is the `no_std` crate under it.

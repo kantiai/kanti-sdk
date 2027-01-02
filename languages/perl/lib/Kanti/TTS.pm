@@ -5,7 +5,7 @@ use warnings;
 use Carp qw(croak);
 use Exporter 'import';
 
-our $VERSION = '1.0.1';
+our $VERSION = '1.1.0';
 our @EXPORT_OK = qw(say_pcm say wav wav_to_file stream version SAMPLE_RATE DEFAULT_SEED);
 
 require XSLoader;

@@ -5,7 +5,7 @@
 
   <groupId>com.kantiai</groupId>
   <artifactId>kanti-tts-libgdx</artifactId>
-  <version>1.0.1</version>
+  <version>1.1.0</version>
   <packaging>jar</packaging>
 
   <name>Kanti TTS for libGDX</name>
@@ -51,7 +51,7 @@
     <dependency>
       <groupId>com.github.kantiai</groupId>
       <artifactId>kanti-tts-java</artifactId>
-      <version>v1.0.1</version>
+      <version>v1.1.0</version>
     </dependency>
     <dependency>
       <groupId>com.badlogicgames.gdx</groupId>

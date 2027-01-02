@@ -1,7 +1,7 @@
 CC ?= cc
 AR ?= ar
 PREFIX ?= /usr/local
-VERSION = 1.0.4
+VERSION = 1.1.0
 ABI_VERSION = 1
 
 UNAME_S := $(shell uname -s)
@@ -41,7 +41,7 @@ build:
 build/kanti_lib.o: src/kanti_lib.c include/kanti.h $(ENGINE_DIR)/kt.h | build
 	$(CC) $(CFLAGS_BASE) $(CFLAGS) -c src/kanti_lib.c -o $@
 
-build/kt.o: $(ENGINE_DIR)/kt.c $(ENGINE_DIR)/kt.h $(ENGINE_DIR)/kt_weights.h $(ENGINE_DIR)/kt_math.inc | build
+build/kt.o: $(ENGINE_DIR)/kt.c $(ENGINE_DIR)/kt.h $(ENGINE_DIR)/kt_weights.h $(ENGINE_DIR)/kt_fast.inc $(ENGINE_DIR)/kt_math.inc $(ENGINE_DIR)/kt_simd.inc | build
 	$(CC) $(CFLAGS_BASE) $(CFLAGS) -c $(ENGINE_DIR)/kt.c -o $@
 
 build/g2p.o: $(ENGINE_DIR)/g2p.c $(ENGINE_DIR)/g2p.h | build

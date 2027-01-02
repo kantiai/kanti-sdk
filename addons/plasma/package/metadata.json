@@ -8,7 +8,7 @@
         "Id": "com.kantiai.listen",
         "License": "Apache-2.0",
         "Name": "Listen",
-        "Version": "1.0.1",
+        "Version": "1.1.0",
         "Website": "https://kantiai.com/?utm_source=kde&utm_medium=listing"
     },
     "X-Plasma-API-Minimum-Version": "6.0"

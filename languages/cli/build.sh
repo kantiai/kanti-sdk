@@ -7,7 +7,7 @@ src=$(cd "$1" && pwd)
 mkdir -p "$2"
 out=$(cd "$2" && pwd)
 zig=${ZIG:-python3 -m ziglang}
-version=1.0.1
+version=1.1.0
 build() { # target, name, extra
     dir="$out/kanti-$version-$2"
     mkdir -p "$dir"

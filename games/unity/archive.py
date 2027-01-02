@@ -46,7 +46,7 @@ def archive():
     make_upm()
 
 def make_upm():
-    with tarfile.open(base/'com.kantiai.kanti-tts-1.0.1.tgz','w:gz') as upm:
+    with tarfile.open(base/'com.kantiai.kanti-tts-1.1.0.tgz','w:gz') as upm:
         upm.add(root,'package',filter=anonymous)
 if __name__ == '__main__':
     import sys

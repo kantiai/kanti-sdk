@@ -17,4 +17,4 @@ for cpu, sub, d in ((0x0100000C, 0, parts[0]), (0x01000007, 3, parts[1])):
 open(sys.argv[3], "wb").write(head.ljust(at, b"\0") + body)
 P
 cp entry.tp icon.png LICENSE NOTICE CMUDICT-LICENSE $O; chmod +x $O/kanti-voice*
-(cd build; zip -qr KantiVoice-1.0.1.tpp KantiVoice); ls -l build/*.tpp $O
+(cd build; zip -qr KantiVoice-1.1.0.tpp KantiVoice); ls -l build/*.tpp $O

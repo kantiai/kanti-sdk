@@ -36,12 +36,14 @@ engine/g2p_words.h
 engine/g2p_words_data.h
 engine/kt.c
 engine/kt.h
+engine/kt_fast.inc
 engine/kt_math.inc
+engine/kt_simd.inc
 engine/kt_tables.c
 engine/kt_weights.h
 "
 
-# Mirrors that hold the 12 core C99 engine files (or 11 without kt_tables.c for phone packages)
+# Mirrors that hold the 14 core C99 engine files (or 13 without kt_tables.c for phone packages)
 SUBTREE_ENGINES="
 languages/engine
 addons/engine
@@ -66,7 +68,7 @@ phones/react-native/cpp/engine
 phones/capacitor/ios/Sources/CKantiCap/engine
 "
 
-GO_HEADERS="g2p.h g2p_ctx.h g2p_ctx_data.h g2p_norm.h g2p_words.h g2p_words_data.h kt.h kt_math.inc kt_weights.h"
+GO_HEADERS="g2p.h g2p_ctx.h g2p_ctx_data.h g2p_norm.h g2p_words.h g2p_words_data.h kt.h kt_fast.inc kt_math.inc kt_simd.inc kt_weights.h"
 
 UNITY_IOS="games/unity/Assets/KantiTiny/Runtime/Plugins/iOS"
 UNITY_FILES="kt.c g2p.c $GO_HEADERS"
@@ -106,6 +108,10 @@ if [ "$CHECK_ONLY" -eq 0 ]; then
     cp "$SRC/$file" "$file"
   done < SHA256SUMS
   check_sums_file SHA256SUMS
+  # Files that upstream no longer has
+  for dir in engine $SUBTREE_ENGINES $PHONE_MIRRORS; do
+    for f in "$dir"/*.inc; do [ -f "$SRC/engine/$(basename "$f")" ] || [ ! -f "$f" ] || rm "$f"; done
+  done
 
   # 2. Propagate to subtree engine/, test/, legal, and SHA256SUMS
   for dir in $SUBTREE_ENGINES; do
@@ -253,7 +259,7 @@ verify_pair languages/c/include/kanti.h languages/go/kanti.h
 
 # Verify boards embedded engine files match canonical root engine
 bdst="boards/arduino/KantiTTS/src/engine"
-for f in g2p.h g2p_ctx.h g2p_ctx_data.h g2p_norm.h g2p_words.h g2p_words_data.h kt.h kt_math.inc kt_weights.h kt_arm_dsp.inc kt_p4.inc kt_psram.inc kt_rv32.inc; do
+for f in g2p.h g2p_ctx.h g2p_ctx_data.h g2p_norm.h g2p_words.h g2p_words_data.h kt.h kt_fast.inc kt_math.inc kt_simd.inc kt_weights.h kt_arm_dsp.inc kt_p4.inc kt_psram.inc kt_rv32.inc; do
   verify_pair "engine/$f" "$bdst/$f"
 done
 for f in kt.c g2p.c kt_dual_freertos.c; do verify_pair "engine/$f" "$bdst/$f.inc"; done

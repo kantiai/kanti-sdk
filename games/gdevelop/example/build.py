@@ -53,7 +53,7 @@ scene = {
 game = {
     "firstLayout": "Harbour", "gdVersion": {"build": 99, "major": 5, "minor": 5, "revision": 0},
     "properties": {"name": "Kanti Tiny: a talking captain", "description": "Click, and the captain says his next line. Offline.", "author": "Kanti AI",
-                   "version": "1.0.1", "packageName": "com.kantiai.captain", "windowWidth": 960, "windowHeight": 600, "maxFPS": 60, "minFPS": 20,
+                   "version": "1.1.0", "packageName": "com.kantiai.captain", "windowWidth": 960, "windowHeight": 600, "maxFPS": 60, "minFPS": 20,
                    "scaleMode": "linear", "sizeOnStartupMode": "", "orientation": "landscape", "projectFile": "captain.json", "folderProject": False,
                    "useExternalSourceFiles": False, "verticalSync": False, "antialiasingMode": "MSAA", "adaptGameResolutionAtRuntime": True,
                    "platformSpecificAssets": {}, "loadingScreen": {"showGDevelopSplash": True}, "watermark": {"showWatermark": True, "placement": "bottom-left"},

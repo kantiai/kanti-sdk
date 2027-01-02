@@ -8,7 +8,7 @@
   "classname": "",
   "copyToTargets": 32,
   "description": "Offline English voice",
-  "extensionVersion": "1.0.1",
+  "extensionVersion": "1.1.0",
   "files": [
     {
       "$GMExtensionFile": "v1",

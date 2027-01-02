@@ -32,7 +32,7 @@ kanti.voice.speak(eventsFunctionContext.getArgument('Text'), reading > 0 ? Math.
   .then(() => { if (turn === kanti.turn) kanti.speaking = false; });"""
 stop=state+'kanti.turn++;\nkanti.speaking = false;\nkanti.voice.stop();'
 gd=dict(author='Kanti AI',category='Audio',extensionNamespace='',gdevelopVersion='>=5.5.222',fullName='Kanti Tiny: talking characters',helpPath='https://github.com/kantiai/kanti-tts-gdevelop',
-    iconUrl=ICON,previewIconUrl=ICON,name='KantiTiny',shortDescription='Your characters speak any English line you type, offline. With a loudness value for the mouth.',version='1.0.1',
+    iconUrl=ICON,previewIconUrl=ICON,name='KantiTiny',shortDescription='Your characters speak any English line you type, offline. With a loudness value for the mouth.',version='1.1.0',
     description=[
         'Text goes in, a voice comes out. The voice is made on the player\'s device, so there is no API key, no server and nothing to record.','',
         'How to use it:','',
@@ -116,7 +116,7 @@ info={'name':'Kanti Tiny','description':'Your characters speak any English line 
 files['lang/en-US.json']=dump({'languageTag':'en-US','fileDescription':'Kanti Tiny','text':{'plugins':{'kantitiny':info}}})
 files['icon.svg']=MARK
 for f in ['NOTICE','LICENSE','CMUDICT-LICENSE']: files[f]=Path(f).read_text()
-files['addon.json']=dump({'is-c3-addon':True,'sdk-version':2,'supports-worker-mode':False,'min-construct-version':'r401','type':'plugin','name':'Kanti Tiny','id':'KantiTiny','version':'1.0.1.0','author':'Kanti AI','website':'https://kantiai.com/?utm_source=construct&utm_medium=addon','documentation':'https://github.com/kantiai/kanti-tts-construct','description':info['description'],'editor-scripts':['plugin.js'],'file-list':list(files)+['addon.json']})
+files['addon.json']=dump({'is-c3-addon':True,'sdk-version':2,'supports-worker-mode':False,'min-construct-version':'r401','type':'plugin','name':'Kanti Tiny','id':'KantiTiny','version':'1.1.0.0','author':'Kanti AI','website':'https://kantiai.com/?utm_source=construct&utm_medium=addon','documentation':'https://github.com/kantiai/kanti-tts-construct','description':info['description'],'editor-scripts':['plugin.js'],'file-list':list(files)+['addon.json']})
 with zipfile.ZipFile('construct/kanti-tts.c3addon','w',zipfile.ZIP_DEFLATED) as z:
     for k,v in files.items():
         z.writestr(zipfile.ZipInfo(k,(2026,12,31,0,0,0)),v,compress_type=zipfile.ZIP_DEFLATED)
@@ -124,5 +124,5 @@ def resource(resource_type,name,**extra):
     return {'$'+resource_type:('v1' if resource_type=='GMExtensionFile' else ''),'%Name':name,'name':name,'resourceType':resource_type,'resourceVersion':'2.0',**extra}
 functions=[resource('GMExtensionFunction',n,argCount=0,args=a,documentation='',externalName=n,help=h,hidden=False,kind=5,returnType=t) for n,a,h,t in [('kt_speak',[1],'kt_speak(text)',2),('kt_loudness',[],'kt_loudness()',2),('kt_stop',[],'kt_stop()',2),('kt_speaking',[],'kt_speaking()',2),('kt_volume',[2],'kt_volume(volume)',2),('kt_last_error',[],'kt_last_error()',1)]]
 file=resource('GMExtensionFile','KantiTiny.js',filename='KantiTiny.js',constants=[],copyToTargets=32,final='',functions=functions,init='',kind=5,origname='',ProxyFiles=[],uncompress=False,usesRunnerInterface=False)
-gm=resource('GMExtension','KantiTiny',author='Kanti AI',classname='',copyToTargets=32,description='Offline English voice',extensionVersion='1.0.1',files=[file],options=[],parent={'name':'Extensions','path':'folders/Extensions.yy'},productId='',html5Props=True,supportedTargets=32,exportToGame=True,license='Apache-2.0',packageId='',optionsFile='options.json',IncludedResources=[],hasConvertedCodeInjection=True)
+gm=resource('GMExtension','KantiTiny',author='Kanti AI',classname='',copyToTargets=32,description='Offline English voice',extensionVersion='1.1.0',files=[file],options=[],parent={'name':'Extensions','path':'folders/Extensions.yy'},productId='',html5Props=True,supportedTargets=32,exportToGame=True,license='Apache-2.0',packageId='',optionsFile='options.json',IncludedResources=[],hasConvertedCodeInjection=True)
 Path('gamemaker/KantiTiny.yy').write_text(dump(gm))

@@ -1,7 +1,7 @@
 {
   "name": "Kanti Voice",
   "displayname": "Kanti Voice",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "author": "Kanti AI",
   "authors": ["Kanti AI"],
   "description": "Send it words, get a voice as a signal. Text to speech inside Max, without the internet.",

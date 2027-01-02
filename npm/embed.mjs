@@ -8,7 +8,7 @@ const weights = Buffer.from(values.split(',').filter(s => s.trim()).map(Number))
 if (weights.length !== Number(length)) throw new Error('Unexpected packed weight length')
 const pack = bytes => gzipSync(bytes, {level: 9}).toString('base64')
 const builds = {}
-for (const tier of ['scalar', 'simd128', 'relaxed']) {
+for (const tier of ['scalar', 'simd128']) {
   const wasm = readFileSync('build/' + tier + '.wasm')
   const at = wasm.indexOf(weights)
   if (at < 0) throw new Error('Packed voice missing from ' + tier)

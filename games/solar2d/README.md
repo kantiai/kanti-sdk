@@ -14,7 +14,7 @@ For the Simulator on a Mac, Mac apps, iPhone and Android. No account and no stor
 2. Add this to `build.settings`:
 
 ```lua
-local files = "https://raw.githubusercontent.com/kantiai/kanti-tts-solar2d/v1.0.1/plugin/"
+local files = "https://raw.githubusercontent.com/kantiai/kanti-tts-solar2d/v1.1.0/plugin/"
 
 settings = {
 	plugins = {

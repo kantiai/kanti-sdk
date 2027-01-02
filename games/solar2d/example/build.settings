@@ -1,4 +1,4 @@
-local files = "https://raw.githubusercontent.com/kantiai/kanti-tts-solar2d/v1.0.1/plugin/"
+local files = "https://raw.githubusercontent.com/kantiai/kanti-tts-solar2d/v1.1.0/plugin/"
 
 settings = {
 	plugins = {

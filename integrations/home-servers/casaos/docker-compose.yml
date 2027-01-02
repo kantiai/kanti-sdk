@@ -1,7 +1,7 @@
 name: kanti-tts
 services:
   kanti-tts:
-    image: ghcr.io/kantiai/kanti-tts:1.0.1
+    image: ghcr.io/kantiai/kanti-tts:1.1.0
     container_name: kanti-tts
     network_mode: bridge
     ports:
@@ -35,7 +35,7 @@ x-casaos:
     - amd64
     - arm64
     - arm
-  version: "1.0.1"
+  version: "1.1.0"
   update_at: "2026-12-31"
   release_notes:
     en_US: First release

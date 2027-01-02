@@ -1,6 +1,6 @@
 [package]
 name = "bevy_kanti_tts"
-version = "1.0.1"
+version = "1.1.0"
 edition = "2024"
 rust-version = "1.97"
 license = "Apache-2.0"
@@ -14,7 +14,7 @@ exclude = ["/preview.png", "/.github"]
 
 [dependencies]
 bevy = { version = "0.20", default-features = false, features = ["bevy_asset", "bevy_audio", "wav"] }
-kanti-tts = { version = "1.0.1", git = "https://github.com/kantiai/kanti-tts-rust", tag = "v1.0.1" }
+kanti-tts = { version = "1.1.0", git = "https://github.com/kantiai/kanti-tts-rust", tag = "v1.1.0" }
 
 [dev-dependencies]
 bevy = { version = "0.20", default-features = false, features = ["2d", "bevy_audio", "wav"] }

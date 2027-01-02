@@ -9,7 +9,7 @@ verify:
 
 c:
 	$(MAKE) -C c test
-	./c/test/check_symbols.sh c/build/libkanti.1.0.4.dylib || true
+	./c/test/check_symbols.sh c/build/libkanti.1.1.0.dylib || true
 
 cpp:
 	$(MAKE) -C cpp test

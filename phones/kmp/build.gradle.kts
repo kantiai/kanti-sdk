@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "com.kantiai"
-version = "1.0.1"
+version = "1.1.0"
 
 // The 50 reference sentences as Kotlin source, so that the same test runs on the JVM and on an iPhone simulator.
 val proof by tasks.registering {

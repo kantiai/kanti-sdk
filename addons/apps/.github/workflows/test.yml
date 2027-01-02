@@ -22,7 +22,7 @@ jobs:
           sudo apt-get update -qq; sudo apt-get install -y -qq --no-install-recommends libreoffice-writer libreoffice-calc libreoffice-impress python3-uno libreoffice-script-provider-python pulseaudio pulseaudio-utils >/dev/null
           unopkg add --suppress-license dist/*.oxt; unopkg list | grep -A6 kanti
           pulseaudio --start --exit-idle-time=-1; pactl load-module module-null-sink sink_name=out rate=24000 channels=1 format=s16le; pactl set-default-sink out
-          python3 -m zipfile -e dist/kanti-tts-1.0.2.oxt lo; python3 core/python/check.py lo
+          python3 -m zipfile -e dist/kanti-tts-1.1.0.oxt lo; python3 core/python/check.py lo
           date +%s.%N > t0; parec --latency-msec=30 -d out.monitor --raw --format=s16le --rate=24000 --channels=1 > lo.raw & P=$!
           timeout 120 python3 libreoffice/test/in_libreoffice.py marks.txt; kill $P; python3 test/heard.py lo.raw 6
           cat t0 marks.txt
@@ -35,7 +35,7 @@ jobs:
         with: { name: files, path: dist }
       - shell: bash
         run: |
-          python -m zipfile -e dist/kanti-tts-1.0.2.oxt lo; choco install libreoffice-fresh -y --no-progress | tail -3
+          python -m zipfile -e dist/kanti-tts-1.1.0.oxt lo; choco install libreoffice-fresh -y --no-progress | tail -3
           LO="/c/Program Files/LibreOffice/program"; "$LO/python.exe" core/python/check.py lo
           "$LO/unopkg.com" add --suppress-license dist/*.oxt; "$LO/unopkg.com" list | grep -A8 kanti
   calibre:
@@ -53,7 +53,7 @@ jobs:
             curl -sfL https://download.calibre-ebook.com/linux-installer.sh | sh /dev/stdin install_dir=$RUNNER_TEMP isolated=y > /dev/null; export PATH=$RUNNER_TEMP/calibre:$PATH
             export DISPLAY=:9; Xvfb :9 -screen 0 1200x720x24 >/dev/null 2>&1 & sleep 2; export DISPLAY=:9 LANG=en_US.UTF-8; openbox >/dev/null 2>&1 & sleep 1
           else choco install calibre -y --no-progress | tail -3; export PATH="/c/Program Files/Calibre2:$PATH"; fi
-          calibre-customize -a dist/kanti-calibre-1.0.2.zip
+          calibre-customize -a dist/kanti-calibre-1.1.0.zip
           calibre-debug -c "from calibre.gui2 import gprefs, dynamic; gprefs['ask_for_plugin']=False; from calibre.utils.config import prefs; prefs['installation_uuid']='x'; dynamic.set('welcome_wizard_was_run', True); from calibre.gui2 import config; config['autolaunch_server']=False; gprefs['action-layout-toolbar']=['Add Books','Edit Metadata','Convert Books','View','Kanti Tiny Audiobook']"
           calibre-debug calibre/test/in_calibre.py -- out > calibre.log 2>&1 &
           for i in $(seq 110); do sleep 2; grep -qE "^(PASS|Traceback)" calibre.log && break; done; sleep 2; cat calibre.log; grep -q "^PASS" calibre.log
@@ -97,7 +97,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: files, path: dist }
       - shell: bash
-        run: python -m zipfile -e dist/Kanti-AutoHotkey-1.0.2.zip .; cp Kanti-AutoHotkey/* autohotkey/; choco install autohotkey -y --no-progress | tail -2
+        run: python -m zipfile -e dist/Kanti-AutoHotkey-1.1.0.zip .; cp Kanti-AutoHotkey/* autohotkey/; choco install autohotkey -y --no-progress | tail -2
       - shell: pwsh
         working-directory: autohotkey/test
         run: |
