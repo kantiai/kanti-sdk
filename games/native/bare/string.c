@@ -1,5 +1,7 @@
 #include "string.h"
 #include <stdint.h>
+#undef memcpy
+#undef memset
 typedef unsigned char byte;
 void *memcpy(void *dest, const void *src, size_t n) {
     byte *d = dest;
