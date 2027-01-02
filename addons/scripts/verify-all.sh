@@ -26,6 +26,6 @@ sh anki/build.sh > /dev/null && python3 anki/test/proof.py
 make -C openframeworks test
 
 max=$(mktemp -d "${TMPDIR:-.}/max.XXXX"); trap 'rm -rf "$max"' EXIT
-python3 max-for-live/build.py p5js/wasm/kanti.wasm "$max" && node max-for-live/test/proof.js "$max/javascript/kanti.say.js"
+python3 max-for-live/build.py stream-deck/com.kantiai.kanti-tts.sdPlugin/wasm/kanti.wasm "$max" && node max-for-live/test/proof.js "$max/javascript/kanti.say.js"
 
 echo "PASS: every add-on above gives the same 50 sentences, sample for sample."

@@ -1,7 +1,9 @@
-// Ask the browser for the integer dot instruction that the fast build uses.
+// Probe the exact integer dot instructions used by these builds.
+// No relaxed floating point operations are needed.
 function voiceTier() {
   const supports = bytes => WebAssembly.validate(new Uint8Array(bytes))
   const header = [0,97,115,109,1,0,0,0]
+  if (supports([...header,1,8,1,96,3,123,123,123,1,123,3,2,1,0,10,13,1,11,0,32,0,32,1,32,2,253,147,2,11])) return 'relaxed'
   if (supports([...header,1,7,1,96,2,123,123,1,123,3,2,1,0,10,11,1,9,0,32,0,32,1,253,186,1,11])) return 'simd128'
   return 'scalar'
 }

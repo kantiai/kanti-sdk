@@ -13,6 +13,7 @@ fs.mkdirSync(path.join(dir, "wp-assets"), { recursive: true });
 fs.mkdirSync(path.join(dir, "dist"), { recursive: true });
 
 fs.copyFileSync(require("../core/wasm/find.js"), path.join(pluginDir, "wasm/kanti.wasm"));
+fs.copyFileSync(require("../core/wasm/find-simd.js"), path.join(pluginDir, "wasm/kanti-simd.wasm"));
 for (const legal of ["LICENSE", "NOTICE", "CMUDICT-LICENSE"]) {
   fs.copyFileSync(path.join(repoRoot, legal), path.join(pluginDir, legal));
 }

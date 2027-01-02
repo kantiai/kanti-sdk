@@ -5,8 +5,8 @@
 Every package that runs on a computer, a phone or in a browser carries the [Kanti Tiny 1.1.0](https://github.com/kantiai/kanti-tts/blob/main/CHANGELOG.md) engine: the same voice, made several times faster. All of them now have the same number, 1.1.0.
 
 - **Same sound.** The 50 reference sentences give the same samples as in 1.0.4, on every path.
-- **Faster on computers and phones.** The engine picks AVX2 or the ARM dot product when the processor has it, and SSE2 or plain NEON when not. There is nothing to switch on.
-- **Faster in the browser.** The npm package has two WebAssembly builds: one with SIMD, and one for browsers without it. The worker picks the right one.
+- **Faster on computers and phones.** On one thread of an Apple M4 the 50 reference sentences, 128.5 seconds of speech, take 0.3 seconds instead of 1.9. The engine picks AVX2 or the ARM dot product when the processor has it, and SSE2 or plain NEON when not. There is nothing to switch on.
+- **Faster in the browser too.** The npm package keeps its three WebAssembly builds, and the worker picks the fastest one the browser can run. In Node on an Apple M4 the 50 reference sentences take 0.33 seconds (1.0.4: 0.41).
 - **Add-ons and games too.** They still had the 1.0.1 to 1.0.4 voice. Now they also read dates, times, fractions, prices, units and accented letters as the other packages do.
 - **Two new engine files.** If you copy the engine into your own project, add `kt_fast.inc` and `kt_simd.inc`. `kt_wasm.inc` is gone.
 - **Memory.** The fast paths use about 0.9 MB more RAM. `-DKT_NO_FAST` keeps the portable C. 32-bit ARM, 32-bit x86 and the Microsoft compiler always use the portable C.

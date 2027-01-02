@@ -81,7 +81,7 @@ await speak("Please listen carefully.", { speed: 0.8 })
 ## Good to know
 
 - English only.
-- The voice runs in a worker, so the page stays smooth. It carries two WebAssembly builds and picks the one with SIMD where the browser has it, as all current ones do. Both give the same samples and share one copy of the voice.
+- The voice runs in a worker, so the page stays smooth. The worker picks the fastest of three WebAssembly builds that the browser can run: relaxed SIMD, SIMD or plain. All three give the same samples and share one copy of the voice.
 - Browsers play sound only after a click, a tap or a key press. Without one, `speak` rejects with a `KantiError` and the code `GESTURE`. Blank text gives `TEXT` and a wrong seed gives `SEED`.
 - Importing it during server rendering is safe. Call `speak` in the browser.
 - If you set a content security policy, allow `worker-src blob:` and `script-src 'wasm-unsafe-eval'`.
@@ -93,6 +93,6 @@ await speak("Please listen carefully.", { speed: 0.8 })
 - The same voice for phones, games, chips and 20 programming languages: [kanti-sdk](https://github.com/kantiai/kanti-sdk). To build this package from source, run `npm/build.sh` there with LLVM Clang and wasm-ld.
 - A voice made for your product: [kantiai.com](https://kantiai.com/for-products/?utm_source=npm&utm_medium=listing).
 
-The SIMD build follows speed ideas from [Kanti Blood](https://github.com/fspecii/kanti-blood) by [fspecii](https://github.com/fspecii) and [warp-tts](https://github.com/chuanqisun/warp-tts) by [Chuanqi Sun](https://github.com/chuanqisun) (both Apache-2.0).
+The SIMD builds follow speed ideas from [Kanti Blood](https://github.com/fspecii/kanti-blood) by [fspecii](https://github.com/fspecii) and [warp-tts](https://github.com/chuanqisun/warp-tts) by [Chuanqi Sun](https://github.com/chuanqisun) (both Apache-2.0).
 
 Apache-2.0. Ship LICENSE, NOTICE and CMUDICT-LICENSE with the voice.

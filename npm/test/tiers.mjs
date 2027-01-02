@@ -10,7 +10,7 @@ const read = file => readFileSync(new URL(file, import.meta.url))
 const lines = read('../../test/sentences.txt').toString().trim().split(/\r?\n/)
 const expected = read('../../test/expected.txt').toString().trim().split(/\r?\n/)
 const reference = []
-for (const tier of ['scalar', 'simd128']) {
+for (const tier of ['scalar', 'simd128', 'relaxed']) {
   const binary = read('../build/' + tier + '.wasm')
   if (!WebAssembly.validate(binary)) {
     console.log('Unsupported here:', tier)
@@ -18,7 +18,7 @@ for (const tier of ['scalar', 'simd128']) {
   }
   const wasm = {
     validate(bytes) {
-      if (tier === 'scalar') return false
+      if (tier === 'scalar' || (tier === 'simd128' && bytes.includes(147))) return false
       return WebAssembly.validate(bytes)
     },
     instantiate(bytes, imports) {

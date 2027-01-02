@@ -3,7 +3,9 @@
 const fs = require("node:fs");
 const { parentPort, workerData } = require("node:worker_threads");
 
-const wasmBytes = fs.readFileSync(workerData.wasmPath);
+// Two builds of the same voice. The faster one needs vector instructions, and this asks for them.
+const FAST = WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,7,1,96,2,123,123,1,123,3,2,1,0,10,11,1,9,0,32,0,32,1,253,186,1,11]));
+const wasmBytes = fs.readFileSync(FAST ? workerData.wasmPath.replace(/kanti\.wasm$/, "kanti-simd.wasm") : workerData.wasmPath);
 let exportsRef = null;
 let memoryRef = null;
 let textPtr = 0;

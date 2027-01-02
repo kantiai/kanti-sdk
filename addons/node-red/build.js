@@ -6,7 +6,7 @@ const path = require("node:path");
 const dir = __dirname;
 const repoRoot = path.resolve(dir, "..");
 fs.mkdirSync(path.join(dir, "wasm"), { recursive: true });
-fs.copyFileSync(require("../core/wasm/find.js"), path.join(dir, "wasm/kanti.wasm"));
+fs.copyFileSync(require("../core/wasm/find-simd.js"), path.join(dir, "wasm/kanti.wasm"));
 for (const legal of ["LICENSE", "NOTICE", "CMUDICT-LICENSE"]) {
   fs.copyFileSync(path.join(repoRoot, legal), path.join(dir, legal));
 }

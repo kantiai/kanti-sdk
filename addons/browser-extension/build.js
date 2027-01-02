@@ -10,6 +10,7 @@ const dir = __dirname;
 const alone = fs.existsSync(path.join(dir, "assets"));
 const repoRoot = alone ? dir : path.resolve(dir, "..");
 const srcWasm = alone ? path.join(dir, "wasm", "kanti.wasm") : require("../core/wasm/find.js");
+const fastWasm = alone ? path.join(dir, "wasm", "kanti-simd.wasm") : require("../core/wasm/find-simd.js");
 
 fs.mkdirSync(path.join(dir, "dist"), { recursive: true });
 
@@ -21,6 +22,7 @@ function buildTarget(name, manifestFile, outExt, extraFiles) {
 
   fs.copyFileSync(path.join(dir, manifestFile), path.join(stage, "manifest.json"));
   fs.copyFileSync(srcWasm, path.join(stage, "wasm", "kanti.wasm"));
+  fs.copyFileSync(fastWasm, path.join(stage, "wasm", "kanti-simd.wasm"));
   for (const sz of [16, 32, 48, 128]) {
     fs.copyFileSync(
       path.join(repoRoot, `assets/icons/icon-${sz}.png`),

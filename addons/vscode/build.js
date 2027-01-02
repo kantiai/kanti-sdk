@@ -16,7 +16,10 @@ fs.mkdirSync(path.join(extDir, "assets"), { recursive: true });
 fs.mkdirSync(path.join(extDir, "dist"), { recursive: true });
 
 const outWasm = path.join(extDir, "wasm", "kanti.wasm");
-if (srcWasm !== outWasm) fs.copyFileSync(srcWasm, outWasm);
+if (srcWasm !== outWasm) {
+  fs.copyFileSync(srcWasm, outWasm);
+  fs.copyFileSync(require("../core/wasm/find-simd.js"), path.join(extDir, "wasm", "kanti-simd.wasm"));
+}
 fs.copyFileSync(path.join(repoRoot, "assets/icons/icon-128.png"), path.join(extDir, "assets", "icon.png"));
 for (const legal of ["LICENSE", "NOTICE", "CMUDICT-LICENSE"]) {
   fs.copyFileSync(path.join(repoRoot, legal), path.join(extDir, legal));

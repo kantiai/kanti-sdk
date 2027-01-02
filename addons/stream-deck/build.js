@@ -12,7 +12,7 @@ fs.mkdirSync(path.join(pluginDir, "wasm"), { recursive: true });
 fs.mkdirSync(path.join(pluginDir, "imgs"), { recursive: true });
 fs.mkdirSync(path.join(dir, "dist"), { recursive: true });
 
-fs.copyFileSync(require("../core/wasm/find.js"), path.join(pluginDir, "wasm/kanti.wasm"));
+fs.copyFileSync(require("../core/wasm/find-simd.js"), path.join(pluginDir, "wasm/kanti.wasm"));
 fs.copyFileSync(path.join(repoRoot, "assets/icons/icon-256.png"), path.join(pluginDir, "imgs/plugin.png"));
 fs.copyFileSync(path.join(repoRoot, "assets/icons/icon-512.png"), path.join(pluginDir, "imgs/plugin@2x.png"));
 

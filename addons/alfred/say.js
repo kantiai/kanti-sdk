@@ -4,9 +4,11 @@
 const [folder, file, text] = arguments
 
 let sound = []
-const x = new WebAssembly.Instance(new WebAssembly.Module(read(folder + '/kanti.wasm', 'binary')), {
-  env: { on_pcm(at, n) { sound.push(new Int16Array(x.memory.buffer, at, n).slice()); return 0 } },
-}).exports
+const env = { on_pcm(at, n) { sound.push(new Int16Array(x.memory.buffer, at, n).slice()); return 0 } }
+// Two files of the same voice. The faster one needs macOS 13.3 or later.
+function load(name) { return new WebAssembly.Instance(new WebAssembly.Module(read(folder + '/' + name, 'binary')), { env }).exports }
+let x
+try { x = load('kanti-simd.wasm') } catch { x = load('kanti.wasm') }
 x.kanti_init()
 
 function say(text) {

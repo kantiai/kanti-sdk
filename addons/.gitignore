@@ -27,5 +27,6 @@ jupyterlab/labextension/static/kanti.wasm
 jupyterlab/test/sentences.txt
 jupyterlab/test/expected.txt
 companion/voice/kanti.wasm
+jupyterlab/labextension/static/kanti-simd.wasm
 companion/test/sentences.txt
 companion/test/expected.txt

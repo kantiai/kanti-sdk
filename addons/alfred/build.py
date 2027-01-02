@@ -53,6 +53,6 @@ plist = {
 os.makedirs("dist", exist_ok=True)
 with zipfile.ZipFile("dist/Kanti-Tiny.alfredworkflow", "w", zipfile.ZIP_DEFLATED) as z:
     z.writestr("info.plist", plistlib.dumps(plist))
-    for f in ("say.js", "kanti.sh", "kanti.wasm", "icon.png", "LICENSE", "NOTICE", "CMUDICT-LICENSE"):
+    for f in ("say.js", "kanti.sh", "kanti.wasm", "kanti-simd.wasm", "icon.png", "LICENSE", "NOTICE", "CMUDICT-LICENSE"):
         z.write(f)
 print("dist/Kanti-Tiny.alfredworkflow", os.path.getsize("dist/Kanti-Tiny.alfredworkflow"), "bytes")

@@ -8,7 +8,9 @@ import { KantiWasmEngine, KantiEmptyTextError, SAMPLE_RATE, DEFAULT_SEED } from 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "../../..");
 
-const wasmBytes = fs.readFileSync(createRequire(import.meta.url)("../find.js"));
+const require = createRequire(import.meta.url);
+const wasmBytes = fs.readFileSync(require("../find.js"));
+const fastBytes = fs.readFileSync(require("../find-simd.js"));
 const sentences = fs.readFileSync(path.join(repoRoot, "test/sentences.txt"), "utf8").trim().split(/\r?\n/);
 const expected = fs.readFileSync(path.join(repoRoot, "test/expected.txt"), "utf8").trim().split(/\r?\n/);
 
@@ -33,8 +35,8 @@ function fnv1a(pcm) {
   return sum;
 }
 
-for (let i = 0; i < sentences.length; i++) {
-  const pcm = await engine.say(sentences[i]);
+for (const voice of [engine, await KantiWasmEngine.fromBytes(fastBytes)]) for (let i = 0; i < sentences.length; i++) {
+  const pcm = await voice.say(sentences[i]);
   const line = `${i + 1} ${pcm.length} ${fnv1a(pcm)}`;
   assert.equal(line, expected[i], `Sentence ${i + 1} mismatch: got "${line}", expected "${expected[i]}"`);
 }
@@ -44,4 +46,4 @@ const wav = await engine.sayWav(sentences[12]);
 assert.equal(Buffer.from(wav.subarray(0, 4)).toString("ascii"), "RIFF");
 assert.equal(Buffer.from(wav.subarray(8, 12)).toString("ascii"), "WAVE");
 
-console.log(`PASS core/wasm: 50 of 50 sentences match, sample for sample (${wasmBytes.length} bytes wasm)`);
+console.log(`PASS core/wasm: 50 of 50 sentences match with both files, sample for sample (${wasmBytes.length} and ${fastBytes.length} bytes)`);

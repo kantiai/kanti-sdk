@@ -91,6 +91,7 @@ async function main() {
       "extension.vsixmanifest",
       "extension/package.json",
       "extension/wasm/kanti.wasm",
+      "extension/wasm/kanti-simd.wasm",
       "extension/assets/icon.png",
       "extension/LICENSE.txt",
       "extension/NOTICE",

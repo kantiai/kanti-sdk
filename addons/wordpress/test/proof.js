@@ -28,6 +28,7 @@ async function main() {
     "kanti-listen-block/block/view.js",
     "kanti-listen-block/block/worker.js",
     "kanti-listen-block/wasm/kanti.wasm",
+    "kanti-listen-block/wasm/kanti-simd.wasm",
     "kanti-listen-block/LICENSE",
     "kanti-listen-block/NOTICE",
     "kanti-listen-block/CMUDICT-LICENSE",

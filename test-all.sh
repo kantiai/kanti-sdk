@@ -109,10 +109,10 @@ fi
 # ---------------------------------------------------------------------------
 if have node; then
   run_step "web/npm (50/50)" node "$REPO_ROOT/npm/test/proof.mjs"
-  if [ -f "$REPO_ROOT/npm/build/simd128.wasm" ]; then
-    run_step "web/npm two builds (50/50 each)" node "$REPO_ROOT/npm/test/tiers.mjs"
+  if [ -f "$REPO_ROOT/npm/build/relaxed.wasm" ]; then
+    run_step "web/npm three builds (50/50 each)" node "$REPO_ROOT/npm/test/tiers.mjs"
   else
-    skip_step "web/npm two builds" "run npm/build.sh first"
+    skip_step "web/npm three builds" "run npm/build.sh first"
   fi
 else
   skip_step "web/npm" "node missing"
